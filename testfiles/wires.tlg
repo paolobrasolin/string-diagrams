@@ -267,7 +267,7 @@ q
 Q 
 ============================================================
 ============================================================
-TEST 11: wires leave rotated boxes as if they weren't rotated
+TEST 11: wires leave rotated boxes square to their turned sides
 ============================================================
 q 
 0 G 
@@ -275,12 +275,12 @@ q
 Q 
 q 
 -59.77661 0.0 m 
--59.77661 59.2327 0.0 80.24605 0.0 139.47876 c 
+-119.00931 0.0 0.0 80.24605 0.0 139.47876 c 
 S 
 Q 
 ============================================================
 ============================================================
-TEST 12: wires in a rotated picture
+TEST 12: wires in a rotated picture leave their anchors as drawn
 ============================================================
 q 
 0 G 
@@ -288,17 +288,30 @@ q
 Q 
 q 
 0.0 59.77661 m 
--90.77217 59.77661 -108.48318 -59.77661 -199.25537 -59.77661 c 
+0.0 150.54878 -199.25537 -150.54878 -199.25537 -59.77661 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 13: BUG: a loose end in a rotated picture faces out
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+0.0 59.77661 m 
+0.0 150.54878 -199.25537 -150.54878 -199.25537 -59.77661 c 
 S 
 Q 
 q 
 59.77661 0.0 m 
-59.77661 9.143 83.22198 9.143 83.22198 0.0 c 
+68.91962 0.0 92.365 0.0 83.22198 0.0 c 
 S 
 Q 
 ============================================================
 ============================================================
-TEST 13: a wire across the boundary runs through its middle
+TEST 14: a wire across the boundary runs through its middle
 ============================================================
 q 
 0 G 
@@ -322,7 +335,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 14: an identity beside a box runs through a coordinate
+TEST 15: an identity beside a box runs through a coordinate
 ============================================================
 q 
 0 G 
@@ -350,7 +363,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 15: loose ends from neighboring corners spread along their diagonals
+TEST 16: loose ends from neighboring corners spread along their diagonals
 ============================================================
 q 
 0 G 
@@ -368,7 +381,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 16: a wire across the boundary
+TEST 17: a wire across the boundary
 ============================================================
 q 
 0 G 
@@ -382,7 +395,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 17: a picture with only a wire across the boundary
+TEST 18: a picture with only a wire across the boundary
 ============================================================
 q 
 0 G 
@@ -396,14 +409,14 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 18: a wire from an anchor that isn't on a side is an error
+TEST 19: a wire from an anchor that isn't on the border is an error
 ============================================================
 q 
 0 G 
 0 g 
 Q 
 q 
-! Package string-diagrams Error: Wire end `a.center' is not on a side, so the wire is not drawn: wires end at north, east, south or west, or at ports.
+! Package string-diagrams Error: Wire end `a.center' is not on the border of its node, so the wire is not drawn: wires end on the border, as at north, north east, a port or an angle.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -416,7 +429,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 19: a wire to a node that doesn't exist
+TEST 20: a wire to a node that doesn't exist
 ============================================================
 q 
 0 G 
@@ -435,7 +448,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 20: the boundary has no ports
+TEST 21: the boundary has no ports
 ============================================================
 q 
 0 G 
@@ -454,7 +467,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 21: a wire to a node without anchor takes the side it faces
+TEST 22: a wire to a node without anchor takes the side it faces
 ============================================================
 q 
 0 G 
@@ -467,7 +480,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 22: a wire from a port that doesn't exist
+TEST 23: a wire from a port that doesn't exist
 ============================================================
 q 
 0 G 
@@ -482,7 +495,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 23: every wire styles the wires, every edge and every to don't
+TEST 24: every wire styles the wires, every edge and every to don't
 ============================================================
 q 
 0 G 
@@ -498,7 +511,7 @@ Q
 Q 
 ============================================================
 ============================================================
-TEST 24: keys in the list style single wires
+TEST 25: keys in the list style single wires
 ============================================================
 q 
 0 G 
@@ -523,7 +536,7 @@ Q
 Q 
 ============================================================
 ============================================================
-TEST 25: a wire from a node that doesn't exist, or an anchor its node doesn't have
+TEST 26: a wire from a node that doesn't exist, or an anchor its node doesn't have
 ============================================================
 q 
 0 G 
@@ -549,7 +562,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 26: a wire from a port beyond the count of its box, when another box has it
+TEST 27: a wire from a port beyond the count of its box, when another box has it
 ============================================================
 q 
 0 G 

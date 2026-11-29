@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Let wires start and end at any anchor on the border of a node, of any shape of TikZ: an angle, as in `s.30`, or an anchor of the shape, as the `apex` of an `isosceles triangle`. A wire leaves the border square, and leaves a corner along the line halfway between its two sides (#19).
+
+### Changed
+
+- Take the directions of wires from the border of their nodes as drawn, in place of the names of their anchors. Sides, corners and ports of boxes and dots give the same wires as before. Wires now leave rotated nodes square to their sides, and leave their anchors as drawn in rotated and mirrored pictures; there, bare ends, the flow and loose ends still go by the frame of the picture. In a picture scaled more along one axis than the other, a wire now leaves a corner at 45 degrees on the page, as drawn.
+- Report a wire end that is off the border of its node, such as `center`, with "Wire end … is not on the border of its node", in place of "… is not on a side".
+
 ## [0.5.0] - 2026-11-26
 
 Each call of `\wires` now has a boundary of its own, around its nodes, so the two sides of an equation get loose ends of their own. A boundary is a node of TikZ: make one by hand, share it between calls, give it ports, or style all of them with `every boundary`. Wires now also work inside pics, boxes work in tagged PDF, and loading the package no longer slows down TikZ pictures.

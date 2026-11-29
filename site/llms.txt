@@ -4,7 +4,7 @@
 
 Load the package with `\usepackage{string-diagrams}`. The package loads TikZ and the `fit` and `quotes` libraries of TikZ. It needs LaTeX 2023-11-01 or later, as in TeX Live 2023. A diagram is a usual `tikzpicture` environment. Boxes and dots are TikZ nodes, and you can put them in any position. The `\wires` command draws the wires between them, and the `wire` key draws wires with the TikZ commands.
 
-Version 0.5.0 added boundaries that you can make, draw and give ports. In version 0.5.0, `@` is the boundary of a `\wires` command, and outside the command `@` is not a boundary. In version 0.5.0, each `\wires` command makes its own boundary. In earlier versions, all the `\wires` commands of a picture used one boundary. Version 0.4.0 added wires written as one item, wires without anchors, keys in brackets, and the `wire`, `wire flow`, `beyond` and `beside` keys. Versions before 0.3.0 do not have the boundary node `@`. With an older version, some examples below fail. To update, use `tlmgr update string-diagrams`, or put {{site_url}}string-diagrams.sty in the folder of the document. Online editors such as Overleaf can have an older version than CTAN.
+In version 0.6.0, wires can attach at any point on the edge of a node of any shape, and nodes can rotate. Version 0.5.0 added boundaries that you can make, draw and give ports. In version 0.5.0, `@` is the boundary of a `\wires` command, and outside the command `@` is not a boundary. In version 0.5.0, each `\wires` command makes its own boundary. In earlier versions, all the `\wires` commands of a picture used one boundary. Version 0.4.0 added wires written as one item, wires without anchors, keys in brackets, and the `wire`, `wire flow`, `beyond` and `beside` keys. Versions before 0.3.0 do not have the boundary node `@`. With an older version, some examples below fail. To update, use `tlmgr update string-diagrams`, or put {{site_url}}string-diagrams.sty in the folder of the document. Online editors such as Overleaf can have an older version than CTAN.
 
 ## Reference
 
@@ -18,12 +18,12 @@ Version 0.5.0 added boundaries that you can make, draw and give ports. In versio
 
 ### Dots
 
-- `\node[dot] (x) {};` draws a dot, which splits and joins wires. Wires attach to the sides and the corners of a dot. From a corner, a wire goes out diagonally.
+- `\node[dot] (x) {};` draws a dot, which splits and joins wires. A wire can attach at any point on the edge of a dot, for example `x.north east` or `x.30`. The wire goes out at a right angle to the edge.
 
 ### Wires
 
 - `\wires[<TikZ keys>]{<wires>}` draws wires. The wires are a list. Each item is one wire, from an anchor to an anchor: `<node>.<anchor> = <node>.<anchor>`.
-- Wires start and end at sides (`north`, `east`, `south`, `west`), at corners (`north east` and the other three) and at ports (`east.1`). From a side or a port, a wire goes straight out. From a corner, it goes out diagonally. You cannot use anchors without a direction, such as `center`.
+- Wires start and end at anchors on the edge of a node: sides (`north`, `east`, `south`, `west`), corners (`north east` and the other three), ports (`east.1`), angles (`f.30`), and the anchors of other TikZ shapes, such as the `apex` of an `isosceles triangle`. A wire goes out at a right angle to the edge. From a corner, it goes out on the line halfway between the two sides of the corner. You cannot use anchors that are not on the edge, such as `center`.
 - Each `\wires` command has a boundary around its diagram. In the command, the name of the boundary is `@`. A wire to a side of `@`, such as `f.east = @.east`, is a loose end of the diagram. It goes straight out to that side, or it bends to it.
 - Wires that start in the same way can share the start. Write the start one time, then `=` and a group in braces with the remaining part of each wire. A start stops after the name of a node, or at the `=` of a wire. Thus a group can contain the anchors of the start node, as in `f = { north.1 = g.south.1, east = h.west }`, the targets of an anchor, as in `f.north.1 = { g.south.1, h.south.1 }`, or the anchors of a target node, as in `f.north.1 = { g = { south.1, south.2 } }`. A group can contain groups. Wires cannot share their end. In a group after a start node, an item without `=` is a target, as in `f = { g, h.south }`. Thus a name in that position is always a node.
 - You can write a node in more than one item, and an anchor can have more than one wire.
@@ -33,7 +33,7 @@ Version 0.5.0 added boundaries that you can make, draw and give ports. In versio
 - A `\wires` command without boundary keys makes a boundary of its own. This boundary is around the nodes of its wires and around their labels and pins, with a margin. Thus, two commands with different nodes have different boundaries, for example the two sides of an equation. If a command has no nodes, its boundary is around the picture as it is at that point.
 - To give one boundary to many `\wires` commands, use `same boundary` in all the commands after the first. If the boundary of the first command does not hold all the nodes, draw all the nodes first. Then make the boundary with `\node[boundary] (B) {};`, and use it in each command with `use boundary=B`. Then the loose ends of all the commands go to the same boundary.
 - A wire that crosses the boundary goes through its middle. To put such a wire at a different position, for example as an identity next to a box, connect a coordinate to the boundary in the two directions. Put the coordinate with `\path (x,y) coordinate (i);`, because `\coordinate` does not change the size of the picture.
-- Wires get their directions from the names of the anchors, in the frame of the picture. You can shift and scale a picture, but you cannot rotate or mirror it. The package does not support rotated nodes.
+- A wire goes out at a right angle to the edge of its node, as you see it on the page. This is also true for rotated nodes, and in rotated or mirrored pictures. But in a rotated or mirrored picture, the package gets wires without anchors, the flow, and the nodes that contain other nodes in the frame of the picture. Thus, in such a picture, give an anchor to each end of each wire. Loose ends do not go to the correct position.
 - Up to version 0.2.1, `\wires` had a third argument with the loose ends. The package does not read this argument now: write wires to `@` instead.
 
 ### Wires without anchors
@@ -96,7 +96,7 @@ Version 0.5.0 added boundaries that you can make, draw and give ports. In versio
 - "Box `<node>' has no port <side>.<index>, since its <side> side has <count>.": open more ports on that side, or use a smaller index.
 - "box math is true or false, not `<value>', so it is left as it was.": write `box math=true` or `box math=false`. `box math` without a value is `box math=true`.
 - "Node `<node>' has no anchor `<anchor>', so the wire is not drawn.": the node does not have this anchor. A boundary has ports only with `box`.
-- "Wire end `<node>.<anchor>' is not on a side, so the wire is not drawn: wires end at north, east, south or west, or at ports.": use a side, a corner or a port.
+- "Wire end `<node>.<anchor>' is not on the border of its node, so the wire is not drawn: wires end on the border, as at north, north east, a port or an angle.": use an anchor on the edge of the node, such as a side, a corner, a port or an angle.
 - "Wire end `(<end>)' is not an anchor of a node, so the wire is not drawn: wires go between anchors, as in (f.north) to[wire] (g.south).": a `wire` path goes from a node to a node, not to a coordinate or a calculated point.
 - "Wire end `<end>' is on a node that doesn't exist, so the wire is not drawn.": write the name of a node that exists. Outside `\wires`, `@` is not a node.
 - "Wire end `<node>' has no anchor, and its <side> side has <count> ports, so the wire is not drawn: name one, as in <node>.<side>.1.": write the port.

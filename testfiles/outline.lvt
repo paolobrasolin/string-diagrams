@@ -1,0 +1,117 @@
+\input stridi-test.tex\relax
+\usetikzlibrary{shapes.geometric,shapes.symbols}
+
+\begin{document}
+
+\START
+
+% NOTE: pgf reads an anchor that is a number as an angle, and gives the point of the border there.
+\TEST{a wire from an angle of a circle leaves square to the border}{
+  \PICTURE{
+    \node[circle, draw, minimum size=40pt] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.30) to[wire] (b.south.1);}
+  }
+}
+
+\TEST{a wire from an angle of a box leaves square to its side}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.80) to[wire] (b.south.1);}
+  }
+}
+
+\TEST{a wire from the apex of a triangle leaves along its axis}{
+  \PICTURE{
+    \node[draw, isosceles triangle, shape border rotate=90, minimum height=60pt] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.apex) to[wire] (b.south.1);}
+  }
+}
+
+% NOTE: corner 1 of a hexagon with a side at the bottom is at 60 degrees from its center.
+\TEST{a wire from a corner of a polygon leaves along its bisector}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=80pt] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.corner 1) to[wire] (b.south.1);}
+  }
+}
+
+% NOTE: side 1 of a pentagon with a corner at the top is its upper left side, which faces about 126 degrees.
+\TEST{a wire from a side of a polygon leaves square to it}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=5, minimum size=80pt] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (-100pt,200pt) {};
+    \LOG{\draw (a.side 1) to[wire] (b.south.1);}
+  }
+}
+
+% NOTE: TikZ puts the north east of an ellipse on the ray from its center to the corner of its bounding box, at about 23 degrees here; the ellipse faces about 67 degrees there.
+\TEST{a wire from an anchor of an ellipse leaves square to it}{
+  \PICTURE{
+    \node[draw, ellipse, minimum width=120pt, minimum height=50pt] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.north east) to[wire] (b.south.1);}
+  }
+}
+
+\TEST{a wire from a turned box leaves square to its turned side}{
+  \PICTURE{
+    \node[box=1/0/0/0, square, rotate=30] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \LOG{\draw (a.north.1) to[wire] (b.south.1);}
+  }
+}
+
+% NOTE: nodes don't turn over with the picture, but the angles of wires do; the wire leaves the top of a as drawn, and enters b, drawn below a, from below.
+\TEST{in a mirrored picture, a wire leaves its anchor as drawn}{
+  \PICTURE[yscale=-1]{
+    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.north.1) to[wire] (b.south.1);}
+  }
+}
+
+% NOTE: TikZ scales the angles of wires with the picture, so the angle of a corner is set for 45 degrees on the page; rounded to a degree in the frame of the picture, it gives 44.5 degrees here.
+\TEST{in a picture scaled unevenly, a wire leaves a corner at about 45 degrees on the page}{
+  \PICTURE[xscale=2]{
+    \node[dot] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.north east) to[wire] (b.south.1);}
+  }
+}
+
+\TEST{a wire from a coordinate leaves as the name of its anchor says}{
+  \PICTURE{
+    \coordinate (a) at (0pt,0pt);
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.north) to[wire] (b.south.1);}
+  }
+}
+
+\TEST{wires between angles of a boundary that is a circle stay inside it}{
+  \PICTURE{
+    \LOG{\wires[boundary={circle, minimum size=100pt, inner sep=0pt}]{ @.30 = @.150 }}
+  }
+}
+
+\TEST{a wire from an anchor off the border is an error}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.base) to[wire] (b.south.1);}
+  }
+}
+
+% NOTE: pgf places the angle anchor 100 of the tape shape at about 135 degrees, where its border doesn't follow the angle: the wire has no direction there.
+\TEST{a wire from an anchor where the border doesn't move is an error}{
+  \PICTURE{
+    \node[draw, tape, minimum width=80pt, minimum height=60pt] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \LOG{\draw (a.100) to[wire] (b.south.1);}
+  }
+}
+
+\END

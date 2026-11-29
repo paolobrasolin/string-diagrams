@@ -63,6 +63,23 @@ $=$
   \wires{ @ = F, F = g, g = @ }
 \end{tikzpicture}
 
+%% CASE: wires at angles of a circle, and from a rotated box
+\begin{tikzpicture}
+  \node[draw, circle] (s) at (0,0) {};
+  \node[box=1/0/1/0, rotate=30] (f) at (.7,1.2) {f};
+  \node[box=0/0/1/0] (g) at (-.7,1.2) {g};
+  \wires{ s = { 60 = f.south.1, 120 = g.south.1, 270 = @.south },
+          f.north.1 = @.north }
+\end{tikzpicture}
+
+%% CASE: a wire from an anchor off the border, an error
+%% ERROR: is not on the border
+\begin{tikzpicture}
+  \node[box=1/0/0/0] (f) at (0,0) {f};
+  \node[box=0/0/1/0] (g) at (0,1.4) {g};
+  \wires{ f.center = g.south.1 }
+\end{tikzpicture}
+
 %% CASE: same boundary on the first call, an error
 %% ERROR: This call has same boundary
 \begin{tikzpicture}

@@ -42,6 +42,7 @@
 \CodelineIndex
 \usepackage{string-diagrams}
 \usetikzlibrary{calc}
+\usetikzlibrary{shapes.geometric}
 ^^A l3doc makes " a short verbatim character, which breaks the quotes of TikZ in the examples.
 \AtBeginDocument{\DeleteShortVerb\"}
 
@@ -277,7 +278,7 @@
 %
 % \subsection{Wires}
 %
-% \begin{function}[added=2023-05-31,updated=2026-11-25]{\wires}
+% \begin{function}[added=2023-05-31,updated=2026-11-29]{\wires}
 %   \begin{syntax}
 %     \cs{wires}\oarg{\TikZ\ keys}\marg{wires}
 %   \end{syntax}
@@ -297,14 +298,15 @@
 %
 % \end{function}
 %
-% Wires start and end at these anchors:
+% Wires start and end at anchors on the border of a node:
 % \begin{itemize}
 %   \item the sides of a node: \texttt{north}, \texttt{east}, \texttt{south} and \texttt{west};
 %   \item its corners: \texttt{north east} and so on;
-%   \item the ports of a box, such as \texttt{east.1}.
+%   \item the ports of a box, such as \texttt{east.1};
+%   \item any other point of the border: an angle, as in \texttt{f.30}, or an anchor of another shape (see the section on other shapes).
 % \end{itemize}
-% Wires leave sides and ports straight out, and corners diagonally.
-% Other anchors, such as \texttt{center}, have no direction, so wires can't start or end there.
+% Wires leave the border square: sides and ports straight out, corners diagonally.
+% Anchors inside a node, such as \texttt{center}, aren't on its border, so wires can't start or end there.
 %
 % Each call of \cmd\wires\ has a boundary, a node around its diagram, called \texttt{@} inside the call.
 % Wires to its sides are the loose ends of the diagram.
@@ -429,7 +431,7 @@
 %
 % The direction of the wire comes from:
 % \begin{itemize}
-%   \item the anchored end, if there is one. A wire from a corner goes diagonally, so it turns to the axis of the flow, if set, or else to the axis that separates its ends more.
+%   \item the anchored end, if there is one. A wire that leaves at a slant, as from a corner, turns to the axis of the flow, if set, or else to the axis that separates its ends more.
 %   \item the flow, if both ends are bare.
 %   \item else, the axis that separates the centers of the two nodes more.
 %     Two bare ends on nodes with the same center need a flow.
@@ -605,7 +607,7 @@
 %
 % \subsection{The wire key}
 %
-% \begin{function}[added=2026-11-11,updated=2026-11-13]{/tikz/wire,/tikz/every wire}
+% \begin{function}[added=2026-11-11,updated=2026-11-29]{/tikz/wire,/tikz/every wire}
 %   \begin{syntax}
 %     \cs{draw} (\meta{node}.\meta{anchor}) to[wire] (\meta{node}.\meta{anchor});
 %     \cs{path} (\meta{node}.\meta{anchor}) edge[wire] (\meta{node}.\meta{anchor});
@@ -700,7 +702,7 @@
 % \begin{function}[added=2023-05-31,updated=2026-11-07]{/tikz/dot}
 %
 %   To split and join wires, use dots.
-%   Wires attach to their sides and corners, and leave corners diagonally.
+%   Wires attach to any point of their border, as \texttt{north east} or \texttt{30}, and leave it straight out.
 %   Style wires as you like.
 %
 %   \begin{tcblisting}{example=dots}
@@ -734,6 +736,26 @@
 %             , north east = m.south east },
 %         m = { north = @.north },
 %       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
+% \subsection{Other shapes}
+%
+% Wires attach to nodes of any shape of \TikZ, at any anchor on their border: an angle, as in \texttt{s.120}, or an anchor of the shape, as the \texttt{apex} of an \texttt{isosceles triangle}.
+% They leave the border square, and leave a corner along the line halfway between its two sides.
+% The triangle below is in the \texttt{shapes.geometric} library of \TikZ: load it with \cs{usetikzlibrary}\texttt{\{shapes.geometric\}}.
+%
+% \begin{tcblisting}{example=shapes}
+%     \begin{tikzpicture}[state/.style={draw,
+%         isosceles triangle,
+%         shape border rotate=90}]
+%       \node[state] (a) at (0,0) {$a$};
+%       \node[draw, circle] (s) at (0,1.2) {};
+%       \node[box=0/0/1/0] (f) at (-.7,2.2) {f};
+%       \node[box=0/0/1/0] (g) at (.7,2.2) {g};
+%       \wires{ a.apex = s.270,
+%               s.120 = f.south.1,
+%               s.60 = g.south.1 }
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
@@ -813,9 +835,9 @@
 % The package doesn't handle these cases well.
 % \begin{itemize}
 %   \item \emph{Rotated and mirrored pictures.}
-%     Wires take their directions from the names of anchors, in the frame of the picture.
-%     So you can shift and scale a picture, but not rotate or mirror it.
-%     Rotated nodes aren't supported either.
+%     Wires leave their anchors square to the border as drawn, on rotated nodes and in rotated or mirrored pictures too.
+%     But the package reads bare ends, the \texttt{wire flow}, and which node holds which, in the frame of the picture, with the names of the anchors.
+%     So in a rotated or mirrored picture, give every end an anchor: loose ends still go astray there.
 %   \item \emph{Shifted ends.}
 %     An end of a \texttt{to[wire]} or an \texttt{edge[wire]} is an anchor of a node, or a node.
 %     An end that is shifted or computed, as \texttt{([yshift=1pt]f.north.1)}, is a point: the key reports it, and doesn't draw the wire.
@@ -1234,9 +1256,9 @@
 % \end{variable}
 %
 % \begin{macro}{\@@_anchor_to_angle:Nn,\@@_anchor_angle:n}
-%   Calculates the angle at which a wire leaves an anchor outwards, from its name.
-%   Wires leave sides and their ports straight out, and corners diagonally; other anchors have no angle, and leave the variable empty.
-%   An end that faces inwards turns this angle round (see \cmd{\@@_wire:}).
+%   Calculates the angle of an anchor from its name: sides and their ports point straight out, and corners diagonally; other anchors have no angle, and leave the variable empty.
+%   Wires take their angles from the border of their nodes (see \cmd{\@@_outline_angle:Nnn}), and from the name only on a node without a border, as a coordinate.
+%   The name still tells sides apart: for loose ends that reach a side of a boundary, for labels at ports, and for the sides of bare ends.
 %   The angle depends only on the name, and regular expressions are slow to match, so \cmd{\@@_anchor_angle:n} finds it once for each name, and keeps it in a constant.
 %   \begin{arguments}
 %     \item token list variable
@@ -1263,6 +1285,162 @@
     { #1 }
     { \tl_const:ce { c_@@_angle_ \tl_to_str:n { #1 } _tl } { \int_use:N \l_@@_angle_int } }
     { \tl_const:cn { c_@@_angle_ \tl_to_str:n { #1 } _tl } { } }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{variable}{\l_@@_angles_prop,\l_@@_cx_dim,\l_@@_cy_dim,\l_@@_px_dim,\l_@@_py_dim,\l_@@_theta_fp,\l_@@_radius_fp,\l_@@_ax_fp,\l_@@_ay_fp,\l_@@_bx_fp,\l_@@_by_fp,\l_@@_nx_fp,\l_@@_ny_fp,\l_@@_ma_tl,\l_@@_mb_tl,\l_@@_mc_tl,\l_@@_md_tl,\l_@@_mx_tl,\l_@@_my_tl}
+%   Scratch variables for \cmd{\@@_outline_angle:Nnn}: the angles of the ends of the current wire, the center of a node and an anchor of it, the direction and distance of the anchor from the center, two tangents and a normal, and the entries of the current transformation.
+%    \begin{macrocode}
+\prop_new:N \l_@@_angles_prop
+\dim_new:N \l_@@_cx_dim
+\dim_new:N \l_@@_cy_dim
+\dim_new:N \l_@@_px_dim
+\dim_new:N \l_@@_py_dim
+\fp_new:N \l_@@_theta_fp
+\fp_new:N \l_@@_radius_fp
+\fp_new:N \l_@@_ax_fp
+\fp_new:N \l_@@_ay_fp
+\fp_new:N \l_@@_bx_fp
+\fp_new:N \l_@@_by_fp
+\fp_new:N \l_@@_nx_fp
+\fp_new:N \l_@@_ny_fp
+\tl_new:N \l_@@_ma_tl
+\tl_new:N \l_@@_mb_tl
+\tl_new:N \l_@@_mc_tl
+\tl_new:N \l_@@_md_tl
+\tl_new:N \l_@@_mx_tl
+\tl_new:N \l_@@_my_tl
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{macro}{\@@_outline_angle:Nnn,\@@_outline_angle_compute:Nnn,\@@_border_point:nn,\@@_outline_normal:Nn}
+%   Calculates the angle at which a wire leaves an anchor of a node outwards: square to the border of the node at the anchor, as drawn on the page.
+%   An end that faces inwards turns this angle round (see \cmd{\@@_wire:}).
+%   \begin{itemize}
+%     \item \emph{Tangents.}
+%       pgf finds a point of the border where a ray from the center of the node meets it.
+%       The points one degree either side of the anchor give the two tangents at it.
+%       Each tangent, turned a quarter clockwise, is a normal pointing out, and the wire leaves along their sum: square to a side, and along the bisector at a corner.
+%       The rays reach as far as the anchor: from far away, pgf misses the corner of a wide node by tenths of a point.
+%     \item \emph{The page.}
+%       \TikZ\ maps the angles \texttt{out} and \texttt{in} to the page with the current transformation.
+%       So the tangents are mapped to the page with it, and the normal is mapped back with its adjugate.
+%       The wire then leaves square to the border as drawn, in a turned, mirrored or unevenly scaled node or picture too.
+%       Where the transformation mirrors, the adjugate also turns the normal outwards again.
+%     \item \emph{No border.}
+%       An anchor more than half a point off the border, as \texttt{center}, has no angle, and leaves the variable empty.
+%       So has an anchor where the border that pgf gives doesn't move, as two of the angle anchors of the \texttt{tape} shape.
+%       An anchor at the center of its node, as on a coordinate, which has no border, takes the angle of its name.
+%   \end{itemize}
+%   The angle is rounded to a degree, as the angles of names are whole degrees.
+%   Each end of a wire is checked before its angle is used, so the angles of the current wire are kept in \cs{l_@@_angles_prop}, which \cmd{\@@_wire:} empties.
+%   \begin{arguments}
+%     \item token list variable
+%     \item node
+%     \item anchor, or nothing for a bare node, which gives no angle
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_outline_angle:Nnn {
+  \tl_if_empty:nTF { #3 }
+    { \tl_clear:N #1 }
+    {
+      \prop_get:NnNF \l_@@_angles_prop { #2 . #3 } #1
+        {
+          \@@_outline_angle_compute:Nnn #1 { #2 } { #3 }
+          \prop_put:NnV \l_@@_angles_prop { #2 . #3 } #1
+        }
+    }
+}
+\cs_generate_variant:Nn \@@_outline_angle:Nnn { NVV }
+\cs_new_protected:Nn \@@_outline_angle_compute:Nnn {
+  \pgfpointanchor { #2 } { center }
+  \dim_set:Nn \l_@@_cx_dim { \pgf@x }
+  \dim_set:Nn \l_@@_cy_dim { \pgf@y }
+  \pgfpointanchor { #2 } { #3 }
+  \dim_set:Nn \l_@@_px_dim { \pgf@x }
+  \dim_set:Nn \l_@@_py_dim { \pgf@y }
+  \dim_compare:nNnTF
+    { \dim_abs:n { \l_@@_px_dim - \l_@@_cx_dim } + \dim_abs:n { \l_@@_py_dim - \l_@@_cy_dim } }
+    < { 0.1pt }
+    { \@@_anchor_to_angle:Nn #1 { #3 } }
+    {
+      \fp_set:Nn \l_@@_theta_fp
+        {
+          atand ( \dim_to_fp:n { \l_@@_py_dim - \l_@@_cy_dim } ,
+                  \dim_to_fp:n { \l_@@_px_dim - \l_@@_cx_dim } )
+        }
+      \fp_set:Nn \l_@@_radius_fp
+        {
+          sqrt ( ( \dim_to_fp:n { \l_@@_py_dim - \l_@@_cy_dim } ) ^ 2
+               + ( \dim_to_fp:n { \l_@@_px_dim - \l_@@_cx_dim } ) ^ 2 )
+        }
+      \@@_border_point:nn { #2 } { 0 }
+      \dim_compare:nNnTF
+        { \dim_abs:n { \pgf@x - \l_@@_px_dim } + \dim_abs:n { \pgf@y - \l_@@_py_dim } }
+        > { 0.5pt }
+        { \tl_clear:N #1 }
+        { \@@_outline_normal:Nn #1 { #2 } }
+    }
+}
+\cs_new_protected:Nn \@@_border_point:nn {
+  \pgfpointshapeborder { #1 }
+    {
+      \pgfpointadd
+        { \pgfpoint { \l_@@_cx_dim } { \l_@@_cy_dim } }
+        {
+          \pgfpointpolar
+            { \fp_eval:n { \l_@@_theta_fp + #2 } }
+            { \fp_eval:n { \l_@@_radius_fp } pt }
+        }
+    }
+}
+\cs_new_protected:Nn \@@_outline_normal:Nn {
+  % the tangents before and after the anchor, in the frame of the picture
+  \@@_border_point:nn { #2 } { -1 }
+  \fp_set:Nn \l_@@_ax_fp { \dim_to_fp:n { \l_@@_px_dim - \pgf@x } }
+  \fp_set:Nn \l_@@_ay_fp { \dim_to_fp:n { \l_@@_py_dim - \pgf@y } }
+  \@@_border_point:nn { #2 } { 1 }
+  \fp_set:Nn \l_@@_bx_fp { \dim_to_fp:n { \pgf@x - \l_@@_px_dim } }
+  \fp_set:Nn \l_@@_by_fp { \dim_to_fp:n { \pgf@y - \l_@@_py_dim } }
+  \fp_compare:nTF
+    {
+      \l_@@_ax_fp ^ 2 + \l_@@_ay_fp ^ 2 < 0.000001 * \l_@@_radius_fp ^ 2
+      || \l_@@_bx_fp ^ 2 + \l_@@_by_fp ^ 2 < 0.000001 * \l_@@_radius_fp ^ 2
+    }
+    { \tl_clear:N #1 }
+    {
+      % the tangents on the page, and the sum of their normals there
+      \pgfgettransformentries
+        \l_@@_ma_tl \l_@@_mb_tl \l_@@_mc_tl \l_@@_md_tl \l_@@_mx_tl \l_@@_my_tl
+      \fp_set:Nn \l_@@_nx_fp { \l_@@_ma_tl * \l_@@_ax_fp + \l_@@_mc_tl * \l_@@_ay_fp }
+      \fp_set:Nn \l_@@_ay_fp { \l_@@_mb_tl * \l_@@_ax_fp + \l_@@_md_tl * \l_@@_ay_fp }
+      \fp_set_eq:NN \l_@@_ax_fp \l_@@_nx_fp
+      \fp_set:Nn \l_@@_nx_fp { \l_@@_ma_tl * \l_@@_bx_fp + \l_@@_mc_tl * \l_@@_by_fp }
+      \fp_set:Nn \l_@@_by_fp { \l_@@_mb_tl * \l_@@_bx_fp + \l_@@_md_tl * \l_@@_by_fp }
+      \fp_set_eq:NN \l_@@_bx_fp \l_@@_nx_fp
+      \fp_set:Nn \l_@@_nx_fp
+        {
+            \l_@@_ay_fp / sqrt ( \l_@@_ax_fp ^ 2 + \l_@@_ay_fp ^ 2 )
+          + \l_@@_by_fp / sqrt ( \l_@@_bx_fp ^ 2 + \l_@@_by_fp ^ 2 )
+        }
+      \fp_set:Nn \l_@@_ny_fp
+        {
+          - \l_@@_ax_fp / sqrt ( \l_@@_ax_fp ^ 2 + \l_@@_ay_fp ^ 2 )
+          - \l_@@_bx_fp / sqrt ( \l_@@_bx_fp ^ 2 + \l_@@_by_fp ^ 2 )
+        }
+      % back to the frame of the picture, with the adjugate of the transformation
+      \tl_set:Ne #1
+        {
+          \fp_eval:n
+            {
+              round ( atand (
+                - \l_@@_mb_tl * \l_@@_nx_fp + \l_@@_ma_tl * \l_@@_ny_fp ,
+                  \l_@@_md_tl * \l_@@_nx_fp - \l_@@_mc_tl * \l_@@_ny_fp
+              ) )
+            }
+        }
+    }
 }
 %    \end{macrocode}
 % \end{macro}
@@ -1719,8 +1897,8 @@
 %   \begin{itemize}
 %     \item \emph{Not an anchor.}
 %       An end that is no anchor of a node raises an error.
-%     \item \emph{Off the sides.}
-%       An anchor must be on a side, so that the wire has an angle to leave or enter it at; otherwise the end raises an error, whatever the other end.
+%     \item \emph{Off the border.}
+%       An anchor must be on the border of its node, so that the wire has an angle to leave or enter it at; otherwise the end raises an error, whatever the other end.
 %     \item \emph{Missing.}
 %       An end on a node that doesn't exist, or at an anchor its node doesn't have, raises an error only if \TikZ\ hasn't resolved the end already, since then \TikZ\ has reported it.
 %       \TikZ\ resolves the start of a to path while reading the path, and a target only if it computes it.
@@ -1741,10 +1919,10 @@
   }
 \msg_new:nnn { string-diagrams } { end-no-node }
   { Wire~end~`#1'~is~on~a~node~that~doesn't~exist,~so~the~wire~is~not~drawn. }
-\msg_new:nnn { string-diagrams } { end-off-sides }
+\msg_new:nnn { string-diagrams } { end-off-border }
   {
-    Wire~end~`#1.#2'~is~not~on~a~side,~so~the~wire~is~not~drawn:~
-    wires~end~at~north,~east,~south~or~west,~or~at~ports.
+    Wire~end~`#1.#2'~is~not~on~the~border~of~its~node,~so~the~wire~is~not~drawn:~
+    wires~end~on~the~border,~as~at~north,~north~east,~a~port~or~an~angle.
   }
 \bool_new:N \l_@@_end_missing_bool
 \bool_new:N \l_@@_end_resolved_bool
@@ -1795,9 +1973,9 @@
 }
 \tl_new:N \l_@@_end_angle_tl
 \cs_new_protected:Nn \@@_wire_end_side:NNN {
-  \@@_anchor_to_angle:NV \l_@@_end_angle_tl #2
+  \@@_outline_angle:NVV \l_@@_end_angle_tl #1 #2
   \tl_if_empty:NTF \l_@@_end_angle_tl
-    { \msg_error:nnVV { string-diagrams } { end-off-sides } #1 #2 }
+    { \msg_error:nnVV { string-diagrams } { end-off-border } #1 #2 }
     { \bool_set_true:N #3 }
 }
 \cs_generate_variant:Nn \@@_wire_end:nNNNN { V }
@@ -2253,6 +2431,7 @@
 %   \end{itemize}
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_wire: {
+  \prop_clear:N \l_@@_angles_prop
   \bool_set_false:N \l_@@_end_missing_bool
   \bool_set_false:N \l_@@_start_moved_bool
   \tl_set_eq:NN \l_@@_given_target_tl \tikztotarget
@@ -2287,15 +2466,15 @@
     \l_@@_end_x_dim \l_@@_end_y_dim
   \@@_faces_inwards:
   \bool_set:Nn \l_@@_start_moved_bool { \tl_if_empty_p:N \l_@@_start_anchor_tl }
-  \@@_anchor_to_angle:NV \l_@@_oangle_tl \l_@@_start_anchor_tl
-  \@@_anchor_to_angle:NV \l_@@_iangle_tl \l_@@_end_anchor_tl
+  \@@_outline_angle:NVV \l_@@_oangle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
+  \@@_outline_angle:NVV \l_@@_iangle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
   \bool_lazy_and:nnT
     { \l_@@_start_ok_bool }
     { \tl_if_empty_p:N \l_@@_start_anchor_tl || \tl_if_empty_p:N \l_@@_end_anchor_tl }
     {
       \@@_infer_anchors:
-      \@@_anchor_to_angle:NV \l_@@_oangle_tl \l_@@_start_anchor_tl
-      \@@_anchor_to_angle:NV \l_@@_iangle_tl \l_@@_end_anchor_tl
+      \@@_outline_angle:NVV \l_@@_oangle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
+      \@@_outline_angle:NVV \l_@@_iangle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
     }
   \bool_lazy_and:nnT { \l_@@_start_ok_bool } { \l_@@_end_ok_bool }
     {

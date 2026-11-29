@@ -119,8 +119,8 @@
   }
 }
 
-% NOTE: directions follow the names of anchors in the frame of the picture, so rotated nodes aren't supported, as the documentation says: here a.north.1 is on the left of the box, but the wire leaves upwards.
-\TEST{wires leave rotated boxes as if they weren't rotated}{
+% NOTE: a wire leaves square to the border of the box as drawn: here a.north.1 is on the left of the box, and the wire leaves leftwards.
+\TEST{wires leave rotated boxes square to their turned sides}{
   \PICTURE{
     \node[box=1/0/0/0, square, rotate=90] (a) at (0pt,0pt) {};
     \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
@@ -128,8 +128,17 @@
   }
 }
 
-% NOTE: pictures can be shifted and scaled, but not rotated or mirrored, as the documentation says: nodes don't turn with the picture, but the angles of wires do, so the wire from a.north.1 leaves sideways, and the boundary turns too, so the wire to @.east goes astray.
-\TEST{wires in a rotated picture}{
+% NOTE: nodes don't turn with the picture, but the angles of wires do, and the wire leaves square to the border of the box as drawn: here a.north.1 is on top of the box, b.south.1 at the bottom of b, on the left of a.
+\TEST{wires in a rotated picture leave their anchors as drawn}{
+  \PICTURE[rotate=90]{
+    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
+    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \LOG{\wires{a = {north.1 = b.south.1}}}
+  }
+}
+
+% NOTE: in a rotated picture, the check of which node holds the other reads the boxes of the nodes in the frame of the picture, so the boundary doesn't hold a, and the wire from a.east to @.east faces out: it runs past @.east and back, along a line. It must reach @.east from inside the boundary (issue 24).
+\TEST{BUG: a loose end in a rotated picture faces out}{
   \PICTURE[rotate=90]{
     \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
     \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
@@ -174,7 +183,7 @@
   }
 }
 
-\TEST{a wire from an anchor that isn't on a side is an error}{
+\TEST{a wire from an anchor that isn't on the border is an error}{
   \PICTURE{
     \node[box, square] (a) at (0pt,0pt) {};
     \node[box, square] (b) at (0pt,200pt) {};
