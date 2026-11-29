@@ -1,0 +1,44 @@
+\input stridi-test.tex\relax
+\usetikzlibrary{shapes.geometric}
+\tikzset{small/.style={minimum size=40pt, inner sep=0pt, outer sep=0pt}}
+
+\begin{document}
+
+\START
+
+% NOTE: f is off the center of the disk, so straight across from its ports the border lies below the top of the disk and above its bottom.
+\TEST{loose ends to the sides of a disk reach its border straight across}{
+  \PICTURE{
+    \node[box=1/0/1/0, small] (f) at (20pt,0pt) {};
+    \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ @.south = f.south.1, f.north.1 = @.north }}
+  }
+}
+
+\TEST{bare loose ends to a disk reach its border straight across}{
+  \PICTURE[wire flow=north]{
+    \node[box=1/0/1/0, small] (f) at (20pt,0pt) {};
+    \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ @ = f, f = @ }}
+  }
+}
+
+\TEST{loose ends to an ellipse reach its border straight across}{
+  \PICTURE[wire flow=north]{
+    \node[box=1/0/1/0, small] (f) at (-30pt,0pt) {};
+    \node[box=1/0/1/0, small] (g) at (30pt,5pt) {};
+    \LOG{\wires[boundary={ellipse, inner sep=0pt, minimum width=200pt, minimum height=120pt}]{
+      @ = { f, g }, f = @, g = @ }}
+  }
+}
+
+\TEST{loose ends to a hexagon reach its border straight across}{
+  \PICTURE[wire flow=north]{
+    \node[box=1/0/1/0, small] (f) at (-25pt,0pt) {};
+    \node[box=1/0/1/0, small] (g) at (25pt,0pt) {};
+    \LOG{\wires[boundary={regular polygon, regular polygon sides=6, minimum size=180pt, inner sep=0pt}]{
+      @ = { f, g }, f = @, g = @ }}
+  }
+}
+
+\END

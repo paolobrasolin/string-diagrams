@@ -583,7 +583,7 @@
 % \subsection{Nodes inside nodes}
 %
 % An end faces inwards when its node holds the other node: its box contains the box of the other, borders that touch counting as inside.
-% Then the wire leaves or enters that end the other way, and a side without ports is reached straight across.
+% Then the wire leaves or enters that end the other way, and a side without ports is reached straight across: on a node that isn't a rectangle, as a disk, straight across to its border.
 % This is how loose ends work, since a boundary holds the nodes of its call.
 % A frame drawn by hand works the same way.
 % The box of a node is the rectangle between its \texttt{south west} and \texttt{north east} anchors.
@@ -1188,7 +1188,8 @@
 %   The direction comes from the angle of the source anchor, as its two signs, which \cmd{\@@_angle_x:n} and \cmd{\@@_angle_y:n} expand to.
 %   A wire that leaves a corner away from the side drifts as one that leaves it towards the side.
 %   A source anchor without an angle leaves the point at the anchor of the side.
-%   A point past a corner of the node is moved to that corner.
+%   On a box or a rectangle that isn't rotated, mirrored or scaled unevenly, a point past a corner of the node is moved to that corner.
+%   On any other node, the point moves along the side onto the border, as \cmd{\@@_onto_border:nn} does.
 %   \begin{arguments}
 %     \item source node
 %     \item source anchor
@@ -1237,7 +1238,18 @@
             }
         }
     }
-  \@@_clamp_to_node:n { #3 }
+  \dim_set:Nn \l_@@_x_dim { \pgf@x }
+  \dim_set:Nn \l_@@_y_dim { \pgf@y }
+  \pgfpointanchor { #3 } { center }
+  \dim_set:Nn \l_@@_cx_dim { \pgf@x }
+  \dim_set:Nn \l_@@_cy_dim { \pgf@y }
+  \@@_if_rectangle:nTF { #3 }
+    {
+      \pgf@x = \l_@@_x_dim
+      \pgf@y = \l_@@_y_dim
+      \@@_clamp_to_node:n { #3 }
+    }
+    { \@@_onto_border:nn { #3 } { #4 } }
 }
 \cs_new_protected:Nn \@@_point_across_along_x:
   { \pgfpoint { \pgf@xa + \l_@@_drift_tl * ( \pgf@yb - \pgf@ya ) } { \pgf@yb } }
@@ -1245,6 +1257,97 @@
   { \pgfpoint { \pgf@xb } { \pgf@ya + \l_@@_drift_tl * ( \pgf@xb - \pgf@xa ) } }
 \cs_generate_variant:Nn \@@_angle_x:n { V }
 \cs_generate_variant:Nn \@@_angle_y:n { V }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{variable}{\l_@@_lo_fp,\l_@@_hi_fp,\l_@@_mid_fp,\l_@@_glo_fp,\l_@@_ghi_fp,\l_@@_gmid_fp,\l_@@_target_fp,\l_@@_ux_fp,\l_@@_uy_fp}
+%   Scratch variables for \cmd{\@@_onto_border:nn}.
+%    \begin{macrocode}
+\fp_new:N \l_@@_lo_fp
+\fp_new:N \l_@@_hi_fp
+\fp_new:N \l_@@_mid_fp
+\fp_new:N \l_@@_glo_fp
+\fp_new:N \l_@@_ghi_fp
+\fp_new:N \l_@@_gmid_fp
+\fp_new:N \l_@@_target_fp
+\fp_new:N \l_@@_ux_fp
+\fp_new:N \l_@@_uy_fp
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{macro}{\@@_onto_border:nn,\@@_onto_border_search:n,\@@_along:NN}
+%   Moves the point in \cs{l_@@_x_dim} and \cs{l_@@_y_dim} along a side of a node onto its border, and stores it in the internal \texttt{pgf} variables.
+%   The side runs square to the line from the center of the node to the anchor of the side: so on a node that isn't turned, along $x$ for the north and south sides and along $y$ for the others.
+%   The point keeps its coordinate along the side, and goes to the point of the border with that coordinate, on the half of the border around the anchor of the side.
+%   That half runs from 90 degrees before the anchor to 90 degrees after it, seen from the center; along it, the coordinate goes one way on a convex node, so halving the range 18 times finds the point, within a thousandth of a degree.
+%   A point straight across from the anchor takes the anchor itself, and a coordinate past the ends of the half takes the nearer end.
+%   It reads the center of the node from \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim}.
+%   \begin{arguments}
+%     \item node
+%     \item side
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_onto_border:nn {
+  \pgfpointanchor { #1 } { #2 }
+  \fp_set:Nn \l_@@_theta_fp
+    {
+      atand ( \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } ,
+              \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } )
+    }
+  \fp_set:Nn \l_@@_radius_fp
+    {
+      sqrt ( ( \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } ) ^ 2
+           + ( \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } ) ^ 2 )
+    }
+  \fp_set:Nn \l_@@_ux_fp { - sind ( \l_@@_theta_fp ) }
+  \fp_set:Nn \l_@@_uy_fp { cosd ( \l_@@_theta_fp ) }
+  \pgf@x = \l_@@_x_dim
+  \pgf@y = \l_@@_y_dim
+  \@@_along:NN \l_@@_target_fp \c_true_bool
+  \fp_compare:nNnTF { abs ( \l_@@_target_fp ) } < { 0.01 }
+    { \pgfpointanchor { #1 } { #2 } }
+    { \@@_onto_border_search:n { #1 } }
+}
+\cs_new_protected:Nn \@@_onto_border_search:n {
+  \fp_set:Nn \l_@@_lo_fp { -90 }
+  \fp_set:Nn \l_@@_hi_fp { 90 }
+  \@@_border_point:nn { #1 } { \l_@@_lo_fp }
+  \@@_along:NN \l_@@_glo_fp \c_true_bool
+  \@@_border_point:nn { #1 } { \l_@@_hi_fp }
+  \@@_along:NN \l_@@_ghi_fp \c_true_bool
+  \fp_compare:nTF
+    { ( \l_@@_glo_fp - \l_@@_target_fp ) * ( \l_@@_ghi_fp - \l_@@_target_fp ) > 0 }
+    {
+      \fp_compare:nTF
+        { abs ( \l_@@_glo_fp - \l_@@_target_fp ) < abs ( \l_@@_ghi_fp - \l_@@_target_fp ) }
+        { \fp_set_eq:NN \l_@@_mid_fp \l_@@_lo_fp }
+        { \fp_set_eq:NN \l_@@_mid_fp \l_@@_hi_fp }
+    }
+    {
+      \prg_replicate:nn { 18 }
+        {
+          \fp_set:Nn \l_@@_mid_fp { ( \l_@@_lo_fp + \l_@@_hi_fp ) / 2 }
+          \@@_border_point:nn { #1 } { \l_@@_mid_fp }
+          \@@_along:NN \l_@@_gmid_fp \c_true_bool
+          \fp_compare:nTF
+            { ( \l_@@_gmid_fp - \l_@@_target_fp ) * ( \l_@@_glo_fp - \l_@@_target_fp ) > 0 }
+            {
+              \fp_set_eq:NN \l_@@_lo_fp \l_@@_mid_fp
+              \fp_set_eq:NN \l_@@_glo_fp \l_@@_gmid_fp
+            }
+            { \fp_set_eq:NN \l_@@_hi_fp \l_@@_mid_fp }
+        }
+      \fp_set:Nn \l_@@_mid_fp { ( \l_@@_lo_fp + \l_@@_hi_fp ) / 2 }
+    }
+  \@@_border_point:nn { #1 } { \l_@@_mid_fp }
+}
+\cs_new_protected:Npn \@@_along:NN #1#2 {
+  \fp_set:Nn #1
+    {
+        \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } * \l_@@_ux_fp
+      + \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } * \l_@@_uy_fp
+    }
+}
 %    \end{macrocode}
 % \end{macro}
 %
@@ -1329,7 +1432,7 @@
 \tl_new:N \l_@@_shape_tl
 \dim_new:N \l_@@_ex_dim
 \dim_new:N \l_@@_ey_dim
-\prg_new_protected_conditional:Nnn \@@_if_plain:n { F }
+\prg_new_protected_conditional:Nnn \@@_if_plain:n { TF , F }
   {
     \tl_set:Ne \l_@@_shape_tl { \cs_if_exist_use:c { pgf@sh@ns@ #1 } }
     \str_case:VnTF \l_@@_shape_tl
@@ -2162,6 +2265,25 @@
       { \prg_return_true: }
       { \prg_return_false: }
   }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[TF]{\@@_if_rectangle:n}
+%   Tests whether a node is a box or a rectangle that neither it nor the picture rotates, mirrors or scales unevenly (see \cmd{\@@_if_plain:n}): then its box is its outline.
+%   It reads the center of the node from \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim}.
+%    \begin{macrocode}
+\prg_new_protected_conditional:Nnn \@@_if_rectangle:n { TF }
+  {
+    \tl_set:Ne \l_@@_shape_tl { \cs_if_exist_use:c { pgf@sh@ns@ #1 } }
+    \str_case:VnTF \l_@@_shape_tl
+      {
+        { string~diagrams~box } { }
+        { rectangle } { }
+      }
+      { \@@_if_plain:nTF { #1 } { \prg_return_true: } { \prg_return_false: } }
+      { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_rectangle:n { v } { TF }
 %    \end{macrocode}
 % \end{macro}
 %

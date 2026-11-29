@@ -62,7 +62,7 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 
 ### Nodes in nodes
 
-- An end faces inwards if its node contains the other node: its box contains the box of the other node. Borders that touch count as inside. The wire then goes the other way at that end, and it goes straight across to a side without ports.
+- An end faces inwards if its node contains the other node: its box contains the box of the other node. Borders that touch count as inside. The wire then goes the other way at that end, and it goes straight across to a side without ports. On a node that is not a rectangle, such as a disk, it goes straight across to the edge.
 - A boundary contains the nodes of its `\wires` command, thus its loose ends face inwards. A frame that you draw around a box does the same.
 - The box of a node is the rectangle between its `south west` and `north east` anchors. On a circle, this rectangle is smaller than the node. Thus use a rectangular node to contain other nodes.
 - If two nodes do not overlap, their ends face out, and the wire can turn back. If two nodes overlap and one does not contain the other, their ends also face out, but each end must have an anchor.

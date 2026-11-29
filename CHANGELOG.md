@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Take the directions of wires from the border of their nodes as drawn, in place of the names of their anchors. Sides, corners and ports of boxes and dots give the same wires as before. Wires now leave rotated nodes square to their sides, and leave their anchors as drawn in rotated and mirrored pictures; there, bare ends, the flow and loose ends still go by the frame of the picture. In a picture scaled more along one axis than the other, a wire now leaves a corner at 45 degrees on the page, as drawn.
 - Report a wire end that is off the border of its node, such as `center`, with "Wire end … is not on the border of its node", in place of "… is not on a side".
+- Let a loose end to a side of a boundary that isn't a rectangle, such as a disk, reach its border straight across, in place of stopping at the rectangle between its `south west` and `north east` anchors.
 
 ## [0.5.0] - 2026-11-26
 

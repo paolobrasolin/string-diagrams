@@ -72,6 +72,14 @@ $=$
           f.north.1 = @.north }
 \end{tikzpicture}
 
+%% CASE: loose ends to a boundary that is a disk
+\begin{tikzpicture}[wire flow=north]
+  \node[box=1/0/1/0] (f) at (-.4,0) {f};
+  \node[box=1/0/1/0] (g) at (.4,0) {g};
+  \wires[boundary={circle, draw, dashed, minimum size=2.4cm, inner sep=0pt}]{
+    @ = { f, g }, f = @, g = @ }
+\end{tikzpicture}
+
 %% CASE: a wire from an anchor off the border, an error
 %% ERROR: is not on the border
 \begin{tikzpicture}
