@@ -1314,7 +1314,70 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_outline_angle:Nnn,\@@_outline_angle_compute:Nnn,\@@_border_point:nn,\@@_outline_normal:Nn}
+% \begin{macro}[TF]{\@@_if_plain:n}
+%   Tests whether the name of an anchor of a node gives the angle that the border gives: whether the node is a box, a rectangle or a round circle, and neither it nor the picture is rotated, mirrored or scaled unevenly.
+%   On such a node, a side and its ports are square to the name's direction, and a corner is at 45 degrees from both sides.
+%   \begin{itemize}
+%     \item \emph{The picture.} The current transformation scales the two axes alike, and doesn't turn or mirror them.
+%     \item \emph{The node.} Its \texttt{east} anchor lies right of its center, at the same height, and its \texttt{north} anchor above it, in line; on a circle, both at the same distance.
+%   \end{itemize}
+%   It reads the center of the node from \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim}.
+%   \begin{arguments}
+%     \item node
+%   \end{arguments}
+%    \begin{macrocode}
+\tl_new:N \l_@@_shape_tl
+\dim_new:N \l_@@_ex_dim
+\dim_new:N \l_@@_ey_dim
+\prg_new_protected_conditional:Nnn \@@_if_plain:n { F }
+  {
+    \tl_set:Ne \l_@@_shape_tl { \cs_if_exist_use:c { pgf@sh@ns@ #1 } }
+    \str_case:VnTF \l_@@_shape_tl
+      {
+        { string~diagrams~box } { }
+        { rectangle } { }
+        { circle } { }
+      }
+      {
+        \pgfgettransformentries
+          \l_@@_ma_tl \l_@@_mb_tl \l_@@_mc_tl \l_@@_md_tl \l_@@_mx_tl \l_@@_my_tl
+        \fp_compare:nTF
+          {
+            abs ( \l_@@_mb_tl ) < 0.00001 && abs ( \l_@@_mc_tl ) < 0.00001
+            && abs ( \l_@@_ma_tl - \l_@@_md_tl ) < 0.00001 && \l_@@_ma_tl > 0
+          }
+          {
+            \pgfpointanchor { #1 } { east }
+            \dim_set:Nn \l_@@_ex_dim { \pgf@x }
+            \dim_set:Nn \l_@@_ey_dim { \pgf@y }
+            \pgfpointanchor { #1 } { north }
+            \bool_if:nTF
+              {
+                \dim_compare_p:n { \dim_abs:n { \l_@@_ey_dim - \l_@@_cy_dim } < 0.01pt }
+                && \dim_compare_p:n { \l_@@_ex_dim > \l_@@_cx_dim }
+                && \dim_compare_p:n { \dim_abs:n { \pgf@x - \l_@@_cx_dim } < 0.01pt }
+                && \dim_compare_p:n { \pgf@y > \l_@@_cy_dim }
+                && (
+                     ! \str_if_eq_p:Vn \l_@@_shape_tl { circle }
+                     || \dim_compare_p:n
+                          {
+                            \dim_abs:n
+                              { ( \l_@@_ex_dim - \l_@@_cx_dim ) - ( \pgf@y - \l_@@_cy_dim ) }
+                            < 0.01pt
+                          }
+                   )
+              }
+              { \prg_return_true: }
+              { \prg_return_false: }
+          }
+          { \prg_return_false: }
+      }
+      { \prg_return_false: }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_outline_angle:Nnn,\@@_outline_angle_compute:Nnn,\@@_outline_angle_border:Nnn,\@@_border_point:nn,\@@_outline_normal:Nn}
 %   Calculates the angle at which a wire leaves an anchor of a node outwards: square to the border of the node at the anchor, as drawn on the page.
 %   An end that faces inwards turns this angle round (see \cmd{\@@_wire:}).
 %   \begin{itemize}
@@ -1332,6 +1395,9 @@
 %       An anchor more than half a point off the border, as \texttt{center}, has no angle, and leaves the variable empty.
 %       So has an anchor where the border that pgf gives doesn't move, as two of the angle anchors of the \texttt{tape} shape.
 %       An anchor at the center of its node, as on a coordinate, which has no border, takes the angle of its name.
+%     \item \emph{Shortcut.}
+%       Asking pgf for the border is slow, and most wires end at boxes and dots, where the name gives the same angle.
+%       So a side, port or corner of a box, a rectangle or a round circle takes the angle of its name, if neither the node nor the picture is rotated, mirrored or scaled unevenly (see \cmd{\@@_if_plain:n}).
 %   \end{itemize}
 %   The angle is rounded to a degree, as the angles of names are whole degrees.
 %   Each end of a wire is checked before its angle is used, so the angles of the current wire are kept in \cs{l_@@_angles_prop}, which \cmd{\@@_wire:} empties.
@@ -1357,6 +1423,13 @@
   \pgfpointanchor { #2 } { center }
   \dim_set:Nn \l_@@_cx_dim { \pgf@x }
   \dim_set:Nn \l_@@_cy_dim { \pgf@y }
+  \@@_anchor_to_angle:Nn #1 { #3 }
+  \tl_if_empty:NF #1
+    { \@@_if_plain:nF { #2 } { \tl_clear:N #1 } }
+  \tl_if_empty:NT #1
+    { \@@_outline_angle_border:Nnn #1 { #2 } { #3 } }
+}
+\cs_new_protected:Nn \@@_outline_angle_border:Nnn {
   \pgfpointanchor { #2 } { #3 }
   \dim_set:Nn \l_@@_px_dim { \pgf@x }
   \dim_set:Nn \l_@@_py_dim { \pgf@y }
