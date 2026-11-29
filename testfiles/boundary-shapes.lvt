@@ -77,4 +77,22 @@
   }
 }
 
+% NOTE: s.330 leaves at -30 degrees, so its loose end drifts right along the bottom, as from a corner.
+\TEST{a loose end from an angle drifts the way its wire leaves}{
+  \PICTURE{
+    \node[circle, draw, minimum size=40pt] (s) at (0pt,0pt) {};
+    \node[box=0/0/1/0, small] (f) at (0pt,80pt) {};
+    \LOG{\wires{ s = { 90 = f.south.1, 330 = @.south } }}
+  }
+}
+
+% NOTE: the port south.1 of the rotated box leaves at -60 degrees, so its loose end drifts right along the bottom.
+\TEST{a loose end from a rotated box drifts the way its port leaves}{
+  \PICTURE{
+    \node[box=1/0/1/0, small, rotate=30] (f) at (0pt,0pt) {};
+    \node[box=0/0/1/0, small] (g) at (0pt,80pt) {};
+    \LOG{\wires{ f = { north.1 = g.south.1, south.1 = @.south } }}
+  }
+}
+
 \END

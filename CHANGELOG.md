@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report a wire end that is off the border of its node, such as `center`, with "Wire end … is not on the border of its node", in place of "… is not on a side".
 - Let a loose end to a side of a boundary that isn't a rectangle, such as a disk, reach its border straight across, in place of stopping at the rectangle between its `south west` and `north east` anchors.
 - Tell whether a node holds another by its border, in place of the rectangle between its `south west` and `north east` anchors, unless it is a box or a rectangle that isn't rotated, mirrored or scaled unevenly. A disk, a triangle or a boundary of any other shape now holds the nodes inside it: a node near its edge no longer gets "not inside the boundary", its wires to the boundary no longer face out, and a bare end to it is no longer an error. In rotated and mirrored pictures, boundaries now hold their nodes too, so loose ends reach their sides from inside. The node held still counts by that rectangle.
+- Let a loose end drift along its side the way its wire leaves, as a loose end from a corner does, also from an angle, a node of another shape or a rotated node: from `s.330` it no longer turns back to the middle of the side, and from a port of a rotated box it no longer goes straight across.
 
 ## [0.5.0] - 2026-11-26
 
