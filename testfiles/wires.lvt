@@ -137,8 +137,8 @@
   }
 }
 
-% NOTE: in a rotated picture, the check of which node holds the other reads the boxes of the nodes in the frame of the picture, so the boundary doesn't hold a, and the wire from a.east to @.east faces out: it runs past @.east and back, along a line. It must reach @.east from inside the boundary (issue 24).
-\TEST{BUG: a loose end in a rotated picture faces out}{
+% NOTE: a boundary in a rotated picture holds its nodes by its border, and the loose end lands on it along the side as drawn.
+\TEST{a loose end in a rotated picture reaches its side from inside}{
   \PICTURE[rotate=90]{
     \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
     \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};

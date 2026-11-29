@@ -582,12 +582,12 @@
 %
 % \subsection{Nodes inside nodes}
 %
-% An end faces inwards when its node holds the other node: its box contains the box of the other, borders that touch counting as inside.
+% An end faces inwards when its node holds the other node: the box of the other lies inside its border, borders that touch counting as inside.
 % Then the wire leaves or enters that end the other way, and a side without ports is reached straight across: on a node that isn't a rectangle, as a disk, straight across to its border.
 % This is how loose ends work, since a boundary holds the nodes of its call.
 % A frame drawn by hand works the same way.
 % The box of a node is the rectangle between its \texttt{south west} and \texttt{north east} anchors.
-% On a circle, these anchors are on the circle, so the rectangle is smaller than the node: use a rectangular node to hold other nodes.
+% A node of any shape holds others by its border, but a node held counts by its box: on a circle, these anchors are on the circle, so the box is smaller than the node.
 %
 % \begin{tcblisting}{example=frame}
 %     \begin{tikzpicture}
@@ -835,15 +835,15 @@
 % The package doesn't handle these cases well.
 % \begin{itemize}
 %   \item \emph{Rotated and mirrored pictures.}
-%     Wires leave their anchors square to the border as drawn, on rotated nodes and in rotated or mirrored pictures too.
-%     But the package reads bare ends, the \texttt{wire flow}, and which node holds which, in the frame of the picture, with the names of the anchors.
-%     So in a rotated or mirrored picture, give every end an anchor: loose ends still go astray there.
+%     Wires leave their anchors square to the border as drawn, on rotated nodes and in rotated or mirrored pictures too, and loose ends reach the sides of the boundary as drawn.
+%     But the package reads bare ends and the \texttt{wire flow} in the frame of the picture, with the names of the anchors.
+%     So in a rotated or mirrored picture, give every end an anchor.
 %   \item \emph{Shifted ends.}
 %     An end of a \texttt{to[wire]} or an \texttt{edge[wire]} is an anchor of a node, or a node.
 %     An end that is shifted or computed, as \texttt{([yshift=1pt]f.north.1)}, is a point: the key reports it, and doesn't draw the wire.
 %     Place a coordinate there, and wire the coordinate.
 %   \item \emph{Nodes that aren't rectangles.}
-%     A node holds another by the rectangle between its \texttt{south west} and \texttt{north east} anchors, which is smaller than a circle: see the section on nodes inside nodes.
+%     A node held counts by the rectangle between its \texttt{south west} and \texttt{north east} anchors, which is smaller than a circle: a circle that sticks out of a node can count as inside it.
 %   \item \emph{Wires in a row.}
 %     In \texttt{(f.north.1) to[wire] (g.west.1) to[wire] (h.west.1)}, the second wire leaves \texttt{g.west.1} westwards, back the way the first came.
 %   \item \emph{Feedback loops.}
@@ -2287,13 +2287,65 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}{\@@_holds:nnN,\@@_corner_inside:nnnN}
+%   Sets a boolean to whether the node of an end of a wire, \texttt{start} or \texttt{end}, holds the node of the other.
+%   \begin{itemize}
+%     \item \emph{Rectangles.} On a box or a rectangle that isn't rotated, mirrored or scaled unevenly, the box of the other node lies within its box, a shared border counting as inside (see \cmd{\@@_if_box_within_p:nn}).
+%     \item \emph{Other nodes.} On any other node, the four corners of the box of the other node lie inside its border: pgf gives the point of the border on the ray from the center through a corner, and the corner is inside if it is no farther from the center, within 0.01pt.
+%   \end{itemize}
+%   The node held counts by its box, the rectangle between its south west and north east anchors, so a circle counts by the square inside it.
+%   \begin{arguments}
+%     \item the end whose node may hold, \texttt{start} or \texttt{end}
+%     \item the other end
+%     \item boolean variable
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_holds:nnN {
+  \pgfpointanchor { \tl_use:c { l_@@_#1_node_tl } } { center }
+  \dim_set:Nn \l_@@_cx_dim { \pgf@x }
+  \dim_set:Nn \l_@@_cy_dim { \pgf@y }
+  \@@_if_rectangle:vTF { l_@@_#1_node_tl }
+    { \bool_set:Nn #3 { \@@_if_box_within_p:nn { #2 } { #1 } } }
+    {
+      \bool_set_true:N #3
+      \@@_corner_inside:vvvN { l_@@_#1_node_tl } { l_@@_#2_west_dim } { l_@@_#2_south_dim } #3
+      \@@_corner_inside:vvvN { l_@@_#1_node_tl } { l_@@_#2_west_dim } { l_@@_#2_north_dim } #3
+      \@@_corner_inside:vvvN { l_@@_#1_node_tl } { l_@@_#2_east_dim } { l_@@_#2_south_dim } #3
+      \@@_corner_inside:vvvN { l_@@_#1_node_tl } { l_@@_#2_east_dim } { l_@@_#2_north_dim } #3
+    }
+}
+\cs_new_protected:Nn \@@_corner_inside:nnnN {
+  \bool_if:NT #4
+    {
+      \fp_set:Nn \l_@@_radius_fp
+        {
+          sqrt ( ( \dim_to_fp:n { #2 - \l_@@_cx_dim } ) ^ 2
+               + ( \dim_to_fp:n { #3 - \l_@@_cy_dim } ) ^ 2 )
+        }
+      \fp_compare:nNnF { \l_@@_radius_fp } < { 0.01 }
+        {
+          \pgfpointshapeborder { #1 } { \pgfpoint { #2 } { #3 } }
+          \fp_compare:nT
+            {
+              \l_@@_radius_fp >
+                sqrt ( ( \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } ) ^ 2
+                     + ( \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } ) ^ 2 ) + 0.01
+            }
+            { \bool_set_false:N #4 }
+        }
+    }
+}
+\cs_generate_variant:Nn \@@_corner_inside:nnnN { vvvN }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}{\@@_faces_inwards:}
-%   Tells which ends of a wire face inwards, from the boxes of their nodes.
-%   The end on a node that holds the other faces inwards.
+%   Tells which ends of a wire face inwards.
+%   The end on a node that holds the other faces inwards (see \cmd{\@@_holds:nnN}).
 %   Otherwise both ends face out: the nodes are apart, or they overlap, or have the same box, and then a bare end is an error, since neither node is the outer one, and the wire is not drawn.
 %   A wire from a node to itself faces inwards at both ends on a boundary, which it crosses, and outwards on any other node, which it loops round.
 %   In a call that uses a boundary made before, or gives keys to the boundary it makes, \cs{l_@@_check_inside_bool} is true, and a node wired to the boundary of the call that it doesn't hold gets a warning, once per call, as its wires to the boundary face out.
-%   A boundary that a call makes without keys holds the nodes of the call, so it needs no check: in a rotated picture, which the package doesn't handle, the check would report nodes that it holds.
+%   A boundary that a call makes without keys holds the nodes of the call, so it needs no check.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { bare-overlap }
   {
@@ -2333,8 +2385,8 @@
         \l_@@_start_west_dim \l_@@_start_south_dim \l_@@_start_east_dim \l_@@_start_north_dim
       \@@_node_box:VNNNN \l_@@_end_node_tl
         \l_@@_end_west_dim \l_@@_end_south_dim \l_@@_end_east_dim \l_@@_end_north_dim
-      \bool_set:Nn \l_@@_start_holds_bool { \@@_if_box_within_p:nn { end } { start } }
-      \bool_set:Nn \l_@@_end_holds_bool { \@@_if_box_within_p:nn { start } { end } }
+      \@@_holds:nnN { start } { end } \l_@@_start_holds_bool
+      \@@_holds:nnN { end } { start } \l_@@_end_holds_bool
       \bool_if:NT \l_@@_check_inside_bool
         {
           \@@_check_inside:VVN \l_@@_start_node_tl \l_@@_end_node_tl \l_@@_start_holds_bool

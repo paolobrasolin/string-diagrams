@@ -41,4 +41,40 @@
   }
 }
 
+% NOTE: the corners of f lie inside the disk, but outside the square between its south west and north east anchors.
+\TEST{a box near the rim of a disk is inside it}{
+  \PICTURE{
+    \node[box=1/0/1/0, small] (f) at (20pt,30pt) {};
+    \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ @.south = f.south.1, f.north.1 = @.north }}
+  }
+}
+
+\TEST{a box that sticks out of a disk is outside it}{
+  \PICTURE{
+    \node[box=1/0/1/0, small] (f) at (20pt,45pt) {};
+    \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ @.south = f.south.1 }}
+  }
+}
+
+\TEST{a bare end to a disk that holds its node}{
+  \PICTURE[wire flow=north]{
+    \node[box=1/0/1/0, small] (f) at (20pt,30pt) {};
+    \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ @ = f, f = @ }}
+  }
+}
+
+% NOTE: the box between the south west and north east anchors of the triangle is small, and doesn't hold f, in the middle of it.
+\TEST{a box in the middle of a triangle is inside it}{
+  \PICTURE{
+    \node[draw, isosceles triangle, shape border rotate=90] (a) at (-.45cm,-1cm) {};
+    \node[draw, isosceles triangle, shape border rotate=90] (b) at (.45cm,-1cm) {};
+    \node[box=1/0/2/0] (f) at (0pt,0pt) {};
+    \LOG{\wires[boundary={isosceles triangle, shape border rotate=90, inner sep=2pt}]{
+      a.apex = f.south.1, b.apex = f.south.2, f.north.1 = @.apex }}
+  }
+}
+
 \END
