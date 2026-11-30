@@ -455,7 +455,7 @@ q
 0 g 
 Q 
 q 
-! Package string-diagrams Error: Node `@' has no anchor `north.1', so the wire is not drawn.
+! Package string-diagrams Error: Node `@' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -486,7 +486,7 @@ q
 0 G 
 0 g 
 Q 
-! Package string-diagrams Error: Box `a' has no port north.7, since its north side has 0.
+! Package string-diagrams Error: Node `a' has no port north.7, since that side has 0.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -568,7 +568,7 @@ q
 0 G 
 0 g 
 Q 
-! Package string-diagrams Error: Box `a' has no port north.3, since its north side has 1.
+! Package string-diagrams Error: Node `a' has no port north.3, since that side has 1.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -580,7 +580,7 @@ q
 0 g 
 Q 
 q 
-! Package string-diagrams Error: Box `a' has no port north.3, since its north side has 1.
+! Package string-diagrams Error: Node `a' has no port north.3, since that side has 1.
 Type <return> to continue.
  ...                                              
 l. ...}

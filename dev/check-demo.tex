@@ -101,3 +101,20 @@ $=$
   \node[box=1/0/1/0] (f) at (0,0) {f};
   \wires{ f.north.1 = nowhere.south }
 \end{tikzpicture}
+
+%% CASE: ports on a hexagon, a diamond and a turned rectangle, and a node placed by its own port
+\begin{tikzpicture}
+  \usetikzlibrary{shapes.geometric}
+  \node[draw, regular polygon, regular polygon sides=6, minimum size=1.4cm, ports={north=2, side 4=1}] (h) at (0,0) {h};
+  \node[draw, diamond, minimum size=1.2cm, ports={south west=1, north east=2}] (d) at (1.4,1.8) {d};
+  \node[draw, rectangle, rotate=20, ports={south=1, north=1}, anchor=south.1] (b) at (-1.2,1.4) {b};
+  \wires{ h.north.1 = d.south west.1, h.north.2 = b.south.1, @.south = h.south.1,
+          d.north east.1 = @.north, d.north east.2 = @.north, b.north.1 = @.north }
+\end{tikzpicture}
+
+%% CASE: a port beyond the count of its side, an error
+%% ERROR: has no port north.3, since that side has 2
+\begin{tikzpicture}
+  \node[draw, rectangle, ports={north=2}] (r) {r};
+  \draw (r.north.3) -- ++(0,1);
+\end{tikzpicture}

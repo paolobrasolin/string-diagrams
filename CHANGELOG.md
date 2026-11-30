@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Let wires start and end at any anchor on the border of a node, of any shape of TikZ: an angle, as in `s.30`, or an anchor of the shape, as the `apex` of an `isosceles triangle`. A wire leaves the border square, and leaves a corner along the line halfway between its two sides (#19).
+- Add the `ports` key, which opens ports on the sides of a node of a shape that the package knows: a box, a rectangle, a diamond, a regular polygon, a star, an isosceles triangle, a trapezium, a kite, a semicircle, a circular sector up to 180 degrees, a chamfered rectangle, a cylinder or a dart. Name a side by any anchor on it, as in `ports={north=3, side 4=2}`, and refer to a port by any anchor of its side and its number, as in `h.side 4.1`. Ports run counterclockwise along each side; on a box, the north and east sides keep the order of `box ports`. A curved side, as the arc of a semicircle, spreads its ports along its length. A node can be placed by one of its own ports, and a boundary can have them (#25).
 
 ### Changed
 
@@ -17,7 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report a wire end that is off the border of its node, such as `center`, with "Wire end … is not on the border of its node", in place of "… is not on a side".
 - Let a loose end to a side of a boundary that isn't a rectangle, such as a disk, reach its border straight across, in place of stopping at the rectangle between its `south west` and `north east` anchors.
 - Tell whether a node holds another by its border, in place of the rectangle between its `south west` and `north east` anchors, unless it is a box or a rectangle that isn't rotated, mirrored or scaled unevenly. A disk, a triangle or a boundary of any other shape now holds the nodes inside it: a node near its edge no longer gets "not inside the boundary", its wires to the boundary no longer face out, and a bare end to it is no longer an error. In rotated and mirrored pictures, boundaries now hold their nodes too, so loose ends reach their sides from inside. The node held still counts by that rectangle.
+- Report a port that a node lacks with why: "Node … has no port …, since that side has 2", "… since that side has no count of ports", or "… since `north' is at a corner, not on a side", in place of "Box … has no port …, since its … side has …".
 - Let a loose end drift along its side the way its wire leaves, as a loose end from a corner does, also from an angle, a node of another shape or a rotated node: from `s.330` it no longer turns back to the middle of the side, and from a port of a rotated box it no longer goes straight across.
+
+### Fixed
+
+- Report a port of a box that no box before it had, such as the first `north.1` of a document asked of a box without ports, with the error of the package, in place of the error of pgf about an unknown function `north`.
+- Place the ports of boxes exactly: at -40pt, not -40.00122pt.
 
 ## [0.5.0] - 2026-11-26
 

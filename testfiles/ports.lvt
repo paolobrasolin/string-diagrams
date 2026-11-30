@@ -1,0 +1,133 @@
+\input stridi-test.tex\relax
+\usetikzlibrary{shapes.geometric,shapes.symbols}
+
+\begin{document}
+
+\START
+
+% NOTE: in this commit, a box numbers its north and east sides as before: left to right, and top to bottom.
+\TEST{ports run counterclockwise on a rectangle, and as before on a box}{
+  \PICTURE{
+    \node[draw, ports={north=2, east=2, south=2, west=2}, square] (a1) at (0pt,0pt) {};
+    \node[box, ports={north=2, east=2, south=2, west=2}, square] (b1) at (0pt,0pt) {};
+    \SHOWANCHOR{a1}{north.1}
+    \SHOWANCHOR{a1}{east.1}
+    \SHOWANCHOR{a1}{south.1}
+    \SHOWANCHOR{a1}{west.1}
+    \SHOWANCHOR{b1}{north.1}
+    \SHOWANCHOR{b1}{east.1}
+    \SHOWANCHOR{b1}{south.1}
+    \SHOWANCHOR{b1}{west.1}
+  }
+}
+
+% NOTE: side 4 of a hexagon with a side at the top, in TikZ's numbering, is its south side.
+\TEST{any anchor on a side names it}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=120pt, inner sep=0pt, outer sep=0pt, ports={side 4=2}] (h1) at (0pt,0pt) {};
+    \SHOWANCHOR{h1}{side 4.1}
+    \SHOWANCHOR{h1}{south.1}
+    \SHOWANCHOR{h1}{south.2}
+  }
+}
+
+\TEST{ports on the sides of polygons and on a curved side}{
+  \PICTURE{
+    \node[draw, diamond, minimum width=120pt, minimum height=80pt, inner sep=0pt, outer sep=0pt, ports={north east=2}] (p1) at (0pt,0pt) {};
+    \node[draw, isosceles triangle, shape border rotate=90, minimum height=100pt, minimum width=80pt, inner sep=0pt, outer sep=0pt, ports={left side=2}] (p2) at (0pt,0pt) {};
+    \node[draw, semicircle, minimum width=120pt, inner sep=0pt, outer sep=0pt, ports={north=3}] (p3) at (0pt,0pt) {};
+    \SHOWANCHOR{p1}{north east.1}
+    \SHOWANCHOR{p1}{north east.2}
+    \SHOWANCHOR{p2}{left side.1}
+    \SHOWANCHOR{p2}{left side.2}
+    \SHOWANCHOR{p3}{north.1}
+    \SHOWANCHOR{p3}{north.2}
+    \SHOWANCHOR{p3}{north.3}
+  }
+}
+
+\TEST{a node is placed by one of its own ports while pgf makes it}{
+  \PICTURE{
+    \node[draw, ports={north=2}, square] (c1) at (0pt,0pt) {};
+    \node[draw, ports={south=3}, square, anchor=south.1] (c2) at (c1.north.1) {};
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=80pt, rotate=30, ports={south=2}, anchor=side 4.2] (c3) at (200pt,0pt) {};
+    \SHOWCOORD{c1.north.1}
+    \SHOWANCHOR{c2}{south.1}
+    \SHOWANCHOR{c3}{side 4.2}
+  }
+}
+
+\TEST{the ports given to a node don't reach the nodes it looks up}{
+  \PICTURE{
+    \node[draw, ports={north=2}, square] (d1) at (0pt,0pt) {};
+    \node[draw, ports={north=1}, anchor=center] (d2) at (d1.north.2) {};
+    \begin{scope}[ports={north=5}]
+      \SHOWCOORD{d1.north.2}
+    \end{scope}
+    \SHOWANCHOR{d2}{center}
+  }
+}
+
+\TEST{an alias has the ports of its node}{
+  \PICTURE{
+    \node[draw, ports={north=2}, square, alias=e2] (e1) at (0pt,0pt) {};
+    \SHOWANCHOR{e1}{north.1}
+    \SHOWANCHOR{e2}{north.1}
+  }
+}
+
+\TEST{angles with decimals stay angles}{
+  \PICTURE{
+    \node[draw, square] (f1) at (0pt,0pt) {};
+    \SHOWANCHOR{f1}{30.5}
+  }
+}
+
+\TEST{a port that a node lacks is an error: beyond the count, no count, no side}{
+  \PICTURE{
+    \node[draw, ports={north=2}, square] (g1) at (0pt,0pt) {};
+    \node[draw, diamond, minimum size=80pt, ports={north east=1}] (g2) at (200pt,0pt) {};
+    \node[draw, circle, minimum size=80pt] (g3) at (400pt,0pt) {};
+    \node[draw, cloud, minimum width=80pt, minimum height=60pt] (g4) at (600pt,0pt) {};
+    \SHOWCOORD{g1.north.3}
+    \SHOWCOORD{g1.south.1}
+    \SHOWCOORD{g1.mid east.1}
+    \SHOWCOORD{g2.north.1}
+    \SHOWCOORD{g3.north.1}
+    \SHOWCOORD{g4.puff 1.1}
+  }
+}
+
+\TEST{ports given on no side are an error: a corner, two names of one side, no corners, an unknown shape, no count}{
+  \PICTURE{
+    \node[draw, diamond, minimum size=80pt, ports={north=1}] (h2) at (0pt,0pt) {};
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=80pt, ports={side 4=1, south=2}] (h3) at (200pt,0pt) {};
+    \node[draw, circle, minimum size=80pt, ports={north=1}] (h4) at (400pt,0pt) {};
+    \node[draw, cloud, minimum width=80pt, minimum height=60pt, ports={puff 1=1}] (h5) at (600pt,0pt) {};
+    \node[draw, ports={north}] (h6) at (800pt,0pt) {};
+  }
+}
+
+\TEST{a node placed by a port it lacks is an error}{
+  \PICTURE{
+    \node[draw, ports={north=2}, anchor=north.3] (i1) at (0pt,0pt) {};
+  }
+}
+
+\TEST{wires between ports of shapes leave square to their sides}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=80pt, ports={north=2}] (j1) at (0pt,0pt) {};
+    \node[draw, diamond, minimum size=80pt, ports={south west=1}] (j2) at (100pt,200pt) {};
+    \LOG{\wires{j1.north.1 = j2.south west.1}}
+    \LOG{\draw (j1.north.2) to[wire] (j2.south west.1);}
+  }
+}
+
+\TEST{a boundary of any known shape has ports}{
+  \PICTURE{
+    \node[draw, ports={north=1, south=1}, square] (k1) at (0pt,0pt) {};
+    \LOG{\wires[boundary={regular polygon, regular polygon sides=6, minimum size=300pt, ports={north=1, south=1}}]{ @.south.1 = k1.south.1, k1.north.1 = @.north.1 }}
+  }
+}
+
+\END

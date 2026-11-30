@@ -276,6 +276,48 @@
 %
 % \end{function}
 %
+% \begin{function}[added=2026-11-30]{
+%   /tikz/ports,
+%   /tikz/string diagrams/ports,
+% }
+%   \begin{syntax}
+%     /tikz/ports=\{\meta{side}=\meta{integer}, \ldots\}
+%   \end{syntax}
+%
+%   This key opens ports on the sides of a node: a box, a rectangle, or a node of another shape that the package knows (see the section on other shapes).
+%   Name a side by an anchor of the shape that lies on it, as \texttt{north} or \texttt{side 1} on a regular polygon.
+%   An anchor at a corner, or at the height of the text, as \texttt{mid east}, names no side.
+%   Refer to a port by an anchor of its side and its number, as in \texttt{H.north.2}.
+%   Each anchor of a side gives the same ports: below, \texttt{H.side 4.1} is \texttt{H.south.1}.
+%   Ports run counterclockwise along each side.
+%   On a box, the north and east sides keep the order of \texttt{box ports}: from left to right, and from top to bottom.
+%   A side that the key doesn't name has no ports, and a port that a node doesn't have is an error.
+%   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it; given twice, it keeps its last value.
+%   On a box, it replaces the counts of \texttt{box ports} for the sides that it names.
+%
+%   \begin{tcblisting}{example=ports,lefthand ratio=0.8}
+%     \begin{tikzpicture}[
+%       marker/.style={circle, fill, inner sep=1pt, text=white},
+%     ]
+%
+%     \node[
+%       draw,
+%       regular polygon,
+%       regular polygon sides=6,
+%       minimum size=11em,
+%       ports={north=3, side 4=2},
+%     ] (H) {H};
+%
+%     \foreach \index in {1,...,3}
+%       \node[marker] at (H.north.\index) {\index};
+%     \foreach \index in {1,2}
+%       \node[marker] at (H.south.\index) {\index};
+%
+%     \end{tikzpicture}
+%   \end{tcblisting}
+%
+% \end{function}
+%
 % \subsection{Wires}
 %
 % \begin{function}[added=2023-05-31,updated=2026-11-29]{\wires}
@@ -743,6 +785,10 @@
 %
 % Wires attach to nodes of any shape of \TikZ, at any anchor on their border: an angle, as in \texttt{s.120}, or an anchor of the shape, as the \texttt{apex} of an \texttt{isosceles triangle}.
 % They leave the border square, and leave a corner along the line halfway between its two sides.
+%
+% The \texttt{ports} key opens ports on the sides of the shapes whose corners the package knows: \texttt{rectangle}, the box, \texttt{diamond}, \texttt{regular polygon}, \texttt{star}, \texttt{isosceles triangle}, \texttt{trapezium}, \texttt{kite}, \texttt{semicircle}, \texttt{circular sector} up to 180 degrees, \texttt{chamfered rectangle}, \texttt{cylinder} and \texttt{dart}.
+% A side runs from one corner to the next, and can be curved, as the arc of a semicircle: its ports spread along its length.
+% A \texttt{circle}, an \texttt{ellipse} and a \texttt{rounded rectangle} have no corners, so no sides, and the package doesn't know the sides of other shapes: on them, use angles.
 % The triangle below is in the \texttt{shapes.geometric} library of \TikZ: load it with \cs{usetikzlibrary}\texttt{\{shapes.geometric\}}.
 %
 % \begin{tcblisting}{example=shapes}
@@ -797,6 +843,7 @@
 %   So if you redefine \texttt{dot}, say, \cmd\wires\ still works, and \texttt{string diagrams/dot} still gives the dot of this package.
 %   The styles \texttt{every wire}, \texttt{every box} and \texttt{every boundary} go the other way: the package applies \texttt{string diagrams/every wire}, \texttt{string diagrams/every box} and \texttt{string diagrams/every boundary}, which call the short names unless you redefine them.
 %   The long names of the \texttt{box ports} keys hold the port counts.
+%   The \texttt{ports} key has the long name \texttt{string diagrams/ports} too.
 %   The shape of a box has a long name only, \texttt{string diagrams box}.
 %
 %   \begin{tcblisting}{example=long-names}
@@ -975,61 +1022,8 @@
 %    \end{macrocode}
 %  \end{macro}
 %
-% \begin{macro}{\@@_define_ports:nNNNNN}
-%   Defines the port anchors of a side of a box: equally spaced points on a segment.
-%   Anchors are defined globally, by the first box with enough ports on that side, so each one checks the port count of the box it is asked of.
-%   Each box defines the anchors of its ports that no box has defined yet.
-%   The box is named in the error when an anchor of a named node is asked for, but not while placing a node by one of its own anchors.
-%   \begin{arguments}
-%     \item Side of the box
-%     \item Points count
-%     \item Point containing the x coordinate of the starting point
-%     \item Point containing the y coordinate of the starting point
-%     \item Point containing the x coordinate of the ending point
-%     \item Point containing the y coordinate of the ending point
-%   \end{arguments}
-%    \begin{macrocode}
-\msg_new:nnn { string-diagrams } { missing-port }
-  { #1~has~no~port~#2.#3,~since~its~#2~side~has~#4. }
-\cs_new_protected:Nn \@@_define_ports:nNNNNN {
-  \int_step_inline:nn { #2 } {
-    \cs_if_exist:cF { pgf@anchor@string~diagrams~box@#1.##1 }
-      {
-        \cs_new_nopar:cpn
-          { pgf@anchor@string~diagrams~box@#1.##1 }
-          {
-            \int_compare:nNnTF { ##1 } > { #2 }
-              {
-                \msg_error:nneeee { string-diagrams } { missing-port }
-                  {
-                    \cs_if_exist:NTF \pgfreferencednodename
-                      { Box~`\pgfreferencednodename' }
-                      { This~box }
-                  }
-                  { #1 } { ##1 } { #2 }
-                \pgfpointlineattime
-                  { 0.5 }
-                  { \@@_intersect_hv_lines_through:NN { #3 } { #4 } }
-                  { \@@_intersect_hv_lines_through:NN { #5 } { #6 } }
-              }
-              {
-                \pgfmathdivide
-                  { 2 * ##1 - 1 }
-                  { 2 * #2 }
-                \pgfpointlineattime
-                  { \pgfmathresult }
-                  { \@@_intersect_hv_lines_through:NN { #3 } { #4 } }
-                  { \@@_intersect_hv_lines_through:NN { #5 } { #6 } }
-              }
-          }
-      }
-  }
-}
-%    \end{macrocode}
-% \end{macro}
-%
 % \begin{macro}[no-user-doc]{box}
-%   Define a rectangular shape with configurable ports.
+%   Define a rectangular shape: its ports are those of any node (see \cmd{\@@_port:nnn}).
 %    \begin{macrocode}
 \pgfdeclareshape{string~diagrams~box}{
 
@@ -1046,28 +1040,6 @@
     { \inheritanchor[from=rectangle]{#1} }
   \inheritanchorborder[from=rectangle]
   \inheritbackgroundpath[from=rectangle]
-
-  % Dump port counts into saved macros
-  \savedmacro\l_@@_ports_north_tl
-    {\pgfmathtruncatemacro\l_@@_ports_north_tl{\pgfkeysvalueof{/tikz/string~diagrams/box~ports~north}}}
-  \savedmacro\l_@@_ports_east_tl
-    {\pgfmathtruncatemacro\l_@@_ports_east_tl{\pgfkeysvalueof{/tikz/string~diagrams/box~ports~east}}}
-  \savedmacro\l_@@_ports_south_tl
-    {\pgfmathtruncatemacro\l_@@_ports_south_tl{\pgfkeysvalueof{/tikz/string~diagrams/box~ports~south}}}
-  \savedmacro\l_@@_ports_west_tl
-    {\pgfmathtruncatemacro\l_@@_ports_west_tl{\pgfkeysvalueof{/tikz/string~diagrams/box~ports~west}}}
-
-  % Add ports definitions to shape definition
-  \expandafter\pgfutil@g@addto@macro\csname pgf@sh@s@string~diagrams~box\endcsname{
-    \@@_define_ports:nNNNNN { north } { \l_@@_ports_north_tl }
-      { \southwest } { \northeast } { \northeast } { \northeast }
-    \@@_define_ports:nNNNNN { east } { \l_@@_ports_east_tl }
-      { \northeast } { \northeast } { \northeast } { \southwest }
-    \@@_define_ports:nNNNNN { south } { \l_@@_ports_south_tl }
-      { \southwest } { \southwest } { \northeast } { \southwest }
-    \@@_define_ports:nNNNNN { west } { \l_@@_ports_west_tl }
-      { \southwest } { \northeast } { \southwest } { \southwest }
-  }
 
 }
 %    \end{macrocode}
@@ -1633,31 +1605,33 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_node_made:n}
-%   Gives a node its number, after pgf has made it and before \TikZ\ makes its aliases.
+% \begin{macro}{\@@_node_made:nn}
+%   Gives a node its number, after pgf has made it and before \TikZ\ makes its aliases, and keeps the counts of the ports given to it (see \cmd{\@@_ports_keep:nnn}).
 %   A node that pgf places later, as graph drawing does, has its record under another name until pgf places it, and pgf then copies the record.
 %   A node without a name has no record.
 %   \begin{arguments}
+%     \item shape
 %     \item node
 %   \end{arguments}
 %    \begin{macrocode}
-\cs_new_protected:Nn \@@_node_made:n {
-  \tl_if_empty:nF { #1 }
+\tl_new:N \l_@@_record_tl
+\cs_new_protected:Nn \@@_node_made:nn {
+  \tl_if_empty:nF { #2 }
     {
+      \tl_set:Ne \l_@@_record_tl
+        { \legacy_if:nT { pgflatenodepositioning } { not~yet~positionedPGFINTERNAL } #2 }
       \int_gincr:N \g_@@_node_int
-      \tl_gput_right:ce
-        {
-          pgf@sh@ma@
-          \legacy_if:nT { pgflatenodepositioning } { not~yet~positionedPGFINTERNAL }
-          #1
-        }
+      \tl_gput_right:ce { pgf@sh@ma@ \l_@@_record_tl }
         { \tl_set:Nn \exp_not:N \l_@@_node_tl { \int_use:N \g_@@_node_int } }
+      \@@_port_given:n { #1 }
+      \tl_if_blank:VF \l_@@_port_given_tl
+        { \@@_ports_keep:VVn \l_@@_record_tl \l_@@_port_given_tl { #2 } }
     }
 }
-\cs_generate_variant:Nn \@@_node_made:n { e }
+\cs_generate_variant:Nn \@@_node_made:nn { ee }
 \cs_generate_variant:Nn \tl_gput_right:Nn { ce }
-\AddToHook { cmd/pgfmultipartnode/before } { \int_gincr:N \g_@@_making_int }
-\AddToHookWithArguments { cmd/pgfmultipartnode/after } { \@@_node_made:e {#3} }
+\AddToHookWithArguments { cmd/pgfmultipartnode/before } { \@@_port_making:nn {#1} {#2} }
+\AddToHookWithArguments { cmd/pgfmultipartnode/after } { \@@_node_made:ee {#1} {#3} }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2275,6 +2249,395 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{variable}{\l_@@_ports_tl,\l_@@_port_given_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_target_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\g_@@_port_side_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop}
+%   The ports of nodes, and scratch variables for them.
+%   \begin{itemize}
+%     \item \cs{l_@@_ports_tl} holds the value of the \texttt{ports} key.
+%     \item \cs{l_@@_port_given_tl} holds the ports given to the node at hand: those of the key, and on a box those of the \texttt{box ports} keys for the other sides.
+%     \item \cs{l_@@_port_seq} holds the name of a side and the number of a port, split from an anchor.
+%     \item The status of a port is 0 if the node has it, 1 if its number is beyond the count of its side, 2 if its side has no count, and 3 if its name names no side; its side is then the reason, as \cmd{\@@_side_index:nnN} gives it.
+%   \end{itemize}
+%   The counts of a node are kept, under its number, in \cs{g_@@_node}\meta{number}\cs{_ports_prop}: the side, from 1, and its count.
+%   A port that a node has keeps its point, in the frame of the node, in \cs{@@_port_}\meta{number}\texttt{_}\meta{anchor}\cs{:}, since counts never change once they are given.
+%    \begin{macrocode}
+\tl_new:N \l_@@_ports_tl
+\tl_new:N \l_@@_port_given_tl
+\tl_new:N \l_@@_port_anchor_tl
+\tl_new:N \l_@@_port_count_tl
+\tl_new:N \l_@@_port_split_tl
+\seq_new:N \l_@@_port_seq
+\int_new:N \l_@@_port_side_int
+\int_new:N \l_@@_port_count_int
+\int_new:N \l_@@_port_status_int
+\int_new:N \l_@@_port_target_int
+\int_new:N \l_@@_port_item_int
+\int_new:N \g_@@_port_status_int
+\int_new:N \g_@@_port_count_int
+\int_new:N \g_@@_port_side_int
+\tl_new:N \l_@@_port_who_tl
+\tl_new:N \l_@@_port_shape_tl
+\prop_new:N \l_@@_port_sides_prop
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{macro}{/tikz/ports,/tikz/string diagrams/ports,\@@_ports_define:nn}
+%   Sets the ports of the node at hand, and defines their anchors (see \cmd{\@@_port_ensure:n}), so that the node can be placed by one of its own ports while pgf makes it.
+%   A count is read as pgf reads a number, and truncated, as the counts of \texttt{box ports} are.
+%   Given twice, the key replaces its value, as \TikZ\ keys do.
+%    \begin{macrocode}
+\msg_new:nnn { string-diagrams } { ports-item }
+  { Ports~take~<side>=<count>~items,~as~in~ports=\{north=2\},~not~`#1'. }
+\tikzset{
+  ports/.style = { /tikz/string~diagrams/ports = {#1} },
+  string~diagrams/ports/.code = {
+    \tl_set:Nn \l_@@_ports_tl { #1 }
+    \keyval_parse:nnn
+      { \msg_error:nnn { string-diagrams } { ports-item } }
+      { \@@_ports_define:nn }
+      { #1 }
+  },
+}
+\cs_new_protected:Nn \@@_ports_define:nn {
+  \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
+  \int_step_inline:nn { \l_@@_port_count_tl } { \@@_port_ensure:n { #1 . ##1 } }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_port_split:n,\@@_port_ensure:n,\@@_port_lookup:nn,\@@_port_making:nn}
+%   A port is an anchor \meta{name}\texttt{.}\meta{number}, where the name is an anchor that lies on a side.
+%   \cmd{\@@_port_split:n} splits such an anchor into \cs{l_@@_port_seq}, as \meta{name}\meta{number}, or leaves it empty: an anchor without a dot and digits at its end isn't a port, nor is a number, which pgf reads as an angle, as \texttt{30.5}.
+%   It matches each anchor once, and keeps the result, since regular expressions are slow to match.
+%   \cmd{\@@_port_ensure:n} makes a port an anchor of every shape, if it isn't one yet: pgf's \emph{generic anchors} are anchors that any shape has, which pgf looks for after those of the shape.
+%   pgf defines them locally; the package defines them globally, so that they stay.
+%   \cmd{\@@_port_lookup:nn} runs before pgf computes an anchor of a node, and \cmd{\@@_port_making:nn} before pgf makes a node placed by one of its anchors: each makes the anchor a port if it is one, so that any name of a side gives ports.
+%    \begin{macrocode}
+\regex_const:Nn \c_@@_port_regex { \A (.+) \. ([0-9]+) \Z }
+\regex_const:Nn \c_@@_number_regex { \A [+\-]? [0-9.]* \Z }
+\cs_new_protected:Nn \@@_port_split:n {
+  \seq_if_exist:cF { g_@@_port_ \tl_to_str:n { #1 } _seq }
+    {
+      \regex_extract_once:NnNTF \c_@@_port_regex { #1 } \l_@@_port_seq
+        {
+          \seq_pop_left:NN \l_@@_port_seq \l_@@_port_split_tl
+          \seq_get_left:NN \l_@@_port_seq \l_@@_port_split_tl
+          \regex_match:NVT \c_@@_number_regex \l_@@_port_split_tl
+            { \seq_clear:N \l_@@_port_seq }
+        }
+        { \seq_clear:N \l_@@_port_seq }
+      \seq_new:c { g_@@_port_ \tl_to_str:n { #1 } _seq }
+      \seq_gset_eq:cN { g_@@_port_ \tl_to_str:n { #1 } _seq } \l_@@_port_seq
+    }
+  \seq_set_eq:Nc \l_@@_port_seq { g_@@_port_ \tl_to_str:n { #1 } _seq }
+}
+\cs_generate_variant:Nn \@@_port_split:n { V }
+\cs_generate_variant:Nn \regex_match:NnT { NV }
+\cs_new_protected:Nn \@@_port_ensure:n {
+  \cs_if_exist:cF { pgf@anchor@generic@ #1 }
+    {
+      \@@_port_split:n { #1 }
+      \seq_if_empty:NF \l_@@_port_seq
+        {
+          \cs_gset:cpe { pgf@anchor@generic@ #1 } ##1
+            {
+              \exp_not:N \@@_port:enn { ##1 }
+                { \seq_item:Nn \l_@@_port_seq { 1 } }
+                { \seq_item:Nn \l_@@_port_seq { 2 } }
+            }
+        }
+    }
+}
+\cs_generate_variant:Nn \@@_port_ensure:n { V }
+\cs_new_protected:Nn \@@_port_lookup:nn {
+  \cs_if_exist:cF { pgf@anchor@generic@ #2 }
+    {
+      \cs_if_exist:cF { pgf@anchor@ \cs_if_exist_use:c { pgf@sh@ns@ #1 } @ #2 }
+        {
+          \tl_set:Ne \l_@@_port_anchor_tl { #2 }
+          \@@_port_ensure:V \l_@@_port_anchor_tl
+        }
+    }
+}
+\cs_new_protected:Nn \@@_port_making:nn {
+  \int_gincr:N \g_@@_making_int
+  \tl_set:Ne \l_@@_port_anchor_tl { #2 }
+  \@@_port_ensure:V \l_@@_port_anchor_tl
+}
+\AddToHookWithArguments { cmd/pgfpointanchor/before } { \@@_port_lookup:nn {#1} {#2} }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_port_given:n,\@@_ports_keep:nnn,\@@_ports_keep_item:nn,\@@_ports_keep_box:nn,\@@_side_reason:nnn}
+%   \cmd{\@@_port_given:n} collects the ports given to the node at hand, of a shape: those of the \texttt{ports} key, then on a box its four \texttt{box ports} counts, zeros included, as \texttt{north=}\meta{count} and so on.
+%   \cmd{\@@_ports_keep:nnn} checks the ports given to a node that pgf has just made, and keeps their counts under its number, side by side: a name of a side that names none, or a second name of a side, is an error.
+%   A count of the \texttt{box ports} keys doesn't replace one of the \texttt{ports} key.
+%   \cmd{\@@_side_reason:nnn} expands to why an anchor of a node names no side.
+%   \begin{arguments}
+%     \item record of the node: its name, or the name pgf gives it until it places it
+%     \item ports given
+%     \item node, for messages
+%   \end{arguments}
+%    \begin{macrocode}
+\msg_new:nnn { string-diagrams } { ports-side }
+  { Node~`#1'~gets~no~ports~on~`#2',~since~#3. }
+\msg_new:nnn { string-diagrams } { ports-twice }
+  { Node~`#1'~gets~ports~on~one~side~twice,~as~`#2'~and~`#3':~name~each~side~once. }
+\cs_new_protected:Nn \@@_port_given:n {
+  \tl_set_eq:NN \l_@@_port_given_tl \l_@@_ports_tl
+  \str_if_eq:nnT { #1 } { string~diagrams~box }
+    {
+      \clist_map_inline:nn { north , east , south , west }
+        {
+          \tl_put_right:Ne \l_@@_port_given_tl
+            { , \c_space_tl box~##1 = { \pgfkeysvalueof { /tikz/string~diagrams/box~ports~##1 } } }
+        }
+    }
+}
+\cs_new_protected:Nn \@@_ports_keep:nnn {
+  \@@_with_node:nn { #1 }
+    {
+      \cs_set:Npe \pgfreferencednodename { #3 }
+      \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ #1 } }
+      \tl_set:Nn \l_@@_port_who_tl { #3 }
+      \@@_if_rectangle_shape:VF \l_@@_port_shape_tl { \@@_geometry:V \l_@@_port_shape_tl }
+      \prop_gclear_new:c { g_@@_node \l_@@_node_tl _ports_prop }
+      \prop_clear:N \l_@@_port_sides_prop
+      \keyval_parse:nnn { \use_none:n } { \@@_ports_keep_item:nn } { #2 }
+    }
+}
+\cs_generate_variant:Nn \@@_ports_keep:nnn { VVn }
+\cs_new_protected:Nn \@@_ports_keep_item:nn {
+  \str_if_eq:eeTF { \str_range:nnn { #1 } { 1 } { 4 } } { box~ }
+    { \@@_ports_keep_box:en { \str_range:nnn { #1 } { 5 } { -1 } } { #2 } }
+    {
+      \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_side_int
+      \int_compare:nNnTF { \l_@@_port_side_int } > { 0 }
+        {
+          \prop_get:NVNTF \l_@@_port_sides_prop \l_@@_port_side_int \l_@@_port_anchor_tl
+            {
+              \msg_error:nneee { string-diagrams } { ports-twice }
+                { \l_@@_port_who_tl } { \l_@@_port_anchor_tl } { #1 }
+            }
+            {
+              \prop_put:NVn \l_@@_port_sides_prop \l_@@_port_side_int { #1 }
+              \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
+              \prop_gput:cVV { g_@@_node \l_@@_node_tl _ports_prop }
+                \l_@@_port_side_int \l_@@_port_count_tl
+            }
+        }
+        {
+          \msg_error:nneee { string-diagrams } { ports-side } { \l_@@_port_who_tl } { #1 }
+            { \@@_side_reason:VnV \l_@@_port_who_tl { #1 } \l_@@_port_side_int }
+        }
+    }
+}
+\cs_new_protected:Nn \@@_ports_keep_box:nn {
+  \@@_rectangle_side:nN { #1 } \l_@@_port_side_int
+  \prop_if_in:cVF { g_@@_node \l_@@_node_tl _ports_prop } \l_@@_port_side_int
+    {
+      \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
+      \prop_gput:cVV { g_@@_node \l_@@_node_tl _ports_prop }
+        \l_@@_port_side_int \l_@@_port_count_tl
+    }
+}
+\cs_generate_variant:Nn \@@_ports_keep_box:nn { en }
+\cs_generate_variant:Nn \@@_side_index:nnN { VnN }
+\cs_generate_variant:Nn \prop_get:NnNTF { NV }
+\cs_generate_variant:Nn \prop_put:Nnn { NVn }
+\cs_generate_variant:Nn \prop_gput:Nnn { cVV }
+\cs_generate_variant:Nn \prop_if_in:NnF { cV }
+\cs_generate_variant:Nn \msg_error:nnnnn { nneee }
+\cs_new:Nn \@@_side_reason:nnn
+  {
+    \int_case:nn { #3 }
+      {
+        { -1 } { it~has~no~anchor~`#2' }
+        { -2 } { `#2'~is~at~the~height~of~the~text,~not~on~a~side }
+        { -3 } { `#2'~is~off~its~border }
+        { -4 } { `#2'~is~at~a~corner,~not~on~a~side }
+        { -5 } { it~has~no~corners,~so~no~sides:~use~an~angle,~as~in~#1.30 }
+        { -6 } { the~package~doesn't~know~the~sides~of~its~shape:~use~an~angle,~as~in~#1.30 }
+      }
+  }
+\cs_generate_variant:Nn \@@_side_reason:nnn { VnV , nnV }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_port_count:nN,\@@_port_count_item:nn}
+%   Sets an integer variable to the count of ports of side \cs{l_@@_port_side_int} of the node at hand, or to $-1$ if it has none: from the counts kept under its number, or while pgf makes it, from the ports given to it.
+%   \begin{arguments}
+%     \item shape
+%     \item integer variable
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_port_count:nN {
+  \cs_if_exist:NTF \pgfreferencednodename
+    {
+      \tl_clear:N \l_@@_port_count_tl
+      \tl_if_empty:NF \l_@@_node_tl
+        {
+          \prop_if_exist:cT { g_@@_node \l_@@_node_tl _ports_prop }
+            {
+              \tl_set:Ne \l_@@_port_count_tl
+                { \prop_item:cV { g_@@_node \l_@@_node_tl _ports_prop } \l_@@_port_side_int }
+            }
+        }
+      \tl_if_empty:NTF \l_@@_port_count_tl
+        { \int_set:Nn #2 { -1 } }
+        { \int_set:Nn #2 { \l_@@_port_count_tl } }
+    }
+    {
+      \int_gset:Nn \g_@@_port_count_int { -1 }
+      \@@_port_given:n { #1 }
+      \tl_set:Nn \l_@@_port_shape_tl { #1 }
+      \int_set_eq:NN \l_@@_port_target_int \l_@@_port_side_int
+      \keyval_parse:nnV { \use_none:n } { \@@_port_count_item:nn } \l_@@_port_given_tl
+      \int_set_eq:NN \l_@@_port_side_int \l_@@_port_target_int
+      \int_set_eq:NN #2 \g_@@_port_count_int
+    }
+}
+\cs_new_protected:Nn \@@_port_count_item:nn {
+  \int_compare:nNnT { \g_@@_port_count_int } < { 0 }
+    {
+      \str_if_eq:eeTF { \str_range:nnn { #1 } { 1 } { 4 } } { box~ }
+        { \@@_rectangle_side:eN { \str_range:nnn { #1 } { 5 } { -1 } } \l_@@_port_item_int }
+        { \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_item_int }
+      \int_compare:nNnT { \l_@@_port_item_int } = { \l_@@_port_target_int }
+        {
+          \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
+          \int_gset:Nn \g_@@_port_count_int { \l_@@_port_count_tl }
+        }
+    }
+}
+\cs_generate_variant:Nn \keyval_parse:nnn { nnV }
+\cs_generate_variant:Nn \prop_item:Nn { cV }
+\cs_generate_variant:Nn \@@_rectangle_side:nN { eN }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_port:nnn,\@@_port_compute:nnn,\@@_port_status:nnn,\@@_port_report:nnn,\@@_port_point:nn}
+%   Computes port $k$ of the side that an anchor names, in the frame of the node at hand: the generic anchor of each port calls \cmd{\@@_port:nnn}.
+%   A side with $n$ ports has port $k$ at $(2k-1)/2n$ of its length, counterclockwise from its first corner.
+%   A box numbers the ports of its north and east sides the other way, as before.
+%   On a rectangle or a box, the point lies between the corner anchors at the ends of the side, so the corners aren't looked for.
+%   \cmd{\@@_port_status:nnn} sets the status, side and count of a port (see \cs{l_@@_port_status_int}); on a rectangle or a box, the names of the sides are enough, so it doesn't look for the corners, which only the point of a port needs.
+%   A port the node lacks is an error, and gives the middle of its side, or the anchor of its name, or the center.
+%   The node is named in the error, except while pgf makes it: pgf doesn't define \cs{pgfreferencednodename} then.
+%   \begin{arguments}
+%     \item shape
+%     \item name of the side
+%     \item number of the port
+%   \end{arguments}
+%    \begin{macrocode}
+\msg_new:nnn { string-diagrams } { missing-port }
+  { #1~has~no~port~#2.#3,~since~#4. }
+\cs_new_protected:Nn \@@_port:nnn {
+  \bool_lazy_and:nnTF
+    { \cs_if_exist_p:N \pgfreferencednodename }
+    { \cs_if_exist_p:c { @@_port_ \l_@@_node_tl _ #2 . #3 : } }
+    { \use:c { @@_port_ \l_@@_node_tl _ #2 . #3 : } }
+    { \@@_port_compute:nnn { #1 } { #2 } { #3 } }
+}
+\cs_generate_variant:Nn \@@_port:nnn { enn }
+\cs_new_protected:Nn \@@_port_compute:nnn {
+  \@@_port_status:nnn { #1 } { #2 } { #3 }
+  \int_case:nnF { \l_@@_port_status_int }
+    {
+      { 0 }
+        {
+          \@@_port_point:nn { #1 } { \fp_eval:n { ( 2 * #3 - 1 ) / ( 2 * \l_@@_port_count_int ) } }
+          \bool_lazy_and:nnT
+            { \cs_if_exist_p:N \pgfreferencednodename }
+            { ! \tl_if_empty_p:N \l_@@_node_tl }
+            {
+              \cs_gset:cpe { @@_port_ \l_@@_node_tl _ #2 . #3 : }
+                { \pgf@x = \dim_use:N \pgf@x \scan_stop: \pgf@y = \dim_use:N \pgf@y \scan_stop: }
+            }
+        }
+      { 3 }
+        {
+          \@@_port_report:nnn { #1 } { #2 } { #3 }
+          \cs_if_exist:cTF { pgf@anchor@ #1 @ #2 }
+            { \@@_anchor:nn { #1 } { #2 } }
+            { \@@_anchor:nn { #1 } { center } }
+        }
+    }
+    {
+      \@@_port_report:nnn { #1 } { #2 } { #3 }
+      \@@_port_point:nn { #1 } { 0.5 }
+    }
+}
+\cs_new_protected:Nn \@@_port_status:nnn {
+  \@@_if_rectangle_shape:nF { #1 } { \@@_geometry:n { #1 } }
+  \@@_side_index:nnN { #1 } { #2 } \l_@@_port_side_int
+  \int_compare:nNnTF { \l_@@_port_side_int } > { 0 }
+    {
+      \@@_port_count:nN { #1 } \l_@@_port_count_int
+      \int_compare:nNnTF { \l_@@_port_count_int } < { 0 }
+        { \int_set:Nn \l_@@_port_status_int { 2 } }
+        {
+          \int_compare:nTF { 1 <= #3 <= \l_@@_port_count_int }
+            { \int_set:Nn \l_@@_port_status_int { 0 } }
+            { \int_set:Nn \l_@@_port_status_int { 1 } }
+        }
+    }
+    { \int_set:Nn \l_@@_port_status_int { 3 } }
+}
+\cs_generate_variant:Nn \@@_port_status:nnn { V }
+\cs_new_protected:Nn \@@_port_report:nnn {
+  \cs_if_exist:NTF \pgfreferencednodename
+    { \tl_set:Ne \l_@@_port_who_tl { Node~`\pgfreferencednodename' } }
+    { \tl_set:Nn \l_@@_port_who_tl { This~node } }
+  \msg_error:nneeee { string-diagrams } { missing-port } { \l_@@_port_who_tl } { #2 } { #3 }
+    {
+      \int_case:nn { \l_@@_port_status_int }
+        {
+          { 1 } { that~side~has~\int_use:N \l_@@_port_count_int }
+          { 2 } { that~side~has~no~count~of~ports:~give~it~one,~as~in~ports=\iow_char:N\{#2=#3\iow_char:N\} }
+          { 3 }
+            {
+              \@@_side_reason:nnV
+                { \cs_if_exist:NTF \pgfreferencednodename { \pgfreferencednodename } { this~node } }
+                { #2 } \l_@@_port_side_int
+            }
+        }
+    }
+}
+\cs_new_protected:Nn \@@_port_point:nn {
+  \fp_set:Nn \l_@@_geo_t_fp { #2 }
+  \bool_lazy_and:nnT
+    { \str_if_eq_p:nn { #1 } { string~diagrams~box } }
+    { \int_compare_p:n { \l_@@_port_side_int = 1 } || \int_compare_p:n { \l_@@_port_side_int = 4 } }
+    { \fp_set:Nn \l_@@_geo_t_fp { 1 - \l_@@_geo_t_fp } }
+  \@@_if_rectangle_shape:nTF { #1 }
+    {
+      % between the corner anchors that end the side, counterclockwise
+      \@@_anchor:nn { #1 }
+        {
+          \int_case:nn { \l_@@_port_side_int }
+            { { 1 } { north~east } { 2 } { north~west } { 3 } { south~west } { 4 } { south~east } }
+        }
+      \fp_set:Nn \l_@@_geo_ux_fp { \dim_to_fp:n { \pgf@x } }
+      \fp_set:Nn \l_@@_geo_uy_fp { \dim_to_fp:n { \pgf@y } }
+      \@@_anchor:nn { #1 }
+        {
+          \int_case:nn { \l_@@_port_side_int }
+            { { 1 } { north~west } { 2 } { south~west } { 3 } { south~east } { 4 } { north~east } }
+        }
+      \pgf@x = \fp_to_dim:n
+        { \l_@@_geo_ux_fp + \l_@@_geo_t_fp * ( \dim_to_fp:n { \pgf@x } - \l_@@_geo_ux_fp ) } \scan_stop:
+      \pgf@y = \fp_to_dim:n
+        { \l_@@_geo_uy_fp + \l_@@_geo_t_fp * ( \dim_to_fp:n { \pgf@y } - \l_@@_geo_uy_fp ) } \scan_stop:
+    }
+    {
+      \@@_geometry:n { #1 }
+      \@@_side_point:nVn { #1 } \l_@@_port_side_int { \fp_use:N \l_@@_geo_t_fp }
+    }
+}
+\cs_generate_variant:Nn \@@_side_point:nnn { nV }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{variable}{\l_@@_oangle_tl,\l_@@_iangle_tl,\l_@@_source_tl,\l_@@_target_tl}
 %   Initialize scratch variables required by \cmd{\@@_wire:}.
 %    \begin{macrocode}
@@ -2608,83 +2971,97 @@
 % \end{macro}
 %
 % \begin{macro}[TF]{\@@_if_anchor:nn}
-%   Tests whether a node has an anchor: a name its shape defines, or an angle, which pgf reads as a point of the border.
-%   The ports of boxes are defined for all boxes at once, by the first box with enough ports on a side, so a port of a box is checked against the count of that box.
+%   Tests whether a node has an anchor: a name its shape defines, an angle, which pgf reads as a point of the border, an anchor that another package gives every shape, or a port that the node has.
 %    \begin{macrocode}
 \regex_const:Nn \c_@@_angle_regex { \A [+\-]? [0-9.]+ \Z }
 \prg_new_protected_conditional:Nnn \@@_if_anchor:nn { TF }
   {
-    \@@_port_of_box:nn { #1 } { #2 }
-    \seq_if_empty:NTF \l_@@_port_seq
+    \tl_set:Ne \l_@@_port_anchor_tl { #2 }
+    \cs_if_exist:cTF { pgf@anchor@ \use:c { pgf@sh@ns@ #1 } @ \l_@@_port_anchor_tl }
+      { \prg_return_true: }
       {
-        \cs_if_exist:cTF { pgf@anchor@ \use:c { pgf@sh@ns@ #1 } @ #2 }
-          { \prg_return_true: }
+        \@@_port_split:V \l_@@_port_anchor_tl
+        \seq_if_empty:NTF \l_@@_port_seq
           {
-            \regex_match:NnTF \c_@@_angle_regex { #2 }
+            \cs_if_exist:cTF { pgf@anchor@generic@ \l_@@_port_anchor_tl }
+              { \prg_return_true: }
+              {
+                \regex_match:NVTF \c_@@_angle_regex \l_@@_port_anchor_tl
+                  { \prg_return_true: }
+                  { \prg_return_false: }
+              }
+          }
+          {
+            \@@_port_ensure:V \l_@@_port_anchor_tl
+            \@@_node_port_status:nee { #1 }
+              { \seq_item:Nn \l_@@_port_seq { 1 } } { \seq_item:Nn \l_@@_port_seq { 2 } }
+            \int_compare:nNnTF { \g_@@_port_status_int } = { 0 }
               { \prg_return_true: }
               { \prg_return_false: }
           }
       }
-      {
-        \@@_side_ports:neN { #1 } { \seq_item:Nn \l_@@_port_seq { 2 } } \l_@@_ports_int
-        \int_compare:nTF
-          { 1 <= \seq_item:Nn \l_@@_port_seq { 3 } <= \l_@@_ports_int }
-          { \prg_return_true: }
-          { \prg_return_false: }
-      }
   }
 \prg_generate_conditional_variant:Nnn \@@_if_anchor:nn { nV , VV , eV } { TF }
+\cs_generate_variant:Nn \regex_match:NnTF { NV }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_side_ports:nnN,\@@_port_of_box:nn,\@@_no_anchor:nn}
-%   \cmd{\@@_side_ports:nnN} counts the ports of a side of a node, none unless it is a box, from the counts saved in the node.
-%   \cmd{\@@_port_of_box:nn} splits the anchor of a box into side and number, in \cs{l_@@_port_seq}, if it is a port, and leaves the sequence empty otherwise; it matches each anchor name once, and keeps the result, since regular expressions are slow to match.
-%   \cmd{\@@_no_anchor:nn} reports an anchor that a node doesn't have, as a missing port for a box asked for a port beyond its count, and pgf would otherwise fail to read it, with an error about a mathematical function.
+% \begin{macro}{\@@_node_port_status:nnn,\@@_side_ports:nnN,\@@_no_anchor:nn,\@@_port_status_report:nnn}
+%   \cmd{\@@_node_port_status:nnn} sets the status of a port of a node, from outside pgf: the record of the node is put in force, as \cs{pgfpointanchor} does; the results are global (see \cs{l_@@_port_status_int}).
+%   \cmd{\@@_side_ports:nnN} counts the ports of the side of a node that an anchor names: none if the node has no counts, or the anchor names no side.
+%   \cmd{\@@_no_anchor:nn} reports an anchor that a node doesn't have, and why a port is missing, since pgf would otherwise fail to read it, with an error about a mathematical function.
 %    \begin{macrocode}
 \int_new:N \l_@@_ports_int
-\int_new:N \g_@@_ports_int
-\cs_new_protected:Nn \@@_side_ports:nnN {
-  \int_zero:N #3
-  \str_if_eq:eeT { \use:c { pgf@sh@ns@ #1 } } { string~diagrams~box }
+\cs_new_protected:Nn \@@_node_port_status:nnn {
+  \@@_with_node:nn { #1 }
     {
-      \group_begin:
-        \use:c { pgf@sh@ma@ #1 }
-        \int_gset:Nn \g_@@_ports_int { \use:c { l_@@_ports_ #2 _tl } }
-      \group_end:
-      \int_set_eq:NN #3 \g_@@_ports_int
+      \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ #1 } }
+      \@@_port_status:Vnn \l_@@_port_shape_tl { #2 } { #3 }
+      \int_gset_eq:NN \g_@@_port_status_int \l_@@_port_status_int
+      \int_gset_eq:NN \g_@@_port_count_int \l_@@_port_count_int
+      \int_gset_eq:NN \g_@@_port_side_int \l_@@_port_side_int
     }
+}
+\cs_generate_variant:Nn \@@_node_port_status:nnn { nee }
+\cs_new_protected:Nn \@@_side_ports:nnN {
+  \int_gzero:N \g_@@_port_count_int
+  \@@_with_node:nn { #1 }
+    {
+      \bool_lazy_and:nnT
+        { ! \tl_if_empty_p:N \l_@@_node_tl }
+        { \prop_if_exist_p:c { g_@@_node \l_@@_node_tl _ports_prop } }
+        {
+          \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ #1 } }
+          \@@_port_status:Vnn \l_@@_port_shape_tl { #2 } { 1 }
+          \int_compare:nNnT { \l_@@_port_status_int } < { 2 }
+            { \int_gset_eq:NN \g_@@_port_count_int \l_@@_port_count_int }
+        }
+    }
+  \int_set_eq:NN #3 \g_@@_port_count_int
 }
 \msg_new:nnn { string-diagrams } { no-anchor }
   { Node~`#1'~has~no~anchor~`#2',~so~the~wire~is~not~drawn. }
-\seq_new:N \l_@@_port_seq
-\regex_const:Nn \c_@@_port_regex { \A (north|east|south|west) \. ([0-9]+) \Z }
-\cs_new_protected:Nn \@@_port_of_box:nn {
-  \seq_clear:N \l_@@_port_seq
-  \str_if_eq:eeT { \use:c { pgf@sh@ns@ #1 } } { string~diagrams~box }
-    {
-      \seq_if_exist:cF { g_@@_port_ \tl_to_str:n { #2 } _seq }
-        {
-          \regex_extract_once:NnN \c_@@_port_regex { #2 } \l_@@_port_seq
-          \seq_new:c { g_@@_port_ \tl_to_str:n { #2 } _seq }
-          \seq_gset_eq:cN { g_@@_port_ \tl_to_str:n { #2 } _seq } \l_@@_port_seq
-        }
-      \seq_set_eq:Nc \l_@@_port_seq { g_@@_port_ \tl_to_str:n { #2 } _seq }
-    }
-}
 \cs_new_protected:Nn \@@_no_anchor:nn {
-  \@@_port_of_box:nn { #1 } { #2 }
+  \tl_set:Ne \l_@@_port_anchor_tl { #2 }
+  \@@_port_split:V \l_@@_port_anchor_tl
   \seq_if_empty:NTF \l_@@_port_seq
     { \msg_error:nnnn { string-diagrams } { no-anchor } { #1 } { #2 } }
     {
-      \@@_side_ports:neN { #1 } { \seq_item:Nn \l_@@_port_seq { 2 } } \l_@@_ports_int
-      \msg_error:nnneeV { string-diagrams } { missing-port } { Box~`#1' }
-        { \seq_item:Nn \l_@@_port_seq { 2 } } { \seq_item:Nn \l_@@_port_seq { 3 } }
-        \l_@@_ports_int
+      \@@_with_node:nn { #1 }
+        {
+          \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ #1 } }
+          \use:e
+            {
+              \exp_not:N \@@_port_status_report:nnn { \exp_not:V \l_@@_port_shape_tl }
+                { \seq_item:Nn \l_@@_port_seq { 1 } } { \seq_item:Nn \l_@@_port_seq { 2 } }
+            }
+        }
     }
 }
-\cs_generate_variant:Nn \@@_side_ports:nnN { ne }
-\cs_generate_variant:Nn \msg_error:nnnnnn { nnneeV }
+\cs_new_protected:Nn \@@_port_status_report:nnn {
+  \@@_port_status:nnn { #1 } { #2 } { #3 }
+  \@@_port_report:nnn { #1 } { #2 } { #3 }
+}
 \cs_generate_variant:Nn \@@_no_anchor:nn { VV }
 %    \end{macrocode}
 % \end{macro}
