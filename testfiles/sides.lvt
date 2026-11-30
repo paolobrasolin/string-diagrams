@@ -1,0 +1,259 @@
+\input stridi-test.tex\relax
+\usetikzlibrary{shapes.geometric,shapes.misc,shapes.symbols}
+
+\ExplSyntaxOn
+
+\tl_new:N \l_test_shape_tl
+\int_new:N \l_test_side_int
+
+% \CORNERS{<node>}: log the corners of a node, from its center, in its own frame, and whether each side is straight.
+\NewDocumentCommand \CORNERS { m }
+  {
+    \__stridi_with_node:nn { #1 }
+      {
+        \tl_set:Ne \l_test_shape_tl { \use:c { pgf@sh@ns@ #1 } }
+        \__stridi_geometry:V \l_test_shape_tl
+        \TYPE
+          {
+            #1 ~ ( \l_test_shape_tl ) : ~
+            \bool_if:NTF \l__stridi_known_bool
+              { \seq_count:N \l__stridi_corners_seq \c_space_tl corners }
+              { unknown ~ shape }
+          }
+        \seq_map_indexed_inline:Nn \l__stridi_corners_seq { \test_corner:nnnn { ##1 } ##2 }
+        \seq_map_indexed_inline:Nn \l__stridi_sides_seq { \test_side:nnn { ##1 } ##2 }
+      }
+  }
+\cs_new_protected:Npn \test_corner:nnnn #1#2#3#4
+  {
+    \TYPE
+      {
+        \c_space_tl \c_space_tl corner ~ #1 : ~
+        ( \fp_eval:n { round ( #2 - \l__stridi_geo_cx_fp , 2 ) + 0 } ,
+          \fp_eval:n { round ( #3 - \l__stridi_geo_cy_fp , 2 ) + 0 } ) ~ at ~
+        \fp_eval:n { round ( #4 , 1 ) }
+      }
+  }
+\cs_new_protected:Npn \test_side:nnn #1#2#3
+  {
+    \TYPE
+      {
+        \c_space_tl \c_space_tl side ~ #1 : ~
+        \int_compare:nNnTF { #2 } = { 1 } { straight } { curved }
+      }
+  }
+
+% \SIDE{<node>}{<anchor>}: log the side that an anchor of a node lies on, or why it lies on none.
+\NewDocumentCommand \SIDE { m m }
+  {
+    \__stridi_with_node:nn { #1 }
+      {
+        \tl_set:Ne \l_test_shape_tl { \use:c { pgf@sh@ns@ #1 } }
+        \__stridi_geometry:V \l_test_shape_tl
+        \__stridi_side_index:VnN \l_test_shape_tl { #2 } \l_test_side_int
+        \TYPE { #1 . #2 ~ -> ~ \int_use:N \l_test_side_int }
+      }
+  }
+
+% \ALONG{<node>}{<side>}{<fraction>}: log the point at a fraction of a side, from the center of the node, in its own frame.
+\NewDocumentCommand \ALONG { m m m }
+  {
+    \__stridi_with_node:nn { #1 }
+      {
+        \tl_set:Ne \l_test_shape_tl { \use:c { pgf@sh@ns@ #1 } }
+        \__stridi_geometry:V \l_test_shape_tl
+        \__stridi_side_point:Vnn \l_test_shape_tl { #2 } { #3 }
+        \TYPE
+          {
+            #1 ~ side ~ #2 ~ at ~ #3 : ~
+            ( \fp_eval:n { round ( \dim_to_fp:n { \use:c { pgf@x } } - \l__stridi_geo_cx_fp , 2 ) + 0 } ,
+              \fp_eval:n { round ( \dim_to_fp:n { \use:c { pgf@y } } - \l__stridi_geo_cy_fp , 2 ) + 0 } )
+          }
+      }
+  }
+\cs_generate_variant:Nn \__stridi_side_point:nnn { V }
+
+\ExplSyntaxOff
+
+\begin{document}
+
+\START
+
+\TEST{a rectangle and a box have their four corner anchors as corners}{
+  \PICTURE{
+    \node[draw, minimum width=80pt, minimum height=40pt, inner sep=0pt, outer sep=0pt] (r1) {};
+    \node[box, minimum width=80pt, minimum height=40pt, inner sep=0pt, outer sep=0pt] (b1) {};
+  }
+  \CORNERS{r1}
+  \CORNERS{b1}
+}
+
+\TEST{polygons have their corners exactly}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=60pt] (p1) {};
+    \node[draw, regular polygon, regular polygon sides=5, minimum size=60pt] (p2) {};
+    \node[draw, diamond, minimum width=70pt, minimum height=50pt] (p3) {};
+    \node[draw, trapezium, trapezium angle=65, minimum width=70pt, minimum height=40pt] (p4) {};
+    \node[draw, isosceles triangle, shape border rotate=90, minimum height=50pt, minimum width=55pt] (p5) {};
+    \node[draw, kite, minimum size=60pt] (p6) {};
+  }
+  \CORNERS{p1}
+  \CORNERS{p2}
+  \CORNERS{p3}
+  \CORNERS{p4}
+  \CORNERS{p5}
+  \CORNERS{p6}
+}
+
+% NOTE: a star keeps its points twice over, inner and outer, in \totalstarpoints.
+\TEST{stars have their inner and outer points as corners}{
+  \PICTURE{
+    \node[draw, star, star points=5, minimum size=60pt, inner sep=0pt] (s1) {};
+    \node[draw, star, star points=7, star point ratio=3, minimum size=60pt, inner sep=0pt] (s3) {};
+  }
+  \CORNERS{s1}
+  \CORNERS{s3}
+}
+
+% NOTE: an unchamfered corner has its compass anchor at the corner, off the line between its before and after anchors.
+\TEST{a chamfered rectangle has two corners where it is chamfered, and one elsewhere}{
+  \PICTURE{
+    \node[draw, chamfered rectangle, minimum width=70pt, minimum height=45pt, chamfered rectangle xsep=10pt] (s2) {};
+    \node[draw, chamfered rectangle, chamfered rectangle corners=north east, minimum width=70pt, minimum height=45pt, chamfered rectangle xsep=10pt] (s4) {};
+  }
+  \CORNERS{s2}
+  \CORNERS{s4}
+}
+
+\TEST{a semicircle, a sector and a cylinder have curved sides}{
+  \PICTURE{
+    \node[draw, semicircle, minimum width=70pt] (c1) {};
+    \node[draw, cylinder, shape border rotate=90, aspect=.4, minimum width=45pt, minimum height=60pt] (c2) {};
+    \node[draw, circular sector, circular sector angle=100, shape border rotate=270, minimum size=70pt] (c3) {};
+  }
+  \CORNERS{c1}
+  \CORNERS{c2}
+  \CORNERS{c3}
+}
+
+\TEST{circles, ellipses and rounded rectangles have no corners, large or small}{
+  \PICTURE{
+    \node[draw, rounded rectangle, minimum width=75pt, minimum height=40pt] (o5) {};
+    \node[draw, circle, minimum size=60pt] (o1) {};
+    \node[draw, circle, inner sep=0pt, minimum size=8pt] (o2) {};
+    \node[draw, ellipse, minimum width=75pt, minimum height=40pt] (o3) {};
+    \node[draw, ellipse, minimum width=30pt, minimum height=8pt, inner sep=0pt] (o4) {};
+  }
+  \CORNERS{o1}
+  \CORNERS{o2}
+  \CORNERS{o3}
+  \CORNERS{o4}
+  \CORNERS{o5}
+}
+
+% NOTE: pgf gives a sector wider than 180 degrees a border that misses its center.
+\TEST{the corners of other shapes, and of sectors wider than 180 degrees, are unknown}{
+  \PICTURE{
+    \node[draw, cloud, minimum width=75pt, minimum height=50pt] (u1) {};
+    \node[draw, signal, minimum width=70pt, minimum height=40pt] (u2) {};
+    \node[draw, circular sector, circular sector angle=240, minimum size=70pt] (u3) {};
+  }
+  \CORNERS{u1}
+  \CORNERS{u2}
+  \CORNERS{u3}
+}
+
+\TEST{small polygons have their corners exactly}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=12pt, inner sep=0pt] (m1) {};
+    \node[draw, diamond, minimum size=9pt, inner sep=0pt] (m2) {};
+  }
+  \CORNERS{m1}
+  \CORNERS{m2}
+}
+
+\TEST{a turned node has its corners in its own frame}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=5, minimum size=60pt, rotate=20] (t1) {};
+    \node[draw, regular polygon, regular polygon sides=5, minimum size=60pt, shape border rotate=20] (t2) {};
+  }
+  \CORNERS{t1}
+  \CORNERS{t2}
+}
+
+\TEST{an anchor names the side it lies on}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=60pt] (n1) {};
+    \node[draw, diamond, minimum width=70pt, minimum height=50pt] (n2) {};
+    \node[draw, minimum width=80pt, minimum height=40pt] (n3) {};
+  }
+  \SIDE{n1}{south}
+  \SIDE{n1}{side 3}
+  \SIDE{n1}{north}
+  \SIDE{n1}{side 1}
+  \SIDE{n2}{north east}
+  \SIDE{n2}{south west}
+  \SIDE{n3}{north}
+  \SIDE{n3}{west}
+  \SIDE{n3}{south}
+  \SIDE{n3}{east}
+}
+
+\TEST{an anchor names no side: no such anchor, the height of the text, off the border, a corner, no corners, an unknown shape}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=60pt] (x1) {};
+    \node[draw, diamond, minimum width=70pt, minimum height=50pt] (x2) {};
+    \node[draw, minimum width=80pt, minimum height=40pt] (x3) {};
+    \node[draw, circle, minimum size=60pt] (x4) {};
+  }
+  \SIDE{x1}{nowhere}
+  \SIDE{x1}{mid}
+  \SIDE{x1}{base}
+  \SIDE{x1}{text}
+  \SIDE{x1}{center}
+  \SIDE{x1}{corner 1}
+  \SIDE{x2}{north}
+  \SIDE{x3}{north east}
+  \SIDE{x3}{base west}
+  \SIDE{x3}{center}
+  \SIDE{x3}{nowhere}
+  \SIDE{x4}{north}
+  \SIDE{u1}{puff 1}
+  \SIDE{u3}{arc start}
+}
+
+\TEST{points along sides run counterclockwise}{
+  \PICTURE{
+    \node[draw, minimum width=80pt, minimum height=40pt, inner sep=0pt, outer sep=0pt] (a1) {};
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=60pt] (a2) {};
+    \node[draw, semicircle, minimum width=70pt] (a3) {};
+  }
+  \ALONG{a1}{1}{0}
+  \ALONG{a1}{1}{0.25}
+  \ALONG{a1}{1}{1}
+  \ALONG{a1}{4}{0.25}
+  \ALONG{a2}{2}{0.5}
+  \ALONG{a3}{1}{0.5}
+  \ALONG{a3}{2}{0.25}
+  \ALONG{a3}{2}{0.5}
+}
+
+\TEST{an alias shares the corners of its node, and a later node with the same name has its own}{
+  \PICTURE{
+    \node[draw, diamond, minimum size=40pt, alias=k2] (k1) {};
+    \CORNERS{k1}
+    \CORNERS{k2}
+    \node[draw, regular polygon, regular polygon sides=3, minimum size=40pt] (k1) {};
+    \CORNERS{k1}
+    \CORNERS{k2}
+  }
+}
+
+\TEST{a node that pgf did not make has its corners too}{
+  \PICTURE{
+    \pgfcoordinate{q1}{\pgfpoint{10pt}{10pt}}
+    \CORNERS{q1}
+  }
+}
+
+\END
