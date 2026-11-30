@@ -1620,6 +1620,855 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{variable}{\g_@@_node_int,\g_@@_making_int,\l_@@_node_tl}
+%   Each node with a name gets a number when pgf makes it, kept in its record: the saved macros that pgf runs before it computes any anchor of the node set \cs{l_@@_node_tl} to it.
+%   What the package finds out about a node, such as its corners, it keeps under that number.
+%   An alias copies the record of its node, so it shares the number; a later node with the same name gets a new number, so nothing of the earlier node reaches it.
+%   A node that pgf has not made, as a coordinate of \cs{pgfcoordinate}, has no number, and nothing is kept for it.
+%   While pgf makes a node, the node has no number yet: \cs{g_@@_making_int} counts the nodes that pgf starts to make, so it tells them apart.
+%    \begin{macrocode}
+\int_new:N \g_@@_node_int
+\int_new:N \g_@@_making_int
+\tl_new:N \l_@@_node_tl
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{macro}{\@@_node_made:n}
+%   Gives a node its number, after pgf has made it and before \TikZ\ makes its aliases.
+%   A node that pgf places later, as graph drawing does, has its record under another name until pgf places it, and pgf then copies the record.
+%   A node without a name has no record.
+%   \begin{arguments}
+%     \item node
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_node_made:n {
+  \tl_if_empty:nF { #1 }
+    {
+      \int_gincr:N \g_@@_node_int
+      \tl_gput_right:ce
+        {
+          pgf@sh@ma@
+          \legacy_if:nT { pgflatenodepositioning } { not~yet~positionedPGFINTERNAL }
+          #1
+        }
+        { \tl_set:Nn \exp_not:N \l_@@_node_tl { \int_use:N \g_@@_node_int } }
+    }
+}
+\cs_generate_variant:Nn \@@_node_made:n { e }
+\cs_generate_variant:Nn \tl_gput_right:Nn { ce }
+\AddToHook { cmd/pgfmultipartnode/before } { \int_gincr:N \g_@@_making_int }
+\AddToHookWithArguments { cmd/pgfmultipartnode/after } { \@@_node_made:e {#3} }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_with_node:nn}
+%   Runs code with the record of a node in force, as \cs{pgfpointanchor} does before it computes an anchor: code there can compute anchors of the node in its own frame, with \cs{pgf@sh@reanchor}.
+%   The number of the node is cleared first, so that a node without one doesn't take the number of another.
+%   \begin{arguments}
+%     \item node
+%     \item code
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_with_node:nn {
+  \group_begin:
+    \cs_set:Npe \pgfreferencednodename { #1 }
+    \tl_clear:N \l_@@_node_tl
+    \use:c { pgf@sh@ma@ #1 }
+    \use:c { pgf@sh@np@ #1 }
+    #2
+  \group_end:
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{variable}{\l_@@_corners_seq,\l_@@_sides_seq,\g_@@_corners_seq,\g_@@_sides_seq,\l_@@_geometry_tl,\l_@@_geo_cx_fp,\l_@@_geo_cy_fp,\l_@@_geo_r_fp,\l_@@_geo_step_fp,\l_@@_geo_bx_fp,\l_@@_geo_by_fp,\l_@@_geo_px_fp,\l_@@_geo_py_fp,\l_@@_geo_t_fp,\l_@@_geo_a_fp,\l_@@_geo_b_fp,\l_@@_geo_tmp_fp,\l_@@_geo_theta_fp,\l_@@_geo_len_fp,\l_@@_geo_acc_fp,\l_@@_geo_found_bool,\l_@@_geo_k_int,\l_@@_geo_n_int,\l_@@_geo_m_int,\l_@@_geo_r_tl,\l_@@_geo_points_tl,\g_@@_found_tl,\g_@@_x_fparray,\g_@@_y_fparray,\g_@@_turn_intarray,\g_@@_explained_intarray,\g_@@_fx_fparray,\g_@@_fy_fparray,\g_@@_fd_fparray}
+%   The corners and sides of a node, in its own frame, and scratch variables to find them.
+%   \begin{itemize}
+%     \item \cs{l_@@_corners_seq} has the corners counterclockwise, from the direction 0 degrees, each as \meta{x}\meta{y}\meta{direction from the center}, in points and degrees.
+%     \item \cs{l_@@_sides_seq} has the sides: side $i$ runs counterclockwise from corner $i$ to the next one. Each is \meta{1 if straight, else 0}\meta{points}, where the points are \meta{x}\meta{y} pairs along the side, from corner to corner.
+%     \item \cs{l_@@_geometry_tl} names where they are kept: \texttt{node}\meta{number}, \texttt{making}\meta{number}, or nothing.
+%     \item \cs{g_@@_found_tl} has the corners as they are found, each as \meta{direction}\meta{x}\meta{y}\meta{1 if exact, else 0}.
+%     \item The arrays have the samples of the border: 72 at every 5 degrees, with the turn at each in thousandths of a degree and whether a corner explains it; and 15 at every half degree.
+%   \end{itemize}
+%    \begin{macrocode}
+\seq_new:N \l_@@_corners_seq
+\seq_new:N \l_@@_sides_seq
+\seq_new:N \g_@@_corners_seq
+\seq_new:N \g_@@_sides_seq
+\tl_new:N \l_@@_geometry_tl
+\fp_new:N \l_@@_geo_cx_fp
+\fp_new:N \l_@@_geo_cy_fp
+\fp_new:N \l_@@_geo_r_fp
+\fp_new:N \l_@@_geo_step_fp
+\fp_new:N \l_@@_geo_bx_fp
+\fp_new:N \l_@@_geo_by_fp
+\fp_new:N \l_@@_geo_px_fp
+\fp_new:N \l_@@_geo_py_fp
+\fp_new:N \l_@@_geo_t_fp
+\fp_new:N \l_@@_geo_a_fp
+\fp_new:N \l_@@_geo_b_fp
+\fp_new:N \l_@@_geo_tmp_fp
+\fp_new:N \l_@@_geo_theta_fp
+\fp_new:N \l_@@_geo_len_fp
+\fp_new:N \l_@@_geo_acc_fp
+\bool_new:N \l_@@_geo_found_bool
+\int_new:N \l_@@_geo_k_int
+\int_new:N \l_@@_geo_n_int
+\int_new:N \l_@@_geo_m_int
+\tl_new:N \l_@@_geo_r_tl
+\tl_new:N \l_@@_geo_points_tl
+\tl_new:N \g_@@_found_tl
+\fparray_new:Nn \g_@@_x_fparray { 72 }
+\fparray_new:Nn \g_@@_y_fparray { 72 }
+\intarray_new:Nn \g_@@_turn_intarray { 72 }
+\intarray_new:Nn \g_@@_explained_intarray { 72 }
+\fparray_new:Nn \g_@@_fx_fparray { 15 }
+\fparray_new:Nn \g_@@_fy_fparray { 15 }
+\fparray_new:Nn \g_@@_fd_fparray { 14 }
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{macro}[TF]{\@@_if_rectangle_shape:n}
+%   Tests whether a shape is a rectangle or a box: then its corners are its four corner anchors, and its sides its compass anchors \texttt{north}, \texttt{west}, \texttt{south} and \texttt{east}, in that order.
+%    \begin{macrocode}
+\prg_new_conditional:Nnn \@@_if_rectangle_shape:n { TF , F }
+  {
+    \str_case:nnTF { #1 } { { rectangle } { } { string~diagrams~box } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_rectangle_shape:n { V } { TF , F }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_geometry:n,\@@_geometry_key:}
+%   Sets the corners and sides of the node at hand: the node whose record is in force, as in \cs{pgfpointanchor} or \cmd{\@@_with_node:nn}, or else the node that pgf is making, whose saved anchors are in force.
+%   It finds them once for each node, and keeps them: under the number of the node, or under the count of nodes made while pgf makes it.
+%   It also sets the center of the node, in \cs{l_@@_geo_cx_fp} and \cs{l_@@_geo_cy_fp}.
+%   \begin{arguments}
+%     \item shape
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_geometry:n {
+  \@@_geometry_key:
+  \pgf@sh@reanchor { #1 } { center }
+  \fp_set:Nn \l_@@_geo_cx_fp { \dim_to_fp:n { \pgf@x } }
+  \fp_set:Nn \l_@@_geo_cy_fp { \dim_to_fp:n { \pgf@y } }
+  \tl_if_empty:NTF \l_@@_geometry_tl
+    {
+      \group_begin:
+        \@@_find_corners:n { #1 }
+      \group_end:
+      \seq_set_eq:NN \l_@@_corners_seq \g_@@_corners_seq
+      \seq_set_eq:NN \l_@@_sides_seq \g_@@_sides_seq
+    }
+    {
+      \seq_if_exist:cF { g_@@_ \l_@@_geometry_tl _corners_seq }
+        {
+          \group_begin:
+            \@@_find_corners:n { #1 }
+          \group_end:
+          \seq_new:c { g_@@_ \l_@@_geometry_tl _corners_seq }
+          \seq_gset_eq:cN { g_@@_ \l_@@_geometry_tl _corners_seq } \g_@@_corners_seq
+          \seq_new:c { g_@@_ \l_@@_geometry_tl _sides_seq }
+          \seq_gset_eq:cN { g_@@_ \l_@@_geometry_tl _sides_seq } \g_@@_sides_seq
+        }
+      \seq_set_eq:Nc \l_@@_corners_seq { g_@@_ \l_@@_geometry_tl _corners_seq }
+      \seq_set_eq:Nc \l_@@_sides_seq { g_@@_ \l_@@_geometry_tl _sides_seq }
+    }
+}
+\cs_generate_variant:Nn \@@_geometry:n { V }
+\cs_new_protected:Nn \@@_geometry_key: {
+  \cs_if_exist:NTF \pgfreferencednodename
+    {
+      \tl_if_empty:NTF \l_@@_node_tl
+        { \tl_clear:N \l_@@_geometry_tl }
+        { \tl_set:Ne \l_@@_geometry_tl { node \l_@@_node_tl } }
+    }
+    { \tl_set:Ne \l_@@_geometry_tl { making \int_use:N \g_@@_making_int } }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_border_at:nn,\@@_angle_of:nn,\@@_angle_positive:n,\@@_wrap:n,\@@_wrap_positive:n}
+%   \cmd{\@@_border_at:nn} gives the point of the border of a shape in a direction from its center, in \cs{l_@@_geo_bx_fp} and \cs{l_@@_geo_by_fp}, with the reference point at the distance \cs{l_@@_geo_r_fp}.
+%   \cmd{\@@_angle_of:nn} expands to the direction of a point from the center, from 0 to 360 degrees.
+%   \cmd{\@@_wrap:n} expands to an angle between $-180$ and 180 degrees, and \cmd{\@@_wrap_positive:n} to one from 0 to 360.
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_border_at:nn {
+  \use:c { pgf@anchor@ #1 @border }
+    { \pgfqpointpolar { \fp_eval:n { #2 } } { \fp_eval:n { \l_@@_geo_r_fp } pt } }
+  \fp_set:Nn \l_@@_geo_bx_fp { \dim_to_fp:n { \pgf@x } }
+  \fp_set:Nn \l_@@_geo_by_fp { \dim_to_fp:n { \pgf@y } }
+}
+\cs_new:Nn \@@_angle_of:nn
+  {
+    \exp_args:Ne \@@_angle_positive:n
+      { \fp_eval:n { atand ( ( #2 ) - \l_@@_geo_cy_fp , ( #1 ) - \l_@@_geo_cx_fp ) } }
+  }
+\cs_new:Nn \@@_angle_positive:n { \fp_eval:n { #1 + 360 * ( #1 < 0 ) } }
+\cs_new:Nn \@@_wrap:n { \fp_eval:n { ( #1 ) - 360 * round ( ( #1 ) / 360 ) } }
+\cs_new:Nn \@@_wrap_positive:n { \fp_eval:n { ( #1 ) - 360 * floor ( ( #1 ) / 360 ) } }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_find_corners:n,\@@_add_corner:nnnn}
+%   Finds the corners and sides of a shape, in \cs{g_@@_corners_seq} and \cs{g_@@_sides_seq}, where the border that pgf gives changes direction.
+%   A rectangle or a box takes its four corner anchors.
+%   Any other shape is sampled (see \cmd{\@@_sample:n}).
+%   \cmd{\@@_add_corner:nnnn} adds a corner to those found: its direction, its two coordinates, and 1 if lines met there, else 0.
+%   \begin{arguments}
+%     \item shape
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_find_corners:n {
+  \tl_gclear:N \g_@@_found_tl
+  \@@_if_rectangle_shape:nTF { #1 }
+    {
+      \clist_map_inline:nn { north~east , north~west , south~west , south~east }
+        {
+          \pgf@sh@reanchor { #1 } { ##1 }
+          \@@_add_corner:eeen
+            { \@@_angle_of:nn { \dim_to_fp:n { \pgf@x } } { \dim_to_fp:n { \pgf@y } } }
+            { \dim_to_fp:n { \pgf@x } } { \dim_to_fp:n { \pgf@y } } { 1 }
+        }
+      % corners closer than 0.6pt merge, as on large sampled nodes
+      \fp_set:Nn \l_@@_geo_step_fp { 2 }
+      \@@_sides:n { #1 }
+    }
+    { \@@_sample:n { #1 } }
+}
+\cs_new_protected:Nn \@@_add_corner:nnnn
+  { \tl_gput_right:Nn \g_@@_found_tl { { { #1 } { #2 } { #3 } { #4 } } } }
+\cs_generate_variant:Nn \@@_add_corner:nnnn { eeen }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_sample:n,\@@_sample_border:n,\@@_turn:nnnnnnn,\@@_explain:nn,\@@_index:n,\@@_x:n,\@@_y:n,\@@_tu:n,\@@_theta:n,\@@_fx:n,\@@_fy:n,\@@_fd:n,\@@_ftheta:n}
+%   Finds the corners of a shape from its border, sampled every 5 degrees from its center.
+%   \begin{itemize}
+%     \item \emph{Distance.} The reference points of the samples lie at the distance of the border, east or north of the center: from far away, pgf misses corners by tenths of a point. A border at the center, as that of a coordinate, has no corners.
+%     \item \emph{Turns.} At each sample, the direction of the border turns from the step before it to the step after it.
+%     \item \emph{Corners at samples.} Where the turn peaks at a sample, and the lines of the two steps before and of the two steps after it meet near the sample and on the border, they meet at a corner.
+%     \item \emph{Corners in steps.} Where two samples together turn by more than 12 degrees and no corner found explains it, the lines of the steps before and after meet inside the step, on the border, at a corner.
+%     \item \emph{Other steps.} Where a step still turns by more than 12 degrees, it is sampled again every half degree (see \cmd{\@@_fine:nn}).
+%     \item \emph{Tolerances.} They are fractions of the length of a step, so that small nodes work as large ones: on a curve, the lines of steps meet about a fifth of a step off the border, and at a corner on it.
+%   \end{itemize}
+%   The accessors take the index of a sample, cyclic, from 1 to 72.
+%   \begin{arguments}
+%     \item shape
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_sample:n {
+  \fp_set:Nn \l_@@_geo_r_fp { 10 }
+  \@@_border_at:nn { #1 } { 0 }
+  \fp_set:Nn \l_@@_geo_tmp_fp
+    { sqrt ( ( \l_@@_geo_bx_fp - \l_@@_geo_cx_fp ) ^ 2 + ( \l_@@_geo_by_fp - \l_@@_geo_cy_fp ) ^ 2 ) }
+  \@@_border_at:nn { #1 } { 90 }
+  \fp_set:Nn \l_@@_geo_r_fp
+    {
+      max ( \l_@@_geo_tmp_fp ,
+            sqrt ( ( \l_@@_geo_bx_fp - \l_@@_geo_cx_fp ) ^ 2 + ( \l_@@_geo_by_fp - \l_@@_geo_cy_fp ) ^ 2 ) )
+    }
+  \fp_compare:nNnTF { \l_@@_geo_r_fp } < { 0.01 }
+    {
+      % a border that is a point, as that of a coordinate
+      \seq_gclear:N \g_@@_corners_seq
+      \seq_gclear:N \g_@@_sides_seq
+    }
+    { \@@_sample_border:n { #1 } }
+}
+\cs_new_protected:Nn \@@_sample_border:n {
+  % the length of a step of 5 degrees, at that distance
+  \fp_set:Nn \l_@@_geo_step_fp { 0.0872 * \l_@@_geo_r_fp }
+  \tl_set:Ne \l_@@_geo_r_tl { \fp_to_dim:n { \l_@@_geo_r_fp } }
+  \int_step_inline:nn { 72 }
+    {
+      \use:c { pgf@anchor@ #1 @border }
+        { \pgfqpointpolar { \int_eval:n { 5 * ( ##1 - 1 ) } } { \l_@@_geo_r_tl } }
+      \fparray_gset:Nnn \g_@@_x_fparray { ##1 } { \dim_to_fp:n { \pgf@x } }
+      \fparray_gset:Nnn \g_@@_y_fparray { ##1 } { \dim_to_fp:n { \pgf@y } }
+      \intarray_gset:Nnn \g_@@_explained_intarray { ##1 } { 0 }
+    }
+  \int_step_inline:nn { 72 }
+    {
+      \use:e
+        {
+          \exp_not:N \@@_turn:nnnnnnn
+            { \@@_x:n { ##1 - 1 } } { \@@_y:n { ##1 - 1 } }
+            { \@@_x:n { ##1 } } { \@@_y:n { ##1 } }
+            { \@@_x:n { ##1 + 1 } } { \@@_y:n { ##1 + 1 } }
+            { ##1 }
+        }
+    }
+  % corners at samples
+  \int_step_inline:nn { 72 }
+    {
+      \bool_lazy_all:nT
+        {
+          {
+            \int_compare_p:nNn
+              { \int_abs:n { \@@_tu:n { ##1 - 1 } + \@@_tu:n { ##1 } + \@@_tu:n { ##1 + 1 } } } > { 12000 }
+          }
+          { \int_compare_p:nNn { \int_abs:n { \@@_tu:n { ##1 } } } > { \int_abs:n { \@@_tu:n { ##1 - 1 } } } }
+          { \int_compare_p:nNn { \int_abs:n { \@@_tu:n { ##1 } } } > { \int_abs:n { \@@_tu:n { ##1 + 1 } } } }
+        }
+        {
+          \@@_at_sample:NNNNnnn \@@_x:n \@@_y:n \@@_theta:n \@@_explain:nn
+            { #1 } { ##1 } { 5 }
+        }
+    }
+  % corners in steps
+  \int_step_inline:nn { 72 }
+    {
+      \bool_lazy_and:nnT
+        { \int_compare_p:nNn { \intarray_item:Nn \g_@@_explained_intarray { ##1 } } = { 0 } }
+        { \int_compare_p:nNn { \int_abs:n { \@@_tu:n { ##1 } + \@@_tu:n { ##1 + 1 } } } > { 12000 } }
+        {
+          \@@_in_step:NNNNnnn \@@_x:n \@@_y:n \@@_theta:n \@@_explain:nn
+            { #1 } { ##1 } { 5 }
+        }
+    }
+  % other steps that turn
+  \int_step_inline:nn { 72 }
+    {
+      \bool_lazy_and:nnT
+        { \int_compare_p:nNn { \intarray_item:Nn \g_@@_explained_intarray { ##1 } } = { 0 } }
+        { \int_compare_p:nNn { \int_abs:n { \@@_tu:n { ##1 } + \@@_tu:n { ##1 + 1 } } } > { 12000 } }
+        { \@@_fine:nn { #1 } { ##1 } }
+    }
+  \@@_sides:n { #1 }
+}
+\cs_new_protected:Nn \@@_turn:nnnnnnn {
+  \intarray_gset:Nnn \g_@@_turn_intarray { #7 }
+    {
+      \fp_eval:n
+        {
+          round ( 1000 * atand (
+            ( #3 - #1 ) * ( #6 - #4 ) - ( #4 - #2 ) * ( #5 - #3 ) ,
+            ( #3 - #1 ) * ( #5 - #3 ) + ( #4 - #2 ) * ( #6 - #4 ) ) )
+        }
+    }
+}
+\cs_new_protected:Nn \@@_explain:nn {
+  \int_step_inline:nnn { #1 } { #2 }
+    { \intarray_gset:Nnn \g_@@_explained_intarray { \@@_index:n { ##1 } } { 1 } }
+}
+\cs_new:Nn \@@_index:n { \int_eval:n { \int_mod:nn { #1 + 719 } { 72 } + 1 } }
+\cs_new:Nn \@@_x:n { \fparray_item:Nn \g_@@_x_fparray { \@@_index:n { #1 } } }
+\cs_new:Nn \@@_y:n { \fparray_item:Nn \g_@@_y_fparray { \@@_index:n { #1 } } }
+\cs_new:Nn \@@_tu:n { \intarray_item:Nn \g_@@_turn_intarray { \@@_index:n { #1 } } }
+\cs_new:Nn \@@_theta:n { ( 5 * ( \@@_index:n { #1 } - 1 ) ) }
+\cs_new:Nn \@@_fx:n { \fparray_item:Nn \g_@@_fx_fparray { \int_eval:n { #1 } } }
+\cs_new:Nn \@@_fy:n { \fparray_item:Nn \g_@@_fy_fparray { \int_eval:n { #1 } } }
+\cs_new:Nn \@@_fd:n { \fparray_item:Nn \g_@@_fd_fparray { \int_eval:n { #1 } } }
+\cs_new:Nn \@@_ftheta:n { ( \l_@@_geo_a_fp + 0.5 * ( #1 - 3 ) ) }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_at_sample:NNNNnnn,\@@_in_step:NNNNnnn,\@@_meet:nnnnnnnn,\@@_meet_aux:nnnnnnnn,\@@_keep_meet:nn}
+%   Test for a corner at sample $j$, or inside step $j$, from sample $j$ to sample $j+1$, as \cmd{\@@_sample:n} and \cmd{\@@_fine:nn} describe.
+%   \cmd{\@@_meet:nnnnnnnn} gives the point where the line through two points meets the line through two others, in \cs{l_@@_geo_px_fp} and \cs{l_@@_geo_py_fp}, and sets \cs{l_@@_geo_found_bool} false if the lines are parallel.
+%   \cmd{\@@_keep_meet:nn} keeps that point as a corner if it lies on the border within a fiftieth of a step, and sets \cs{l_@@_geo_found_bool} to whether it does.
+%   \begin{arguments}
+%     \item accessor of the x coordinate of a sample
+%     \item accessor of its y coordinate
+%     \item accessor of its direction from the center
+%     \item function that marks steps as explained, from one to another
+%     \item shape
+%     \item $j$
+%     \item step, in degrees
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_at_sample:NNNNnnn {
+  \@@_meet:nnnnnnnn
+    { #1 { #6 - 2 } } { #2 { #6 - 2 } } { #1 { #6 - 1 } } { #2 { #6 - 1 } }
+    { #1 { #6 + 1 } } { #2 { #6 + 1 } } { #1 { #6 + 2 } } { #2 { #6 + 2 } }
+  \bool_if:NT \l_@@_geo_found_bool
+    {
+      \fp_compare:nNnTF
+        { sqrt ( ( \l_@@_geo_px_fp - #1 { #6 } ) ^ 2 + ( \l_@@_geo_py_fp - #2 { #6 } ) ^ 2 ) }
+        < { 0.3 * \l_@@_geo_step_fp * #7 / 5 }
+        { \@@_keep_meet:nn { #5 } { #7 } }
+        { \bool_set_false:N \l_@@_geo_found_bool }
+      \bool_if:NT \l_@@_geo_found_bool { #4 { #6 - 2 } { #6 + 1 } }
+    }
+}
+\cs_new_protected:Nn \@@_in_step:NNNNnnn {
+  \@@_meet:nnnnnnnn
+    { #1 { #6 - 1 } } { #2 { #6 - 1 } } { #1 { #6 } } { #2 { #6 } }
+    { #1 { #6 + 1 } } { #2 { #6 + 1 } } { #1 { #6 + 2 } } { #2 { #6 + 2 } }
+  \bool_if:NT \l_@@_geo_found_bool
+    {
+      \fp_compare:nNnTF
+        {
+          ( \@@_wrap_positive:n
+              { \@@_angle_of:nn { \l_@@_geo_px_fp } { \l_@@_geo_py_fp } - #3 { #6 } } < #7 )
+          && ( sqrt ( ( \l_@@_geo_px_fp - #1 { #6 } ) ^ 2 + ( \l_@@_geo_py_fp - #2 { #6 } ) ^ 2 )
+               >= 0.3 * \l_@@_geo_step_fp * #7 / 5 )
+          && ( sqrt ( ( \l_@@_geo_px_fp - #1 { #6 + 1 } ) ^ 2 + ( \l_@@_geo_py_fp - #2 { #6 + 1 } ) ^ 2 )
+               >= 0.3 * \l_@@_geo_step_fp * #7 / 5 )
+        } = { 1 }
+        { \@@_keep_meet:nn { #5 } { #7 } }
+        { \bool_set_false:N \l_@@_geo_found_bool }
+      \bool_if:NT \l_@@_geo_found_bool { #4 { #6 - 1 } { #6 + 1 } }
+    }
+}
+\cs_new_protected:Nn \@@_meet:nnnnnnnn {
+  \use:e
+    {
+      \exp_not:N \@@_meet_aux:nnnnnnnn
+        { \fp_eval:n { #1 } } { \fp_eval:n { #2 } } { \fp_eval:n { #3 } } { \fp_eval:n { #4 } }
+        { \fp_eval:n { #5 } } { \fp_eval:n { #6 } } { \fp_eval:n { #7 } } { \fp_eval:n { #8 } }
+    }
+}
+\cs_new_protected:Nn \@@_meet_aux:nnnnnnnn {
+  \fp_set:Nn \l_@@_geo_tmp_fp { ( #3 - #1 ) * ( #8 - #6 ) - ( #4 - #2 ) * ( #7 - #5 ) }
+  \fp_compare:nTF
+    {
+      abs ( \l_@@_geo_tmp_fp )
+      <= 0.0001 * sqrt ( ( ( #3 - #1 ) ^ 2 + ( #4 - #2 ) ^ 2 ) * ( ( #7 - #5 ) ^ 2 + ( #8 - #6 ) ^ 2 ) )
+    }
+    { \bool_set_false:N \l_@@_geo_found_bool }
+    {
+      \bool_set_true:N \l_@@_geo_found_bool
+      \fp_set:Nn \l_@@_geo_t_fp
+        { ( ( #5 - #1 ) * ( #8 - #6 ) - ( #6 - #2 ) * ( #7 - #5 ) ) / \l_@@_geo_tmp_fp }
+      \fp_set:Nn \l_@@_geo_px_fp { #1 + \l_@@_geo_t_fp * ( #3 - #1 ) }
+      \fp_set:Nn \l_@@_geo_py_fp { #2 + \l_@@_geo_t_fp * ( #4 - #2 ) }
+    }
+}
+\cs_new_protected:Nn \@@_keep_meet:nn {
+  \bool_set_false:N \l_@@_geo_found_bool
+  \fp_set:Nn \l_@@_geo_theta_fp { \@@_angle_of:nn { \l_@@_geo_px_fp } { \l_@@_geo_py_fp } }
+  \fp_set_eq:NN \l_@@_geo_b_fp \l_@@_geo_r_fp
+  \fp_set:Nn \l_@@_geo_r_fp
+    { sqrt ( ( \l_@@_geo_px_fp - \l_@@_geo_cx_fp ) ^ 2 + ( \l_@@_geo_py_fp - \l_@@_geo_cy_fp ) ^ 2 ) }
+  \@@_border_at:nn { #1 } { \l_@@_geo_theta_fp }
+  \fp_set_eq:NN \l_@@_geo_r_fp \l_@@_geo_b_fp
+  \fp_compare:nT
+    {
+      abs ( \l_@@_geo_bx_fp - \l_@@_geo_px_fp ) + abs ( \l_@@_geo_by_fp - \l_@@_geo_py_fp )
+      < max ( 0.002 , 0.02 * \l_@@_geo_step_fp * #2 / 5 )
+    }
+    {
+      \bool_set_true:N \l_@@_geo_found_bool
+      \@@_add_corner:eeen
+        { \fp_eval:n { \l_@@_geo_theta_fp } }
+        { \fp_eval:n { \l_@@_geo_px_fp } } { \fp_eval:n { \l_@@_geo_py_fp } } { 1 }
+    }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_fine:nn}
+%   Samples step $j$ again, every half degree, with two more samples at each end: samples 3 and 13 are the ends of the step.
+%   It finds corners at samples and in steps as \cmd{\@@_sample:n} does.
+%   If it finds none, but the border turns by more than 12 degrees at one sample, that sample is a corner: a corner that lines don't find, as between a side and a curve, or a bend too tight for the samples, as those of a cylinder.
+%   A bend that turns by less at each sample, as the tips of a thin ellipse, is no corner.
+%   \begin{arguments}
+%     \item shape
+%     \item $j$
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_fine:nn {
+  \fp_set:Nn \l_@@_geo_a_fp { 5 * ( #2 - 1 ) }
+  \int_step_inline:nn { 15 }
+    {
+      \@@_border_at:nn { #1 } { \l_@@_geo_a_fp + 0.5 * ( ##1 - 3 ) }
+      \fparray_gset:Nnn \g_@@_fx_fparray { ##1 } { \l_@@_geo_bx_fp }
+      \fparray_gset:Nnn \g_@@_fy_fparray { ##1 } { \l_@@_geo_by_fp }
+    }
+  \int_step_inline:nn { 14 }
+    {
+      \fparray_gset:Nnn \g_@@_fd_fparray { ##1 }
+        { atand ( \@@_fy:n { ##1 + 1 } - \@@_fy:n { ##1 } , \@@_fx:n { ##1 + 1 } - \@@_fx:n { ##1 } ) }
+    }
+  \tl_set_eq:NN \l_@@_geo_points_tl \g_@@_found_tl
+  \int_step_inline:nnn { 3 } { 13 }
+    {
+      \fp_compare:nNnT { abs ( \@@_wrap:n { \@@_fd:n { ##1 + 1 } - \@@_fd:n { ##1 - 2 } } ) } > { 12 }
+        {
+          \@@_at_sample:NNNNnnn \@@_fx:n \@@_fy:n \@@_ftheta:n \use_none:nn
+            { #1 } { ##1 } { 0.5 }
+        }
+      \int_compare:nNnT { ##1 } < { 13 }
+        {
+          \fp_compare:nNnT { abs ( \@@_wrap:n { \@@_fd:n { ##1 + 1 } - \@@_fd:n { ##1 - 1 } } ) } > { 12 }
+            {
+              \@@_in_step:NNNNnnn \@@_fx:n \@@_fy:n \@@_ftheta:n \use_none:nn
+                { #1 } { ##1 } { 0.5 }
+            }
+        }
+    }
+  \tl_if_eq:NNT \l_@@_geo_points_tl \g_@@_found_tl
+    {
+      \fp_zero:N \l_@@_geo_b_fp
+      \int_zero:N \l_@@_geo_k_int
+      \int_step_inline:nnn { 3 } { 13 }
+        {
+          \fp_set:Nn \l_@@_geo_tmp_fp { abs ( \@@_wrap:n { \@@_fd:n { ##1 } - \@@_fd:n { ##1 - 1 } } ) }
+          \fp_compare:nNnT { \l_@@_geo_tmp_fp } > { \l_@@_geo_b_fp }
+            {
+              \fp_set_eq:NN \l_@@_geo_b_fp \l_@@_geo_tmp_fp
+              \int_set:Nn \l_@@_geo_k_int { ##1 }
+            }
+        }
+      \fp_compare:nNnT { \l_@@_geo_b_fp } > { 12 }
+        {
+          \@@_add_corner:eeen
+            { \@@_angle_of:nn { \@@_fx:n { \l_@@_geo_k_int } } { \@@_fy:n { \l_@@_geo_k_int } } }
+            { \@@_fx:n { \l_@@_geo_k_int } } { \@@_fy:n { \l_@@_geo_k_int } } { 0 }
+        }
+    }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_sides:n,\@@_merge:nnnn,\@@_merge_aux:nnnnnnnn,\@@_push_last:,\@@_push:nnnn,\@@_merge_ends:nnnnnnn}
+%   Makes \cs{g_@@_corners_seq} from the corners found: sorted by direction, and merged where two lie within 0.6\,pt of each other, or a third of a step on a small node; a corner where lines met wins over one taken from a sample.
+%   The last corner and the first are merged too, if they are the same point.
+%   Then it makes \cs{g_@@_sides_seq} (see \cmd{\@@_side:nnnnnnn}).
+%   \begin{arguments}
+%     \item shape
+%   \end{arguments}
+%    \begin{macrocode}
+\seq_new:N \l_@@_found_seq
+\tl_new:N \l_@@_last_tl
+\tl_new:N \l_@@_first_tl
+\cs_new_protected:Nn \@@_sides:n {
+  \seq_clear:N \l_@@_found_seq
+  \tl_map_inline:Nn \g_@@_found_tl { \seq_put_right:Nn \l_@@_found_seq { ##1 } }
+  \seq_sort:Nn \l_@@_found_seq
+    {
+      \fp_compare:nNnTF { \use_i:nnnn ##1 } > { \use_i:nnnn ##2 }
+        { \sort_return_swapped: } { \sort_return_same: }
+    }
+  \seq_gclear:N \g_@@_corners_seq
+  \tl_clear:N \l_@@_last_tl
+  \seq_map_inline:Nn \l_@@_found_seq
+    {
+      \tl_if_empty:NTF \l_@@_last_tl
+        { \tl_set:Nn \l_@@_last_tl { ##1 } }
+        { \@@_merge:nnnn ##1 }
+    }
+  \tl_if_empty:NF \l_@@_last_tl
+    {
+      \seq_if_empty:NTF \g_@@_corners_seq
+        { \@@_push_last: }
+        {
+          \seq_gpop_left:NN \g_@@_corners_seq \l_@@_first_tl
+          \exp_last_unbraced:Ne \@@_merge_ends:nnnnnnn
+            { \exp_not:V \l_@@_last_tl \exp_not:V \l_@@_first_tl }
+        }
+    }
+  \seq_gclear:N \g_@@_sides_seq
+  \int_set:Nn \l_@@_geo_m_int { \seq_count:N \g_@@_corners_seq }
+  \int_step_inline:nn { \l_@@_geo_m_int }
+    {
+      \exp_last_unbraced:Ne \@@_side:nnnnnnn
+        {
+          \seq_item:Nn \g_@@_corners_seq { ##1 }
+          \seq_item:Nn \g_@@_corners_seq { \int_mod:nn { ##1 } { \l_@@_geo_m_int } + 1 }
+        }
+        { #1 }
+    }
+}
+\cs_new_protected:Nn \@@_merge:nnnn {
+  \exp_last_unbraced:NV \@@_merge_aux:nnnnnnnn \l_@@_last_tl { #1 } { #2 } { #3 } { #4 }
+}
+\cs_new_protected:Nn \@@_merge_aux:nnnnnnnn {
+  \fp_compare:nTF
+    { sqrt ( ( #2 - #6 ) ^ 2 + ( #3 - #7 ) ^ 2 ) < min ( 0.6 , 0.3 * \l_@@_geo_step_fp ) }
+    {
+      \bool_lazy_and:nnT { \int_compare_p:n { #4 = 0 } } { \int_compare_p:n { #8 = 1 } }
+        { \tl_set:Nn \l_@@_last_tl { { #5 } { #6 } { #7 } { #8 } } }
+    }
+    {
+      \@@_push_last:
+      \tl_set:Nn \l_@@_last_tl { { #5 } { #6 } { #7 } { #8 } }
+    }
+}
+\cs_new_protected:Nn \@@_push_last:
+  { \exp_last_unbraced:NV \@@_push:nnnn \l_@@_last_tl }
+\cs_new_protected:Nn \@@_push:nnnn
+  { \seq_gput_right:Nn \g_@@_corners_seq { { #2 } { #3 } { #1 } } }
+\cs_new_protected:Nn \@@_merge_ends:nnnnnnn {
+  \seq_gput_left:Nn \g_@@_corners_seq { { #5 } { #6 } { #7 } }
+  \fp_compare:nF
+    { sqrt ( ( #2 - #5 ) ^ 2 + ( #3 - #6 ) ^ 2 ) < min ( 0.6 , 0.3 * \l_@@_geo_step_fp ) }
+    { \seq_gput_right:Nn \g_@@_corners_seq { { #2 } { #3 } { #1 } } }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_side:nnnnnnn,\@@_side_sample:nnnnn,\@@_side_sample_aux:nnnnnn}
+%   Adds a side to \cs{g_@@_sides_seq}, from one corner to the next.
+%   The side is straight if the samples a quarter, half and three quarters of the way between the corners lie within 0.1\,pt of the chord.
+%   A curved side keeps all the samples between its corners, so that a point can be placed along it by its length.
+%   On a rectangle the samples aren't there, and the sides are straight.
+%   \begin{arguments}
+%     \item x coordinate of the first corner
+%     \item its y coordinate
+%     \item its direction
+%     \item x coordinate of the next corner
+%     \item its y coordinate
+%     \item its direction
+%     \item shape
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_side:nnnnnnn {
+  \bool_set_true:N \l_@@_geo_found_bool
+  \tl_clear:N \l_@@_geo_points_tl
+  \@@_if_rectangle_shape:nF { #7 }
+    {
+      \fp_set:Nn \l_@@_geo_b_fp { \@@_wrap_positive:n { #6 - #3 } }
+      \fp_compare:nNnT { \l_@@_geo_b_fp } < { 0.001 } { \fp_set:Nn \l_@@_geo_b_fp { 360 } }
+      \fp_set:Nn \l_@@_geo_len_fp { sqrt ( ( #4 - #1 ) ^ 2 + ( #5 - #2 ) ^ 2 ) }
+      % the samples after the first corner and before the next
+      \int_set:Nn \l_@@_geo_k_int { \fp_eval:n { floor ( ( #3 ) / 5 ) } + 2 }
+      \int_set:Nn \l_@@_geo_n_int
+        { \fp_eval:n { ceil ( ( #3 + \l_@@_geo_b_fp ) / 5 ) } - \l_@@_geo_k_int + 1 }
+      \int_compare:nNnT { \l_@@_geo_n_int } > { 0 }
+        {
+          \clist_map_inline:nn
+            {
+              \int_div_truncate:nn { \l_@@_geo_n_int } { 4 } ,
+              \int_div_truncate:nn { \l_@@_geo_n_int } { 2 } ,
+              \int_div_truncate:nn { 3 * \l_@@_geo_n_int } { 4 }
+            }
+            {
+              \@@_side_sample:nnnnn { \l_@@_geo_k_int + ##1 } { #1 } { #2 } { #4 } { #5 }
+            }
+          \bool_if:NF \l_@@_geo_found_bool
+            {
+              \int_step_inline:nnn { 0 } { \l_@@_geo_n_int - 1 }
+                {
+                  \tl_put_right:Ne \l_@@_geo_points_tl
+                    { { \@@_x:n { \l_@@_geo_k_int + ##1 } } { \@@_y:n { \l_@@_geo_k_int + ##1 } } }
+                }
+            }
+        }
+    }
+  \seq_gput_right:Ne \g_@@_sides_seq
+    {
+      { \bool_if:NTF \l_@@_geo_found_bool { 1 } { 0 } }
+      { { #1 } { #2 } \exp_not:V \l_@@_geo_points_tl { #4 } { #5 } }
+    }
+}
+\cs_new_protected:Nn \@@_side_sample:nnnnn {
+  \exp_args:Nee \@@_side_sample_aux:nnnnnn { \@@_x:n { #1 } } { \@@_y:n { #1 } }
+    { #2 } { #3 } { #4 } { #5 }
+}
+\cs_new_protected:Nn \@@_side_sample_aux:nnnnnn {
+  \fp_compare:nNnT
+    {
+      ( \l_@@_geo_len_fp < 0.01 )
+      || ( abs ( ( #5 - #3 ) * ( #4 - #2 ) - ( #3 - #1 ) * ( #6 - #4 ) ) >= 0.1 * \l_@@_geo_len_fp )
+    } = { 1 }
+    { \bool_set_false:N \l_@@_geo_found_bool }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_side_index:nnN,\@@_rectangle_side:nN,\@@_side_index_compute:nnN,\@@_at_corner:nnnN,\@@_side_test:nnnnnnnN}
+%   Sets an integer variable to the side of the node at hand that an anchor lies on, from 1, or to why it lies on none:
+%   \begin{itemize}
+%     \item $-1$, the shape has no such anchor;
+%     \item $-2$, the anchor is at the height of the text, as \texttt{mid}, \texttt{base east} or \texttt{text};
+%     \item $-3$, the anchor is off the border, as \texttt{center};
+%     \item $-4$, the anchor is at a corner, within 0.6\,pt;
+%     \item $-5$, the shape has no corners, so no sides.
+%   \end{itemize}
+%   It uses the corners that \cmd{\@@_geometry:n} set, and keeps the answer for each node.
+%   On a rectangle or a box, the name gives the answer.
+%   \begin{arguments}
+%     \item shape
+%     \item anchor
+%     \item integer variable
+%   \end{arguments}
+%    \begin{macrocode}
+\regex_const:Nn \c_@@_text_anchor_regex { \A (mid|base)(\ (east|west))? \Z | \A text \Z }
+\tl_new:N \l_@@_side_index_tl
+\cs_new_protected:Nn \@@_side_index:nnN {
+  \@@_if_rectangle_shape:nTF { #1 }
+    { \@@_rectangle_side:nN { #2 } #3 }
+    {
+      \tl_if_empty:NTF \l_@@_geometry_tl
+        { \@@_side_index_compute:nnN { #1 } { #2 } #3 }
+        {
+          \prop_if_exist:cF { g_@@_ \l_@@_geometry_tl _sides_prop }
+            { \prop_new:c { g_@@_ \l_@@_geometry_tl _sides_prop } }
+          \prop_get:cnNTF { g_@@_ \l_@@_geometry_tl _sides_prop } { #2 } \l_@@_side_index_tl
+            { \int_set:Nn #3 { \l_@@_side_index_tl } }
+            {
+              \@@_side_index_compute:nnN { #1 } { #2 } #3
+              \prop_gput:cne { g_@@_ \l_@@_geometry_tl _sides_prop } { #2 } { \int_use:N #3 }
+            }
+        }
+    }
+}
+\cs_generate_variant:Nn \@@_side_index:nnN { V }
+\cs_generate_variant:Nn \prop_gput:Nnn { cne }
+\cs_new_protected:Nn \@@_rectangle_side:nN {
+  \int_set:Nn #2
+    {
+      \str_case:nnF { #1 }
+        {
+          { north } { 1 } { west } { 2 } { south } { 3 } { east } { 4 }
+          { north~east } { -4 } { north~west } { -4 } { south~west } { -4 } { south~east } { -4 }
+          { center } { -3 }
+          { mid } { -2 } { mid~east } { -2 } { mid~west } { -2 }
+          { base } { -2 } { base~east } { -2 } { base~west } { -2 } { text } { -2 }
+        }
+        { -1 }
+    }
+}
+\cs_new_protected:Nn \@@_side_index_compute:nnN {
+  \cs_if_exist:cTF { pgf@anchor@ #1 @ #2 }
+    {
+      \regex_match:NnTF \c_@@_text_anchor_regex { #2 }
+        { \int_set:Nn #3 { -2 } }
+        {
+          \int_set:Nn \l_@@_geo_m_int { \seq_count:N \l_@@_corners_seq }
+          \int_compare:nNnTF { \l_@@_geo_m_int } = { 0 }
+            { \int_set:Nn #3 { -5 } }
+            {
+              \pgf@sh@reanchor { #1 } { #2 }
+              \fp_set:Nn \l_@@_geo_px_fp { \dim_to_fp:n { \pgf@x } }
+              \fp_set:Nn \l_@@_geo_py_fp { \dim_to_fp:n { \pgf@y } }
+              \fp_set:Nn \l_@@_geo_r_fp
+                {
+                  sqrt ( ( \l_@@_geo_px_fp - \l_@@_geo_cx_fp ) ^ 2
+                       + ( \l_@@_geo_py_fp - \l_@@_geo_cy_fp ) ^ 2 )
+                }
+              \fp_compare:nNnTF { \l_@@_geo_r_fp } < { 0.1 }
+                { \int_set:Nn #3 { -3 } }
+                {
+                  \fp_set:Nn \l_@@_geo_theta_fp
+                    { \@@_angle_of:nn { \l_@@_geo_px_fp } { \l_@@_geo_py_fp } }
+                  \@@_border_at:nn { #1 } { \l_@@_geo_theta_fp }
+                  \fp_compare:nTF
+                    {
+                      abs ( \l_@@_geo_bx_fp - \l_@@_geo_px_fp )
+                      + abs ( \l_@@_geo_by_fp - \l_@@_geo_py_fp ) > 0.5
+                    }
+                    { \int_set:Nn #3 { -3 } }
+                    {
+                      \int_zero:N #3
+                      \seq_map_inline:Nn \l_@@_corners_seq { \@@_at_corner:nnnN ##1 #3 }
+                      \int_step_inline:nn { \l_@@_geo_m_int }
+                        {
+                          \exp_last_unbraced:Ne \@@_side_test:nnnnnnnN
+                            {
+                              \seq_item:Nn \l_@@_corners_seq { ##1 }
+                              \seq_item:Nn \l_@@_corners_seq
+                                { \int_mod:nn { ##1 } { \l_@@_geo_m_int } + 1 }
+                            }
+                            { ##1 } #3
+                        }
+                    }
+                }
+            }
+        }
+    }
+    { \int_set:Nn #3 { -1 } }
+}
+\cs_new_protected:Nn \@@_at_corner:nnnN {
+  \fp_compare:nT
+    { sqrt ( ( \l_@@_geo_px_fp - #1 ) ^ 2 + ( \l_@@_geo_py_fp - #2 ) ^ 2 ) < 0.6 }
+    { \int_set:Nn #4 { -4 } }
+}
+\cs_new_protected:Nn \@@_side_test:nnnnnnnN {
+  \int_compare:nNnT { #8 } = { 0 }
+    {
+      \fp_set:Nn \l_@@_geo_b_fp { \@@_wrap_positive:n { #6 - #3 } }
+      \fp_compare:nNnT { \l_@@_geo_b_fp } < { 0.001 } { \fp_set:Nn \l_@@_geo_b_fp { 360 } }
+      \fp_compare:nT { \@@_wrap_positive:n { \l_@@_geo_theta_fp - #3 } < \l_@@_geo_b_fp }
+        { \int_set:Nn #8 { #7 } }
+    }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_side_point:nnn,\@@_side_point_aux:nnnn,\@@_along_chord:nnnnnnn,\@@_points_length:nnw,\@@_points_length_aux:nnnn,\@@_points_at:nnw,\@@_points_at_aux:nnnn}
+%   Gives the point at a fraction of the length of a side of the node at hand, counterclockwise from its first corner, in the internal \texttt{pgf} variables, in the frame of the node.
+%   On a straight side the point lies on the chord.
+%   On a curved side it lies at that fraction of the length of the samples, moved onto the border along the ray from the center.
+%   It uses the corners and sides that \cmd{\@@_geometry:n} set.
+%   \begin{arguments}
+%     \item shape
+%     \item side
+%     \item fraction, from 0 to 1
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_side_point:nnn {
+  \fp_set:Nn \l_@@_geo_t_fp { #3 }
+  \exp_last_unbraced:Ne \@@_side_point_aux:nnnn
+    { \seq_item:Nn \l_@@_sides_seq { #2 } } { #1 } { #2 }
+}
+\cs_new_protected:Nn \@@_side_point_aux:nnnn {
+  \int_compare:nNnTF { #1 } = { 1 }
+    {
+      \exp_last_unbraced:Ne \@@_along_chord:nnnnnnn
+        {
+          \seq_item:Nn \l_@@_corners_seq { #4 }
+          \seq_item:Nn \l_@@_corners_seq
+            { \int_mod:nn { #4 } { \seq_count:N \l_@@_corners_seq } + 1 }
+        }
+        { }
+    }
+    {
+      \fp_zero:N \l_@@_geo_len_fp
+      \@@_points_length:nnw #2 \q_recursion_tail \q_recursion_stop
+      \fp_set:Nn \l_@@_geo_len_fp { \l_@@_geo_t_fp * \l_@@_geo_len_fp }
+      \fp_zero:N \l_@@_geo_acc_fp
+      \bool_set_false:N \l_@@_geo_found_bool
+      \@@_points_at:nnw #2 \q_recursion_tail \q_recursion_stop
+      \fp_set:Nn \l_@@_geo_r_fp
+        {
+          sqrt ( ( \l_@@_geo_px_fp - \l_@@_geo_cx_fp ) ^ 2
+               + ( \l_@@_geo_py_fp - \l_@@_geo_cy_fp ) ^ 2 )
+        }
+      \@@_border_at:nn { #3 } { \@@_angle_of:nn { \l_@@_geo_px_fp } { \l_@@_geo_py_fp } }
+      \pgf@x = \fp_to_dim:n { \l_@@_geo_bx_fp } \scan_stop:
+      \pgf@y = \fp_to_dim:n { \l_@@_geo_by_fp } \scan_stop:
+    }
+}
+\cs_new_protected:Nn \@@_along_chord:nnnnnnn {
+  \pgf@x = \fp_to_dim:n { #1 + \l_@@_geo_t_fp * ( #4 - #1 ) } \scan_stop:
+  \pgf@y = \fp_to_dim:n { #2 + \l_@@_geo_t_fp * ( #5 - #2 ) } \scan_stop:
+}
+\cs_new_protected:Npn \@@_points_length:nnw #1#2#3 {
+  \quark_if_recursion_tail_stop:n { #3 }
+  \@@_points_length_aux:nnnn { #1 } { #2 } { #3 }
+}
+\cs_new_protected:Nn \@@_points_length_aux:nnnn {
+  \fp_add:Nn \l_@@_geo_len_fp { sqrt ( ( #3 - #1 ) ^ 2 + ( #4 - #2 ) ^ 2 ) }
+  \@@_points_length:nnw { #3 } { #4 }
+}
+\cs_new_protected:Npn \@@_points_at:nnw #1#2#3 {
+  \quark_if_recursion_tail_stop:n { #3 }
+  \@@_points_at_aux:nnnn { #1 } { #2 } { #3 }
+}
+\cs_new_protected:Nn \@@_points_at_aux:nnnn {
+  \bool_if:NF \l_@@_geo_found_bool
+    {
+      \fp_set:Nn \l_@@_geo_tmp_fp { sqrt ( ( #3 - #1 ) ^ 2 + ( #4 - #2 ) ^ 2 ) }
+      \fp_compare:nTF { \l_@@_geo_acc_fp + \l_@@_geo_tmp_fp >= \l_@@_geo_len_fp }
+        {
+          \bool_set_true:N \l_@@_geo_found_bool
+          \fp_set:Nn \l_@@_geo_a_fp
+            { ( \l_@@_geo_len_fp - \l_@@_geo_acc_fp ) / max ( \l_@@_geo_tmp_fp , 0.000001 ) }
+          \fp_set:Nn \l_@@_geo_px_fp { #1 + \l_@@_geo_a_fp * ( #3 - #1 ) }
+          \fp_set:Nn \l_@@_geo_py_fp { #2 + \l_@@_geo_a_fp * ( #4 - #2 ) }
+        }
+        { \fp_add:Nn \l_@@_geo_acc_fp { \l_@@_geo_tmp_fp } }
+    }
+  \@@_points_at:nnw { #3 } { #4 }
+}
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{variable}{\l_@@_oangle_tl,\l_@@_iangle_tl,\l_@@_source_tl,\l_@@_target_tl}
 %   Initialize scratch variables required by \cmd{\@@_wire:}.
 %    \begin{macrocode}

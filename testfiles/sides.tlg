@@ -1,0 +1,291 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: a rectangle and a box have their four corner anchors as corners
+============================================================
+r1 (rectangle): 4 corners
+  corner 1: (40,20) at 26.6
+  corner 2: (-40,20) at 153.4
+  corner 3: (-40,-20) at 206.6
+  corner 4: (40,-20) at 333.4
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+b1 (string diagrams box): 4 corners
+  corner 1: (40,20) at 26.6
+  corner 2: (-40,20) at 153.4
+  corner 3: (-40,-20) at 206.6
+  corner 4: (40,-20) at 333.4
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+============================================================
+============================================================
+TEST 2: polygons have their corners exactly
+============================================================
+p1 (regular polygon): 6 corners
+  corner 1: (15.12,26.18) at 60
+  corner 2: (-15.12,26.18) at 120
+  corner 3: (-30.23,0) at 180
+  corner 4: (-15.12,-26.18) at 240
+  corner 5: (15.12,-26.18) at 300
+  corner 6: (30.23,0) at 360
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+  side 5: straight
+  side 6: straight
+p2 (regular polygon): 5 corners
+  corner 1: (28.77,9.35) at 18
+  corner 2: (0,30.25) at 90
+  corner 3: (-28.77,9.35) at 162
+  corner 4: (-17.78,-24.47) at 234
+  corner 5: (17.78,-24.47) at 306
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+  side 5: straight
+p3 (diamond): 4 corners
+  corner 1: (0,25.2) at 90
+  corner 2: (-35.2,0) at 180
+  corner 3: (0,-25.2) at 270
+  corner 4: (35.2,0) at 360
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+p4 (trapezium): 4 corners
+  corner 1: (20.13,20.2) at 45.1
+  corner 2: (-20.13,20.2) at 134.9
+  corner 3: (-38.97,-20.2) at 207.4
+  corner 4: (38.97,-20.2) at 332.6
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+p5 (isosceles triangle): 3 corners
+  corner 1: (0,49.28) at 90
+  corner 2: (-27.8,-17.84) at 212.7
+  corner 3: (27.8,-17.84) at 327.3
+  side 1: straight
+  side 2: straight
+  side 3: straight
+p6 (kite): 4 corners
+  corner 1: (30.19,1.74) at 3.3
+  corner 2: (0,19.17) at 90
+  corner 3: (-30.19,1.74) at 176.7
+  corner 4: (0,-50.56) at 270
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+============================================================
+============================================================
+TEST 3: stars and chamfered rectangles have their corners exactly
+============================================================
+s1 (star): 10 corners
+  corner 1: (28.83,9.37) at 18
+  corner 2: (11.88,16.35) at 54
+  corner 3: (0,30.31) at 90
+  corner 4: (-11.88,16.35) at 126
+  corner 5: (-28.83,9.37) at 162
+  corner 6: (-19.22,-6.25) at 198
+  corner 7: (-17.81,-24.52) at 234
+  corner 8: (0,-20.21) at 270
+  corner 9: (17.81,-24.52) at 306
+  corner 10: (19.22,-6.25) at 342
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+  side 5: straight
+  side 6: straight
+  side 7: straight
+  side 8: straight
+  side 9: straight
+  side 10: straight
+s2 (chamfered rectangle): 8 corners
+  corner 1: (35.2,16.39) at 25
+  corner 2: (28.89,22.7) at 38.2
+  corner 3: (-28.89,22.7) at 141.8
+  corner 4: (-35.2,16.39) at 155
+  corner 5: (-35.2,-16.39) at 205
+  corner 6: (-28.89,-22.7) at 218.2
+  corner 7: (28.89,-22.7) at 321.8
+  corner 8: (35.2,-16.39) at 335
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+  side 5: straight
+  side 6: straight
+  side 7: straight
+  side 8: straight
+============================================================
+============================================================
+TEST 4: a semicircle and a cylinder have curved sides
+============================================================
+c1 (semicircle): 2 corners
+  corner 1: (-35.2,-14.55) at 202.5
+  corner 2: (35.2,-14.55) at 337.5
+  side 1: straight
+  side 2: curved
+c2 (cylinder): 4 corners
+  corner 1: (22.57,29.95) at 53
+  corner 2: (-22.57,29.95) at 127
+  corner 3: (-22.7,-27.54) at 230.5
+  corner 4: (22.7,-27.54) at 309.5
+  side 1: curved
+  side 2: straight
+  side 3: curved
+  side 4: straight
+============================================================
+============================================================
+TEST 5: circles and ellipses have no corners, large or small
+============================================================
+o1 (circle): 0 corners
+o2 (circle): 0 corners
+o3 (ellipse): 0 corners
+o4 (ellipse): 0 corners
+============================================================
+============================================================
+TEST 6: small polygons have their corners exactly
+============================================================
+m1 (regular polygon): 6 corners
+  corner 1: (6.23,0) at 0
+  corner 2: (3.12,5.4) at 60
+  corner 3: (-3.12,5.4) at 120
+  corner 4: (-6.23,0) at 180
+  corner 5: (-3.12,-5.4) at 240
+  corner 6: (3.12,-5.4) at 300
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+  side 5: straight
+  side 6: straight
+m2 (diamond): 4 corners
+  corner 1: (4.7,0) at 0
+  corner 2: (0,4.7) at 90
+  corner 3: (-4.7,0) at 180
+  corner 4: (0,-4.7) at 270
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+============================================================
+============================================================
+TEST 7: a turned node has its corners in its own frame
+============================================================
+t1 (regular polygon): 5 corners
+  corner 1: (28.77,9.35) at 18
+  corner 2: (0,30.25) at 90
+  corner 3: (-28.77,9.35) at 162
+  corner 4: (-17.78,-24.47) at 234
+  corner 5: (17.78,-24.47) at 306
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+  side 5: straight
+t2 (regular polygon): 5 corners
+  corner 1: (23.84,18.62) at 38
+  corner 2: (-10.34,28.42) at 110
+  corner 3: (-30.23,-1.06) at 182
+  corner 4: (-8.33,-29.08) at 254
+  corner 5: (25.08,-16.91) at 326
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+  side 5: straight
+============================================================
+============================================================
+TEST 8: an anchor names the side it lies on
+============================================================
+n1.south -> 4
+n1.side 3 -> 3
+n1.north -> 1
+n1.side 1 -> 1
+n2.north east -> 4
+n2.south west -> 2
+n3.north -> 1
+n3.west -> 2
+n3.south -> 3
+n3.east -> 4
+============================================================
+============================================================
+TEST 9: an anchor names no side: no such anchor, the height of the text, off the border, a corner, no corners
+============================================================
+x1.nowhere -> -1
+x1.mid -> -2
+x1.base -> -2
+x1.text -> -2
+x1.center -> -3
+x1.corner 1 -> -4
+x2.north -> -4
+x3.north east -> -4
+x3.base west -> -2
+x3.center -> -3
+x3.nowhere -> -1
+x4.north -> -5
+============================================================
+============================================================
+TEST 10: points along sides run counterclockwise
+============================================================
+a1 side 1 at 0: (40,20)
+a1 side 1 at 0.25: (20,20)
+a1 side 1 at 1: (-40,20)
+a1 side 4 at 0.25: (40,-10)
+a2 side 2 at 0.5: (-22.67,13.09)
+a3 side 1 at 0.5: (0,-14.55)
+a3 side 2 at 0.25: (24.97,10.46)
+a3 side 2 at 0.5: (0,20.85)
+============================================================
+============================================================
+TEST 11: an alias shares the corners of its node, and a later node with the same name has its own
+============================================================
+k1 (diamond): 4 corners
+  corner 1: (20.2,0) at 0
+  corner 2: (0,20.2) at 90
+  corner 3: (-20.2,0) at 180
+  corner 4: (0,-20.2) at 270
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+k2 (diamond): 4 corners
+  corner 1: (20.2,0) at 0
+  corner 2: (0,20.2) at 90
+  corner 3: (-20.2,0) at 180
+  corner 4: (0,-20.2) at 270
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+k1 (regular polygon): 3 corners
+  corner 1: (0,20.4) at 90
+  corner 2: (-17.67,-10.2) at 210
+  corner 3: (17.67,-10.2) at 330
+  side 1: straight
+  side 2: straight
+  side 3: straight
+k2 (diamond): 4 corners
+  corner 1: (20.2,0) at 0
+  corner 2: (0,20.2) at 90
+  corner 3: (-20.2,0) at 180
+  corner 4: (0,-20.2) at 270
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+============================================================
+============================================================
+TEST 12: a node that pgf did not make has its corners too
+============================================================
+q1 (coordinate): 0 corners
+============================================================
