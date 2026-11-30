@@ -243,7 +243,7 @@
               \usepackage{string-diagrams}
               \begin{document}
               \begin{tikzpicture}
-                \node[box=0/1/0/1] (A) {A};
+                \node[box, ports={east=1, west=1}] (A) {A};
                 \wires{ A = { west = @.west, east = @.east } }
               \end{tikzpicture}
               \end{document}
@@ -272,8 +272,8 @@
               \usepackage{string-diagrams}
               \begin{document}
               \begin{tikzpicture}[alt={f, then g, as a string diagram}]
-                \node[box=1/0/1/0] (f) at (0,0) {f};
-                \node[box=1/0/1/0, box math=false] (g) at (.6,1.4) {$g$};
+                \node[box, ports={north=1, south=1}] (f) at (0,0) {f};
+                \node[box, ports={north=1, south=1}, box math=false] (g) at (.6,1.4) {$g$};
                 \wires{ @ = f.south.1, f.north.1 = ["$A$"] g.south.1, g.north.1 = @ }
               \end{tikzpicture}
               \end{document}

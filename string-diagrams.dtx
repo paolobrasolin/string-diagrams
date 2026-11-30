@@ -126,9 +126,12 @@
 %
 % \begin{tcblisting}{example=intro}
 %     \begin{tikzpicture}[wire flow=north]
-%       \node[box=2/0/1/0] (f) at (0,0) {f};
-%       \node[box=1/0/1/0] (g) at (-.6,1.5) {g};
-%       \node[box=1/0/1/0] (h) at (.6,1.5) {h};
+%       \node[box, ports={north=2, south=1}]
+%         (f) at (0,0) {f};
+%       \node[box, ports={north=1, south=1}]
+%         (g) at (-.6,1.5) {g};
+%       \node[box, ports={north=1, south=1}]
+%         (h) at (.6,1.5) {h};
 %       \wires{
 %         @ = f,
 %         f = { north.2 = g, north.1 = h },
@@ -146,11 +149,12 @@
 %
 % \subsection{Boxes}
 %
-% \begin{function}[added=2023-05-31,updated=2026-11-13]{/tikz/box}
+% \begin{function}[added=2023-05-31,updated=2026-11-30]{/tikz/box}
 %
 %   To draw a box, use this style on a node.
 %   Its label is in math mode already, so write it without dollars: \texttt{\{f\}}, since \texttt{\{\$f\$\}} breaks the node.
 %   For a label in text, set \texttt{box math=false}.
+%   The style takes no value: to open ports on a box, use the \texttt{ports} key, below.
 %
 %   \begin{tcblisting}{example=box}
 %     \begin{tikzpicture}
@@ -205,23 +209,19 @@
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
-% \begin{function}[added=2023-06-12,updated=2026-11-30]{
-%   /tikz/box ports north,
-%   /tikz/box ports east,
-%   /tikz/box ports south,
-%   /tikz/box ports west,
+% \begin{function}[added=2026-11-30]{
+%   /tikz/ports,
+%   /tikz/string diagrams/ports,
 % }
 %   \begin{syntax}
-%     /tikz/box ports north=\meta{integer}
-%     /tikz/box ports east=\meta{integer}
-%     /tikz/box ports south=\meta{integer}
-%     /tikz/box ports west=\meta{integer}
+%     /tikz/ports=\{\meta{side}=\meta{integer}, \ldots\}
 %   \end{syntax}
 %
-%   These keys open ports on the sides of a box: a box has none until you open them.
-%   As other \TikZ\ keys, you can set them on a picture or a scope, for all the boxes in it.
-%   Refer to a port by its side and number: ports run counterclockwise along each side, as on any node, so from right to left on the north side, from bottom to top on the east side, from left to right on the south side, and from top to bottom on the west side.
-%   A port that a box doesn't have is an error.
+%   This key opens ports on the sides of a node: a box, a rectangle, or a node of another shape that the package knows (see the section on other shapes).
+%   A node has no ports until you open them, and a side that the key doesn't name has none.
+%   Refer to a port by its side and its number, as in \texttt{A.north.2}: a port that a node doesn't have is an error.
+%   Ports run counterclockwise along each side: on a box, from right to left on the north side, from bottom to top on the east side, from left to right on the south side, and from top to bottom on the west side.
+%   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it; given twice, it keeps its last value.
 %
 %   \begin{tcblisting}{example=box-ports,lefthand ratio=0.8}
 %     \begin{tikzpicture}[
@@ -230,10 +230,7 @@
 %
 %     \node[
 %       box,
-%       box ports north=3,
-%       box ports east=3,
-%       box ports south=3,
-%       box ports west=3,
+%       ports={north=3, east=3, south=3, west=3},
 %       minimum width=6em,
 %       minimum height=6em,
 %     ] (A) {A};
@@ -247,54 +244,11 @@
 %
 % \end{function}
 %
-% \begin{function}[added=2023-06-12,updated=2026-11-13]{
-%   /tikz/box ports,
-% }
-%   \begin{syntax}
-%     /tikz/box ports=\meta{integer}/\meta{integer}/\meta{integer}/\meta{integer}
-%   \end{syntax}
+% Name a side by an anchor of the shape that lies on it, as \texttt{north} on a box, or \texttt{side 1} on a regular polygon.
+% An anchor at a corner, or at the height of the text, as \texttt{mid east}, names no side.
+% Each anchor of a side gives the same ports: below, \texttt{H.side 4.1} is \texttt{H.south.1}.
 %
-%   The \texttt{box ports} key sets the ports of all sides at once.
-%   It takes exactly four counts, for the north, east, south and west sides.
-%
-%   \begin{tcblisting}{example=box-ports-shortcut,lefthand ratio=0.8}
-%     \begin{tikzpicture}[
-%       marker/.style={circle, fill, inner sep=1pt},
-%     ]
-%
-%     \node[box, box ports=1/2/3/4] (A) {A};
-%
-%     \foreach \side/\n in {north/1,east/2,south/3,west/4}
-%       \foreach \index in {1,...,\n}
-%         \node[marker] at (A.\side.\index) {};
-%
-%     \end{tikzpicture}
-%   \end{tcblisting}
-%
-%   You can also give the same value to the \texttt{box} key itself.
-%   Without a value, \texttt{box} keeps the counts in force.
-%
-% \end{function}
-%
-% \begin{function}[added=2026-11-30]{
-%   /tikz/ports,
-%   /tikz/string diagrams/ports,
-% }
-%   \begin{syntax}
-%     /tikz/ports=\{\meta{side}=\meta{integer}, \ldots\}
-%   \end{syntax}
-%
-%   This key opens ports on the sides of a node: a box, a rectangle, or a node of another shape that the package knows (see the section on other shapes).
-%   Name a side by an anchor of the shape that lies on it, as \texttt{north} or \texttt{side 1} on a regular polygon.
-%   An anchor at a corner, or at the height of the text, as \texttt{mid east}, names no side.
-%   Refer to a port by an anchor of its side and its number, as in \texttt{H.north.2}.
-%   Each anchor of a side gives the same ports: below, \texttt{H.side 4.1} is \texttt{H.south.1}.
-%   Ports run counterclockwise along each side.
-%   A side that the key doesn't name has no ports, and a port that a node doesn't have is an error.
-%   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it; given twice, it keeps its last value.
-%   On a box, it replaces the counts of \texttt{box ports} for the sides that it names.
-%
-%   \begin{tcblisting}{example=ports,lefthand ratio=0.8}
+% \begin{tcblisting}{example=ports,lefthand ratio=0.8}
 %     \begin{tikzpicture}[
 %       marker/.style={circle, fill, inner sep=1pt, text=white},
 %     ]
@@ -313,9 +267,7 @@
 %       \node[marker] at (H.south.\index) {\index};
 %
 %     \end{tikzpicture}
-%   \end{tcblisting}
-%
-% \end{function}
+% \end{tcblisting}
 %
 % \subsection{Wires}
 %
@@ -331,8 +283,10 @@
 %
 %   \begin{tcblisting}{example=wire}
 %     \begin{tikzpicture}
-%       \node[box=1/0/0/0] (f) at (0,0) {f};
-%       \node[box=0/0/1/0] (g) at (1,1.5) {g};
+%       \node[box, ports={north=1}]
+%         (f) at (0,0) {f};
+%       \node[box, ports={south=1}]
+%         (g) at (1,1.5) {g};
 %       \wires{ f.north.1 = g.south.1 }
 %     \end{tikzpicture}
 %   \end{tcblisting}
@@ -370,10 +324,14 @@
 %
 % \begin{tcblisting}{example=wires}
 %     \begin{tikzpicture}[scale=0.6]
-%       \node[box=0/2/0/1] (A) at (-2, 0) {A};
-%       \node[box=0/1/0/2] (B) at (+2, 0) {B};
-%       \node[box=0/1/0/1] (C) at ( 0,+1) {C};
-%       \node[box=0/1/0/1] (D) at ( 0,-1) {D};
+%       \node[box, ports={east=2, west=1}]
+%         (A) at (-2, 0) {A};
+%       \node[box, ports={east=1, west=2}]
+%         (B) at (+2, 0) {B};
+%       \node[box, ports={east=1, west=1}]
+%         (C) at ( 0,+1) {C};
+%       \node[box, ports={east=1, west=1}]
+%         (D) at ( 0,-1) {D};
 %       \wires{
 %         A = { east.2 = C.west
 %             , east.1 = D.west
@@ -392,12 +350,15 @@
 %
 % \begin{tcblisting}{example=equation}
 %     \begin{tikzpicture}
-%       \node[box=1/0/1/0] (f) at (0,0) {f};
-%       \node[box=1/0/1/0] (g) at (0,1.4) {g};
+%       \node[box, ports={north=1, south=1}]
+%         (f) at (0,0) {f};
+%       \node[box, ports={north=1, south=1}]
+%         (g) at (0,1.4) {g};
 %       \wires{ f = { south.1 = @.south, north.1 = g.south.1 },
 %               g.north.1 = @.north }
 %       \node at (1,.7) {$=$};
-%       \node[box=1/0/1/0] (h) at (2,.7) {h};
+%       \node[box, ports={north=1, south=1}]
+%         (h) at (2,.7) {h};
 %       \wires{ h = { south.1 = @.south, north.1 = @.north } }
 %     \end{tikzpicture}
 % \end{tcblisting}
@@ -411,7 +372,8 @@
 %
 % \begin{tcblisting}{example=identity}
 %     \begin{tikzpicture}
-%       \node[box=1/0/1/0] (f) at (0,0) {f};
+%       \node[box, ports={north=1, south=1}]
+%         (f) at (0,0) {f};
 %       \path (0.8,0) coordinate (i);
 %       \wires{
 %         f = { north.1 = @.north
@@ -429,8 +391,10 @@
 %
 % \begin{tcblisting}{example=styling}
 %     \begin{tikzpicture}
-%       \node[box=1/0/1/0] (f) at (0,0) {f};
-%       \node[box=1/0/1/0] (g) at (0,1.5) {g};
+%       \node[box, ports={north=1, south=1}]
+%         (f) at (0,0) {f};
+%       \node[box, ports={north=1, south=1}]
+%         (g) at (0,1.5) {g};
 %       \wires{
 %         f.south.1 = @.south,
 %         f.north.1 = [dashed] g.south.1,
@@ -457,8 +421,10 @@
 %
 %   \begin{tcblisting}{example=flow}
 %     \begin{tikzpicture}[wire flow=north]
-%       \node[box=1/0/1/0] (f) at (0,0) {f};
-%       \node[box=1/0/1/0] (g) at (.4,1.4) {g};
+%       \node[box, ports={north=1, south=1}]
+%         (f) at (0,0) {f};
+%       \node[box, ports={north=1, south=1}]
+%         (g) at (.4,1.4) {g};
 %       \wires{ @ = f, f = g, g = @ }
 %     \end{tikzpicture}
 %   \end{tcblisting}
@@ -480,8 +446,10 @@
 %
 % \begin{tcblisting}{example=bare}
 %     \begin{tikzpicture}
-%       \node[box=2/0/0/0] (f) at (0,0) {f};
-%       \node[box=0/0/1/0] (g) at (-.5,1.5) {g};
+%       \node[box, ports={north=2}]
+%         (f) at (0,0) {f};
+%       \node[box, ports={south=1}]
+%         (g) at (-.5,1.5) {g};
 %       \node[dot] (d) at (.8,1.5) {};
 %       \wires{ f = { north.2 = g, north.1 = d } }
 %     \end{tikzpicture}
@@ -496,9 +464,12 @@
 %
 % \begin{tcblisting}{example=flow-east}
 %     \begin{tikzpicture}[wire flow=east]
-%       \node[box=0/1/0/1] (a) at (0,0) {a};
-%       \node[box=0/1/0/1] (b) at (1.2,.3) {b};
-%       \node[box=0/1/0/1] (c) at (2.4,0) {c};
+%       \node[box, ports={east=1, west=1}]
+%         (a) at (0,0) {a};
+%       \node[box, ports={east=1, west=1}]
+%         (b) at (1.2,.3) {b};
+%       \node[box, ports={east=1, west=1}]
+%         (c) at (2.4,0) {c};
 %       \wires{ @ = a, a = b, b = c, c = @ }
 %     \end{tikzpicture}
 % \end{tcblisting}
@@ -519,7 +490,8 @@
 %
 %   \begin{tcblisting}{example=boundary}
 %     \begin{tikzpicture}
-%       \node[box=1/0/1/0] (f) at (0,0) {f};
+%       \node[box, ports={north=1, south=1}]
+%         (f) at (0,0) {f};
 %       \node[boundary, draw, dashed] (B) {};
 %       \draw (f.north.1) to[wire] (B.north);
 %       \draw (f.south.1) to[wire] (B.south);
@@ -539,18 +511,20 @@
 %
 %   \begin{tcblisting}{example=every-boundary}
 %     \begin{tikzpicture}[every boundary/.style={draw, dashed}]
-%       \node[box=1/0/1/0] (f) at (0,0) {f};
+%       \node[box, ports={north=1, south=1}]
+%         (f) at (0,0) {f};
 %       \wires{ f = { south.1 = @.south, north.1 = @.north } }
 %       \node at (1.4,0) {$=$};
-%       \node[box=1/0/1/0] (g) at (2.8,0) {g};
+%       \node[box, ports={north=1, south=1}]
+%         (g) at (2.8,0) {g};
 %       \wires{ g = { south.1 = @.south, north.1 = @.north } }
 %     \end{tikzpicture}
 %   \end{tcblisting}
 %
 % \end{function}
 %
-% On a boundary, \texttt{box} gives ports, and nothing else: no stroke, padding or math.
-% Write \texttt{box} after \texttt{boundary}, as any key that styles a boundary: \texttt{boundary} replaces what \texttt{box} sets before it.
+% A boundary takes ports as any node, with the \texttt{ports} key.
+% On a boundary, \texttt{box} does nothing.
 % Loose ends reach the ports of a boundary as wires reach the ports of a box: name the port, or leave the anchor out on a side with one port.
 % A side without ports takes loose ends straight, as on any boundary.
 %
@@ -572,14 +546,19 @@
 %
 %   \begin{tcblisting}{example=boundary-call}
 %     \begin{tikzpicture}
-%       \node[box=1/0/1/0] (a) at (0,0) {a};
-%       \node[box=1/0/1/0] (b) at (.3,1) {b};
-%       \wires[boundary={name=F, box=1/0/1/0,
+%       \node[box, ports={north=1, south=1}]
+%         (a) at (0,0) {a};
+%       \node[box, ports={north=1, south=1}]
+%         (b) at (.3,1) {b};
+%       \wires[boundary={name=F,
+%                        ports={north=1, south=1},
 %                        draw, dashed}]{
 %         a = { south.1 = @, north.1 = b.south.1 },
 %         b.north.1 = @ }
-%       \node[box=1/0/0/0] (h) at (0,-1.5) {h};
-%       \node[box=0/0/1/0] (g) at (0,2.5) {g};
+%       \node[box, ports={north=1}]
+%         (h) at (0,-1.5) {h};
+%       \node[box, ports={south=1}]
+%         (g) at (0,2.5) {g};
 %       \wires{ h.north.1 = F.south.1,
 %               F.north.1 = g.south.1 }
 %     \end{tikzpicture}
@@ -599,8 +578,10 @@
 %
 %   \begin{tcblisting}{example=same-boundary}
 %     \begin{tikzpicture}
-%       \node[box=1/0/1/0] (f) at (0,0) {f};
-%       \node[box=1/0/1/0] (g) at (1,0) {g};
+%       \node[box, ports={north=1, south=1}]
+%         (f) at (0,0) {f};
+%       \node[box, ports={north=1, south=1}]
+%         (g) at (1,0) {g};
 %       \wires{ f = { south.1 = @.south, north.1 = @.north },
 %               g.south.1 = @.south }
 %       \wires[same boundary, dashed]{ g.north.1 = @.north }
@@ -632,7 +613,8 @@
 %
 % \begin{tcblisting}{example=frame}
 %     \begin{tikzpicture}
-%       \node[box=0/1/0/1] (a) at (0,.25) {a};
+%       \node[box, ports={east=1, west=1}]
+%         (a) at (0,.25) {a};
 %       \node[draw, dashed, minimum width=2.6cm,
 %             minimum height=1.4cm] (F) at (0,0) {};
 %       \wires{ F.west = a, a = F.east }
@@ -659,9 +641,12 @@
 %
 %   \begin{tcblisting}{example=wire-key}
 %     \begin{tikzpicture}
-%       \node[box=1/0/0/0] (f) at (0,0) {f};
-%       \node[box=0/0/1/0] (g) at (1.2,1.5) {g};
-%       \node[box=1/0/0/0] (h) at (2.4,0) {h};
+%       \node[box, ports={north=1}]
+%         (f) at (0,0) {f};
+%       \node[box, ports={south=1}]
+%         (g) at (1.2,1.5) {g};
+%       \node[box, ports={north=1}]
+%         (h) at (2.4,0) {h};
 %       \draw[->] (f.north.1) to[wire] (g.south.1);
 %       \path (h) edge[wire, dashed, "$A$"'] (g);
 %     \end{tikzpicture}
@@ -694,7 +679,8 @@
 %
 %   \begin{tcblisting}{example=labels}
 %     \begin{tikzpicture}
-%       \node[box=2/0/1/0] (f) {f};
+%       \node[box, ports={north=2, south=1}]
+%         (f) {f};
 %       \wires{ f = {
 %         north.2 = ["$A$" beyond end] @,
 %         north.1 = ["$B$" beyond end] @,
@@ -720,10 +706,11 @@
 %
 % \begin{tcblisting}{example=labels-all}
 %     \begin{tikzpicture}[wire flow=north]
-%       \node[box=1/0/2/0,
+%       \node[box, ports={north=1, south=2},
 %         label={[swap, beside]south.1:$A$},
 %         label={[beside]south.2:$B$}] (f) at (0,0) {f};
-%       \node[box=1/0/2/0] (g) at (.4,1.6) {g};
+%       \node[box, ports={north=1, south=2}]
+%         (g) at (.4,1.6) {g};
 %       \wires{
 %         @ = { f.south.1, f.south.2,
 %               ["$D$" beyond start] g.south.2 },
@@ -748,8 +735,10 @@
 %
 %   \begin{tcblisting}{example=dots}
 %     \begin{tikzpicture}
-%       \node[box=0/1/0/2] (A) at ( 0,+1) {A};
-%       \node[box=0/2/0/1] (B) at ( 0,-1) {B};
+%       \node[box, ports={east=1, west=2}]
+%         (A) at ( 0,+1) {A};
+%       \node[box, ports={east=2, west=1}]
+%         (B) at ( 0,-1) {B};
 %       \node[dot] (x) at (+1, 0) {};
 %       \node[dot] (y) at (-1, 0) {};
 %       \wires[looseness=1.5,-stealth]{
@@ -796,8 +785,10 @@
 %         shape border rotate=90}]
 %       \node[state] (a) at (0,0) {$a$};
 %       \node[draw, circle] (s) at (0,1.2) {};
-%       \node[box=0/0/1/0] (f) at (-.7,2.2) {f};
-%       \node[box=0/0/1/0] (g) at (.7,2.2) {g};
+%       \node[box, ports={south=1}]
+%         (f) at (-.7,2.2) {f};
+%       \node[box, ports={south=1}]
+%         (g) at (.7,2.2) {g};
 %       \wires{ a.apex = s.270,
 %               s.120 = f.south.1,
 %               s.60 = g.south.1 }
@@ -818,11 +809,6 @@
 % \begin{function}[added=2026-11-13]{
 %   /tikz/string diagrams/box,
 %   /tikz/string diagrams/box math,
-%   /tikz/string diagrams/box ports,
-%   /tikz/string diagrams/box ports north,
-%   /tikz/string diagrams/box ports east,
-%   /tikz/string diagrams/box ports south,
-%   /tikz/string diagrams/box ports west,
 %   /tikz/string diagrams/dot,
 %   /tikz/string diagrams/wire,
 %   /tikz/string diagrams/wire flow,
@@ -841,13 +827,14 @@
 %   Each one is a style that only calls the key of the same name under \texttt{string diagrams/}, and the package itself uses the long names only.
 %   So if you redefine \texttt{dot}, say, \cmd\wires\ still works, and \texttt{string diagrams/dot} still gives the dot of this package.
 %   The styles \texttt{every wire}, \texttt{every box} and \texttt{every boundary} go the other way: the package applies \texttt{string diagrams/every wire}, \texttt{string diagrams/every box} and \texttt{string diagrams/every boundary}, which call the short names unless you redefine them.
-%   The long names of the \texttt{box ports} keys hold the port counts.
 %   The \texttt{ports} key has the long name \texttt{string diagrams/ports} too.
 %   The shape of a box has a long name only, \texttt{string diagrams box}.
 %
 %   \begin{tcblisting}{example=long-names}
 %     \begin{tikzpicture}[dot/.style={circle, draw, red}]
-%       \node[string diagrams/box=1/0/0/0] (f) at (0,0) {f};
+%       \node[string diagrams/box,
+%             string diagrams/ports={north=1}]
+%         (f) at (0,0) {f};
 %       \node[string diagrams/dot] (d) at (0,1) {};
 %       \node[dot] (e) at (1,1) {};
 %       \wires{ f = d }
@@ -908,6 +895,8 @@
 % Version 0.6.0 changes some behaviors of 0.5.0:
 % \begin{itemize}
 %   \item The ports of boxes run counterclockwise along each side, as on any node: from right to left on the north side, and from bottom to top on the east side. To keep a drawing, write \texttt{north.}$(n+1-k)$ for \texttt{north.}$k$ on a north side with $n$ ports, and the same on an east side.
+%   \item The \texttt{box} key takes no counts of ports, and the \texttt{box ports} keys are gone: open ports with the \texttt{ports} key, on the sides that have them. Write \texttt{box, ports=\{north=1, south=1\}} for \texttt{box=1/0/1/0}, and \texttt{ports=\{north=1, south=1\}} on a boundary. A value of \texttt{box}, or a \texttt{box ports} key, is an error that says what to write.
+%   \item On a picture or a scope, \texttt{box ports} reached its boxes only, but \texttt{ports} reaches all its nodes, dots and boundaries included. For all the boxes of a picture, set \texttt{ports} in \texttt{every box}.
 % \end{itemize}
 %
 % Version 0.5.0 changes some behaviors of 0.4.0:
@@ -962,55 +951,6 @@
   {Draw string diagrams using TikZ}
 %    \end{macrocode}
 %
-%  \begin{macro}{
-%    /tikz/box ports north,
-%    /tikz/box ports east,
-%    /tikz/box ports south,
-%    /tikz/box ports west,
-%    /tikz/box ports,
-%  }
-%
-%    Define high level keys to configure the number of ports on each side.
-%    Boxes start with no ports.
-%    The shortcut checks that it gets four counts, and sets the keys of the sides to their values; given nothing, it leaves them alone, so that the \texttt{box} style without counts keeps the ones in force.
-%    \begin{macrocode}
-\msg_new:nnn { string-diagrams } { port-counts }
-  {
-    Box~ports~take~four~counts,~for~the~north,~east,~south~and~west~sides,~
-    as~in~1/2/1/2,~not~`#1'.
-  }
-\seq_new:N \l_@@_port_counts_seq
-\pgfkeys{
-  /tikz/string~diagrams/box~ports~north/.initial=0,
-  /tikz/string~diagrams/box~ports~east/.initial=0,
-  /tikz/string~diagrams/box~ports~south/.initial=0,
-  /tikz/string~diagrams/box~ports~west/.initial=0,
-  /tikz/box~ports~north/.style = { /tikz/string~diagrams/box~ports~north = {#1} },
-  /tikz/box~ports~east/.style = { /tikz/string~diagrams/box~ports~east = {#1} },
-  /tikz/box~ports~south/.style = { /tikz/string~diagrams/box~ports~south = {#1} },
-  /tikz/box~ports~west/.style = { /tikz/string~diagrams/box~ports~west = {#1} },
-  /tikz/box~ports/.style = { /tikz/string~diagrams/box~ports = {#1} },
-  /tikz/string~diagrams/box~ports/.code={
-    \tl_if_blank:nF { #1 }
-      {
-        \seq_set_split:Nnn \l_@@_port_counts_seq { / } { #1 }
-        \int_compare:nNnTF { \seq_count:N \l_@@_port_counts_seq } = { 4 }
-          {
-            \exp_args:Ne \pgfkeysalso
-              {
-                /tikz/string~diagrams/box~ports~north = \seq_item:Nn \l_@@_port_counts_seq { 1 } ,
-                /tikz/string~diagrams/box~ports~east  = \seq_item:Nn \l_@@_port_counts_seq { 2 } ,
-                /tikz/string~diagrams/box~ports~south = \seq_item:Nn \l_@@_port_counts_seq { 3 } ,
-                /tikz/string~diagrams/box~ports~west  = \seq_item:Nn \l_@@_port_counts_seq { 4 } ,
-              }
-          }
-          { \msg_error:nnn { string-diagrams } { port-counts } { #1 } }
-      }
-  },
-}
-%    \end{macrocode}
-%  \end{macro}
-%
 %  \begin{macro}{\@@_intersect_hv_lines_through:NN}
 %    Calculates the intersection of two lines parallel to axes passing through given points on the plane.
 %    \begin{arguments}
@@ -1049,16 +989,27 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{/tikz/box,/tikz/every box}
+% \begin{macro}{/tikz/box,/tikz/every box,\@@_box_value:n}
 %   Define style to draw boxes.
 %   The style is defined under \texttt{string diagrams/}, and the short name calls it, as for the other keys with short names: the package uses the long names only, so that it works when a short name is redefined.
-%   The \texttt{every box} style applies after the keys of the box and before its port counts, so it can change the first and not the second; on a boundary, where \texttt{box} gives ports only, it doesn't apply.
+%   The \texttt{every box} style applies after the keys of the box; on a boundary, where \texttt{box} does nothing, it doesn't apply.
+%   Up to version 0.5.0, the style took the counts of ports of the four sides, as in \texttt{box=1/0/1/0}: \cmd{\@@_box_value:n} reports a value with the \texttt{ports} key that replaces it, and the box gets no ports.
 %    \begin{macrocode}
+\msg_new:nnn { string-diagrams } { box-counts }
+  {
+    Box~takes~no~port~counts,~not~`#1':~name~the~sides~that~have~ports,~
+    as~in~box,~ports=\{north=1,~south=1\}~for~box=1/0/1/0.
+  }
+\cs_new_protected:Nn \@@_box_value:n {
+  \tl_if_blank:nF { #1 }
+    { \msg_error:nnn { string-diagrams } { box-counts } { #1 } }
+}
 \tikzset{
   box/.default = {},
   box/.style = { /tikz/string~diagrams/box = {#1} },
   string~diagrams/box/.default = {},
   string~diagrams/box/.style = {
+    /utils/exec = { \@@_box_value:n { #1 } },
     shape = string~diagrams~box,
     draw,
     inner~sep = .5em,
@@ -1067,11 +1018,39 @@
     execute~at~begin~node = \@@_box_math_begin:,
     execute~at~end~node = \@@_box_math_end:,
     /tikz/string~diagrams/every~box,
-    /tikz/string~diagrams/box~ports = #1,
   },
   every~box/.style = { },
   string~diagrams/every~box/.style = { /tikz/every~box },
 }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[no-user-doc]{/tikz/box ports,/tikz/box ports north,/tikz/box ports east,/tikz/box ports south,/tikz/box ports west}
+%   Up to version 0.5.0, these keys set the counts of ports of boxes, by their short and long names.
+%   They now report the \texttt{ports} key that replaces them, and open no ports.
+%    \begin{macrocode}
+\msg_new:nnn { string-diagrams } { box-ports }
+  {
+    Box~ports~is~gone,~so~it~opens~no~ports,~not~`#1':~name~the~sides~that~have~ports,~
+    as~in~ports=\{north=1,~south=1\}~for~box~ports=1/0/1/0.
+  }
+\msg_new:nnn { string-diagrams } { box-ports-side }
+  {
+    Box~ports~#1~is~gone,~so~it~opens~no~ports:~
+    write~ports=\{#1=#2\}~in~place~of~box~ports~#1=#2.
+  }
+\tikzset{
+  box~ports/.style = { /tikz/string~diagrams/box~ports = {#1} },
+  string~diagrams/box~ports/.code = { \msg_error:nnn { string-diagrams } { box-ports } { #1 } },
+}
+\clist_map_inline:nn { north , east , south , west }
+  {
+    \tikzset{
+      box~ports~#1/.style = { /tikz/string~diagrams/box~ports~#1 = {##1} },
+      string~diagrams/box~ports~#1/.code =
+        { \msg_error:nnnn { string-diagrams } { box-ports-side } { #1 } { ##1 } },
+    }
+  }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -1609,33 +1588,31 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_node_made:nn}
+% \begin{macro}{\@@_node_made:n}
 %   Gives a node its number, after pgf has made it and before \TikZ\ makes its aliases, and keeps the counts of the ports given to it (see \cmd{\@@_ports_keep:nnn}).
 %   A node that pgf places later, as graph drawing does, has its record under another name until pgf places it, and pgf then copies the record.
 %   A node without a name has no record.
 %   \begin{arguments}
-%     \item shape
 %     \item node
 %   \end{arguments}
 %    \begin{macrocode}
 \tl_new:N \l_@@_record_tl
-\cs_new_protected:Nn \@@_node_made:nn {
-  \tl_if_empty:nF { #2 }
+\cs_new_protected:Nn \@@_node_made:n {
+  \tl_if_empty:nF { #1 }
     {
       \tl_set:Ne \l_@@_record_tl
-        { \legacy_if:nT { pgflatenodepositioning } { not~yet~positionedPGFINTERNAL } #2 }
+        { \legacy_if:nT { pgflatenodepositioning } { not~yet~positionedPGFINTERNAL } #1 }
       \int_gincr:N \g_@@_node_int
       \tl_gput_right:ce { pgf@sh@ma@ \l_@@_record_tl }
         { \tl_set:Nn \exp_not:N \l_@@_node_tl { \int_use:N \g_@@_node_int } }
-      \@@_port_given:n { #1 }
-      \tl_if_blank:VF \l_@@_port_given_tl
-        { \@@_ports_keep:VVn \l_@@_record_tl \l_@@_port_given_tl { #2 } }
+      \tl_if_blank:VF \l_@@_ports_tl
+        { \@@_ports_keep:VVn \l_@@_record_tl \l_@@_ports_tl { #1 } }
     }
 }
-\cs_generate_variant:Nn \@@_node_made:nn { ee }
+\cs_generate_variant:Nn \@@_node_made:n { e }
 \cs_generate_variant:Nn \tl_gput_right:Nn { ce }
 \AddToHookWithArguments { cmd/pgfmultipartnode/before } { \@@_port_making:nn {#1} {#2} }
-\AddToHookWithArguments { cmd/pgfmultipartnode/after } { \@@_node_made:ee {#1} {#3} }
+\AddToHookWithArguments { cmd/pgfmultipartnode/after } { \@@_node_made:e {#3} }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2253,11 +2230,10 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_ports_tl,\l_@@_port_given_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_target_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\g_@@_port_side_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop}
+% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_target_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\g_@@_port_side_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop}
 %   The ports of nodes, and scratch variables for them.
 %   \begin{itemize}
 %     \item \cs{l_@@_ports_tl} holds the value of the \texttt{ports} key.
-%     \item \cs{l_@@_port_given_tl} holds the ports given to the node at hand: those of the key, and on a box those of the \texttt{box ports} keys for the other sides.
 %     \item \cs{l_@@_port_seq} holds the name of a side and the number of a port, split from an anchor.
 %     \item The status of a port is 0 if the node has it, 1 if its number is beyond the count of its side, 2 if its side has no count, and 3 if its name names no side; its side is then the reason, as \cmd{\@@_side_index:nnN} gives it.
 %   \end{itemize}
@@ -2265,7 +2241,6 @@
 %   A port that a node has keeps its point, in the frame of the node, in \cs{@@_port_}\meta{number}\texttt{_}\meta{anchor}\cs{:}, since counts never change once they are given.
 %    \begin{macrocode}
 \tl_new:N \l_@@_ports_tl
-\tl_new:N \l_@@_port_given_tl
 \tl_new:N \l_@@_port_anchor_tl
 \tl_new:N \l_@@_port_count_tl
 \tl_new:N \l_@@_port_split_tl
@@ -2286,7 +2261,7 @@
 %
 % \begin{macro}{/tikz/ports,/tikz/string diagrams/ports,\@@_ports_define:nn}
 %   Sets the ports of the node at hand, and defines their anchors (see \cmd{\@@_port_ensure:n}), so that the node can be placed by one of its own ports while pgf makes it.
-%   A count is read as pgf reads a number, and truncated, as the counts of \texttt{box ports} are.
+%   A count is read as pgf reads a number, and truncated.
 %   Given twice, the key replaces its value, as \TikZ\ keys do.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { ports-item }
@@ -2371,10 +2346,8 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_port_given:n,\@@_ports_keep:nnn,\@@_ports_keep_item:nn,\@@_ports_keep_box:nn,\@@_side_reason:nnn}
-%   \cmd{\@@_port_given:n} collects the ports given to the node at hand, of a shape: those of the \texttt{ports} key, then on a box its four \texttt{box ports} counts, zeros included, as \texttt{north=}\meta{count} and so on.
+% \begin{macro}{\@@_ports_keep:nnn,\@@_ports_keep_item:nn,\@@_side_reason:nnn}
 %   \cmd{\@@_ports_keep:nnn} checks the ports given to a node that pgf has just made, and keeps their counts under its number, side by side: a name of a side that names none, or a second name of a side, is an error.
-%   A count of the \texttt{box ports} keys doesn't replace one of the \texttt{ports} key.
 %   \cmd{\@@_side_reason:nnn} expands to why an anchor of a node names no side.
 %   \begin{arguments}
 %     \item record of the node: its name, or the name pgf gives it until it places it
@@ -2386,17 +2359,6 @@
   { Node~`#1'~gets~no~ports~on~`#2',~since~#3. }
 \msg_new:nnn { string-diagrams } { ports-twice }
   { Node~`#1'~gets~ports~on~one~side~twice,~as~`#2'~and~`#3':~name~each~side~once. }
-\cs_new_protected:Nn \@@_port_given:n {
-  \tl_set_eq:NN \l_@@_port_given_tl \l_@@_ports_tl
-  \str_if_eq:nnT { #1 } { string~diagrams~box }
-    {
-      \clist_map_inline:nn { north , east , south , west }
-        {
-          \tl_put_right:Ne \l_@@_port_given_tl
-            { , \c_space_tl box~##1 = { \pgfkeysvalueof { /tikz/string~diagrams/box~ports~##1 } } }
-        }
-    }
-}
 \cs_new_protected:Nn \@@_ports_keep:nnn {
   \@@_with_node:nn { #1 }
     {
@@ -2411,45 +2373,30 @@
 }
 \cs_generate_variant:Nn \@@_ports_keep:nnn { VVn }
 \cs_new_protected:Nn \@@_ports_keep_item:nn {
-  \str_if_eq:eeTF { \str_range:nnn { #1 } { 1 } { 4 } } { box~ }
-    { \@@_ports_keep_box:en { \str_range:nnn { #1 } { 5 } { -1 } } { #2 } }
+  \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_side_int
+  \int_compare:nNnTF { \l_@@_port_side_int } > { 0 }
     {
-      \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_side_int
-      \int_compare:nNnTF { \l_@@_port_side_int } > { 0 }
+      \prop_get:NVNTF \l_@@_port_sides_prop \l_@@_port_side_int \l_@@_port_anchor_tl
         {
-          \prop_get:NVNTF \l_@@_port_sides_prop \l_@@_port_side_int \l_@@_port_anchor_tl
-            {
-              \msg_error:nneee { string-diagrams } { ports-twice }
-                { \l_@@_port_who_tl } { \l_@@_port_anchor_tl } { #1 }
-            }
-            {
-              \prop_put:NVn \l_@@_port_sides_prop \l_@@_port_side_int { #1 }
-              \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
-              \prop_gput:cVV { g_@@_node \l_@@_node_tl _ports_prop }
-                \l_@@_port_side_int \l_@@_port_count_tl
-            }
+          \msg_error:nneee { string-diagrams } { ports-twice }
+            { \l_@@_port_who_tl } { \l_@@_port_anchor_tl } { #1 }
         }
         {
-          \msg_error:nneee { string-diagrams } { ports-side } { \l_@@_port_who_tl } { #1 }
-            { \@@_side_reason:VnV \l_@@_port_who_tl { #1 } \l_@@_port_side_int }
+          \prop_put:NVn \l_@@_port_sides_prop \l_@@_port_side_int { #1 }
+          \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
+          \prop_gput:cVV { g_@@_node \l_@@_node_tl _ports_prop }
+            \l_@@_port_side_int \l_@@_port_count_tl
         }
     }
-}
-\cs_new_protected:Nn \@@_ports_keep_box:nn {
-  \@@_rectangle_side:nN { #1 } \l_@@_port_side_int
-  \prop_if_in:cVF { g_@@_node \l_@@_node_tl _ports_prop } \l_@@_port_side_int
     {
-      \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
-      \prop_gput:cVV { g_@@_node \l_@@_node_tl _ports_prop }
-        \l_@@_port_side_int \l_@@_port_count_tl
+      \msg_error:nneee { string-diagrams } { ports-side } { \l_@@_port_who_tl } { #1 }
+        { \@@_side_reason:VnV \l_@@_port_who_tl { #1 } \l_@@_port_side_int }
     }
 }
-\cs_generate_variant:Nn \@@_ports_keep_box:nn { en }
 \cs_generate_variant:Nn \@@_side_index:nnN { VnN }
 \cs_generate_variant:Nn \prop_get:NnNTF { NV }
 \cs_generate_variant:Nn \prop_put:Nnn { NVn }
 \cs_generate_variant:Nn \prop_gput:Nnn { cVV }
-\cs_generate_variant:Nn \prop_if_in:NnF { cV }
 \cs_generate_variant:Nn \msg_error:nnnnn { nneee }
 \cs_new:Nn \@@_side_reason:nnn
   {
@@ -2492,10 +2439,9 @@
     }
     {
       \int_gset:Nn \g_@@_port_count_int { -1 }
-      \@@_port_given:n { #1 }
       \tl_set:Nn \l_@@_port_shape_tl { #1 }
       \int_set_eq:NN \l_@@_port_target_int \l_@@_port_side_int
-      \keyval_parse:nnV { \use_none:n } { \@@_port_count_item:nn } \l_@@_port_given_tl
+      \keyval_parse:nnV { \use_none:n } { \@@_port_count_item:nn } \l_@@_ports_tl
       \int_set_eq:NN \l_@@_port_side_int \l_@@_port_target_int
       \int_set_eq:NN #2 \g_@@_port_count_int
     }
@@ -2503,9 +2449,7 @@
 \cs_new_protected:Nn \@@_port_count_item:nn {
   \int_compare:nNnT { \g_@@_port_count_int } < { 0 }
     {
-      \str_if_eq:eeTF { \str_range:nnn { #1 } { 1 } { 4 } } { box~ }
-        { \@@_rectangle_side:eN { \str_range:nnn { #1 } { 5 } { -1 } } \l_@@_port_item_int }
-        { \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_item_int }
+      \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_item_int
       \int_compare:nNnT { \l_@@_port_item_int } = { \l_@@_port_target_int }
         {
           \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
@@ -2515,7 +2459,6 @@
 }
 \cs_generate_variant:Nn \keyval_parse:nnn { nnV }
 \cs_generate_variant:Nn \prop_item:Nn { cV }
-\cs_generate_variant:Nn \@@_rectangle_side:nN { eN }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2818,7 +2761,7 @@
 %   It also empties \texttt{every fit} and \texttt{every rectangle node}, which \TikZ\ would apply after it.
 %   Then it applies \texttt{every boundary}, through its long name, which calls the short one that users set, as for \texttt{every box}.
 %   Keys after it come last, as on any node.
-%   On a boundary, \texttt{box} gives ports only: no stroke, padding or math.
+%   On a boundary, \texttt{box} does nothing: up to version 0.5.0, it gave a boundary ports, which \texttt{ports} now gives.
 %   Once the node is made, it is recorded as a boundary, with its picture, unless it has no name, since nothing could then refer to it: \TikZ\ names such a node \texttt{tikz@f@}\meta{number}.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { boundary-name }
@@ -2835,7 +2778,7 @@
     {
       /tikz/inner~xsep = 2.3333em ,
       /tikz/inner~ysep = 1.3333em ,
-      /tikz/string~diagrams/box/.style = { /tikz/shape = string~diagrams~box , /tikz/string~diagrams/box~ports = {##1} } ,
+      /tikz/string~diagrams/box/.style = { /utils/exec = { \@@_box_value:n { ##1 } } } ,
       /tikz/append~after~command =
         { \pgfextra { \@@_boundary_made:e { \tikzlastnode } } } ,
       /tikz/shape = rectangle ,

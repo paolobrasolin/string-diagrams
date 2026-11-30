@@ -68,7 +68,7 @@
 
 \TEST{a node with the box style twice keeps its label in math mode, once}{
   \begin{tikzpicture}[every node/.style={box}]
-    \node[box=1/0/1/0] (a) at (0pt,0pt) {\ifmmode\TYPE{math}\else\TYPE{text}\fi};
+    \node[box, ports={north=1, south=1}] (a) at (0pt,0pt) {\ifmmode\TYPE{math}\else\TYPE{text}\fi};
     \node[box, box] (b) at (0pt,0pt) {\ifmmode\TYPE{math}\else\TYPE{text}\fi};
     \node[box, box, box math=false] (c) at (0pt,0pt) {\ifmmode\TYPE{math}\else\TYPE{text}\fi};
   \end{tikzpicture}
@@ -78,14 +78,14 @@
   \begin{tikzpicture}[every box/.style={box math=false, minimum width=40pt}]
     \node[box] (a) at (0pt,0pt) {\ifmmode\TYPE{math}\else\TYPE{text}\fi};
     \SHOWANCHOR{a}{east}
-    \node[boundary, box=1/0/1/0, fit={(0pt,0pt)}, inner sep=0pt] (B) {};
+    \node[boundary, box, fit={(0pt,0pt)}, inner sep=0pt] (B) {};
     \SHOWANCHOR{B}{east}
   \end{tikzpicture}
 }
 
 \TEST{every boundary styles boundaries, those of calls included, after the keys of boundary}{
   \PICTURE[every boundary/.style={draw, inner ysep=30pt}]{
-    \node[box=1/0/1/0, square] (eb) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=1}, square] (eb) at (0pt,0pt) {};
     \LOG{\wires{eb.north.1 = @}}
     \LOG{\node[boundary, fit=(eb)] (EB) {};}
     \SHOWANCHOR{EB}{north east}
@@ -116,8 +116,8 @@
 
 \TEST{the long names draw the same box and dot as the short ones}{
   \PICTURE{
-    \LOG{\node[box=1/0/1/0] (a) at (0pt,0pt) {};}
-    \LOG{\node[string diagrams/box=1/0/1/0] (b) at (0pt,0pt) {};}
+    \LOG{\node[box, ports={north=1, south=1}] (a) at (0pt,0pt) {};}
+    \LOG{\node[string diagrams/box, string diagrams/ports={north=1, south=1}] (b) at (0pt,0pt) {};}
     \SHOWANCHOR{a}{north.1}
     \SHOWANCHOR{b}{north.1}
     \LOG{\node[dot] (c) at (0pt,0pt) {};}
@@ -127,8 +127,8 @@
 
 \TEST{the long names draw the same wire and boundary as the short ones}{
   \PICTURE{
-    \node[box=1/0/1/0] (a) at (0pt,0pt) {};
-    \node[box=1/0/1/0] (b) at (10pt,40pt) {};
+    \node[box, ports={north=1, south=1}] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=1}] (b) at (10pt,40pt) {};
     \LOG{\draw (a.north.1) to[wire] (b.south.1);}
     \LOG{\draw (a.north.1) to[string diagrams/wire] (b.south.1);}
     \node[boundary] (B) {};
@@ -141,16 +141,16 @@
 % NOTE: the two pictures must log the same operators: the package doesn't use the short names itself.
 \TEST{redefining the short names doesn't change what the package draws}{
   \PICTURE{
-    \node[string diagrams/box=1/0/1/0] (a) at (0pt,0pt) {};
+    \node[string diagrams/box, string diagrams/ports={north=1, south=1}] (a) at (0pt,0pt) {};
     \node[string diagrams/dot] (b) at (10pt,40pt) {};
     \LOG{\wires{@.south = a.south.1, a.north.1 = ["" beyond end] b, b = ["" beside start] @.north}}
   }
   \PICTURE[
     box/.style={dashed}, dot/.style={dashed}, wire/.style={dashed}, boundary/.style={draw, dashed},
     beyond/.style={dashed}, beside/.style={dashed}, beyond end/.style={dashed}, beside start/.style={dashed},
-    box math/.style={dashed}, wire flow/.style={dashed},
+    box math/.style={dashed}, wire flow/.style={dashed}, ports/.style={dashed},
   ]{
-    \node[string diagrams/box=1/0/1/0] (a) at (0pt,0pt) {};
+    \node[string diagrams/box, string diagrams/ports={north=1, south=1}] (a) at (0pt,0pt) {};
     \node[string diagrams/dot] (b) at (10pt,40pt) {};
     \LOG{\wires{@.south = a.south.1, a.north.1 = ["" string diagrams/beyond end] b, b = ["" string diagrams/beside start] @.north}}
   }
@@ -158,31 +158,39 @@
 
 \TEST{the other keys work by their long names}{
   \PICTURE[string diagrams/box math=false, string diagrams/wire flow=east]{
-    \node[box=0/1/0/1] (a) at (0pt,0pt) {\ifmmode\TYPE{math}\else\TYPE{text}\fi};
-    \node[box=0/1/0/1, string diagrams/box math] (b) at (40pt,0pt) {\ifmmode\TYPE{math}\else\TYPE{text}\fi};
+    \node[box, ports={east=1, west=1}] (a) at (0pt,0pt) {\ifmmode\TYPE{math}\else\TYPE{text}\fi};
+    \node[box, ports={east=1, west=1}, string diagrams/box math] (b) at (40pt,0pt) {\ifmmode\TYPE{math}\else\TYPE{text}\fi};
     \LOG{\wires{a = b}}
   }
 }
 
-\TEST{box ports work by their long names, which hold the counts}{
-  \PICTURE[box ports/.style={dashed}, box ports north/.style={dashed}]{
-    \node[box, string diagrams/box ports=1/2/3/4, string diagrams/box ports north=5] (a) at (0pt,0pt) {};
+\TEST{ports works by its long name}{
+  \PICTURE[ports/.style={dashed}]{
+    \node[box, string diagrams/ports={north=5, west=4}] (a) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.5}
     \SHOWANCHOR{a}{west.4}
-    \node[box=2/0/0/0] (b) at (0pt,0pt) {\TYPE{\pgfkeysvalueof{/tikz/string diagrams/box ports north}}};
-    \SHOWANCHOR{b}{north.2}
+  }
+}
+
+\TEST{ports in every box reaches boxes, not dots or boundaries}{
+  \PICTURE[every box/.style={ports={north=2}}]{
+    \node[box] (ebp) at (0pt,0pt) {};
+    \SHOWANCHOR{ebp}{north.2}
+    \node[dot] (ebq) at (0pt,40pt) {};
+    \node[boundary] (EBP) {};
+    \SHOWANCHOR{EBP}{north.1}
   }
 }
 
 \TEST{every wire reaches wires, and so does its long name}{
   \PICTURE[every wire/.style={dashed}]{
-    \node[box=1/0/1/0] (a) at (0pt,0pt) {};
-    \node[box=1/0/1/0] (b) at (0pt,40pt) {};
+    \node[box, ports={north=1, south=1}] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=1}] (b) at (0pt,40pt) {};
     \LOG{\wires[boundary=none]{a = b}}
   }
   \PICTURE[string diagrams/every wire/.style={dashed}]{
-    \node[box=1/0/1/0] (a) at (0pt,0pt) {};
-    \node[box=1/0/1/0] (b) at (0pt,40pt) {};
+    \node[box, ports={north=1, south=1}] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=1}] (b) at (0pt,40pt) {};
     \LOG{\wires[boundary=none]{a = b}}
   }
 }

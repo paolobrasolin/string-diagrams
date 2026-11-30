@@ -282,15 +282,26 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 19: box ports work by their long names, which hold the counts
+TEST 19: ports works by its long name
 ============================================================
 a.north.5 = (-8.16pt, 10.20001pt)
 a.west.4 = (-10.20001pt, -7.65001pt)
-2
-b.north.2 = (-5.1pt, 10.20001pt)
 ============================================================
 ============================================================
-TEST 20: every wire reaches wires, and so does its long name
+TEST 20: ports in every box reaches boxes, not dots or boundaries
+============================================================
+ebp.north.2 = (-5.1pt, 10.20001pt)
+! Package string-diagrams Error: Node `EBP' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+EBP.north.1 = (0.0pt, 55.53296pt)
+============================================================
+============================================================
+TEST 21: every wire reaches wires, and so does its long name
 ============================================================
 q 
 q 

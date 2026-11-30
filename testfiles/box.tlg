@@ -25,7 +25,7 @@ a.south = (0.0pt, -60.0pt)
 a.south east = (60.0pt, -60.0pt)
 a.text = (0.0pt, 0.0pt)
 a.30 = (60.0pt, 34.64264pt)
-! Package string-diagrams Error: Node `a' has no port north.1, since that side has 0.
+! Package string-diagrams Error: Node `a' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -49,42 +49,22 @@ a.west.3 = (-60.0pt, -15.0pt)
 a.west.4 = (-60.0pt, -45.0pt)
 ============================================================
 ============================================================
-TEST 4: port counts can be set side by side
-============================================================
-a.north.1 = (30.0pt, 60.0pt)
-a.east.1 = (60.0pt, -40.0pt)
-a.south.1 = (-45.0pt, -60.0pt)
-a.west.1 = (-60.0pt, 0.0pt)
-============================================================
-============================================================
-TEST 5: port counts can be set all at once
-============================================================
-a.north.1 = (30.0pt, 60.0pt)
-a.east.1 = (60.0pt, -40.0pt)
-a.south.1 = (-45.0pt, -60.0pt)
-a.west.1 = (-60.0pt, 0.0pt)
-b.north.1 = (30.0pt, 60.0pt)
-b.east.1 = (60.0pt, -40.0pt)
-b.south.1 = (-45.0pt, -60.0pt)
-b.west.1 = (-60.0pt, 0.0pt)
-============================================================
-============================================================
-TEST 6: port counts are truncated to integers
+TEST 4: port counts are truncated to integers
 ============================================================
 a.north.1 = (30.0pt, 60.0pt)
 a.east.1 = (60.0pt, 0.0pt)
 a.south.1 = (-40.0pt, -60.0pt)
 ============================================================
 ============================================================
-TEST 7: port counts set outside a box reach it
+TEST 5: port counts set outside a box reach it
 ============================================================
 a.north.1 = (30.0pt, 60.0pt)
 b.north.1 = (30.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 8: the box shape alone has no ports
+TEST 6: the box shape alone has no ports
 ============================================================
-! Package string-diagrams Error: Node `a' has no port north.1, since that side has 0.
+! Package string-diagrams Error: Node `a' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -92,7 +72,7 @@ LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 a.north.1 = (0.0pt, 60.0pt)
-! Package string-diagrams Error: Node `a' has no port east.1, since that side has 0.
+! Package string-diagrams Error: Node `a' has no port east.1, since that side has no count of ports: give it one, as in ports={east=1}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -100,7 +80,7 @@ LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 a.east.1 = (60.0pt, 0.0pt)
-! Package string-diagrams Error: Node `a' has no port south.1, since that side has 0.
+! Package string-diagrams Error: Node `a' has no port south.1, since that side has no count of ports: give it one, as in ports={south=1}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -108,7 +88,7 @@ LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 a.south.1 = (0.0pt, -60.0pt)
-! Package string-diagrams Error: Node `a' has no port west.1, since that side has 0.
+! Package string-diagrams Error: Node `a' has no port west.1, since that side has no count of ports: give it one, as in ports={west=1}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -118,19 +98,19 @@ If that doesn't work, type X <return> to quit.
 a.west.1 = (-60.0pt, 0.0pt)
 ============================================================
 ============================================================
-TEST 9: ports work in TikZ coordinates
+TEST 7: ports work in TikZ coordinates
 ============================================================
 a.north.1 = (30.0pt, 60.0pt)
 (a.north.1) = (30.0pt, 60.0pt)
 (my node.north.2) = (-30.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 10: ports turn with the box
+TEST 8: ports turn with the box
 ============================================================
 a.north.1 = (-60.0pt, 0.0pt)
 ============================================================
 ============================================================
-TEST 11: a box has only its own ports
+TEST 9: a box has only its own ports
 ============================================================
 ! Package string-diagrams Error: Node `a' has no port north.5, since that side has 1.
 Type <return> to continue.
@@ -148,7 +128,7 @@ LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 a.north.5 = (0.0pt, 60.0pt)
-! Package string-diagrams Error: Node `a' has no port east.1, since that side has 0.
+! Package string-diagrams Error: Node `a' has no port east.1, since that side has no count of ports: give it one, as in ports={east=1}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -158,14 +138,14 @@ If that doesn't work, type X <return> to quit.
 a.east.1 = (60.0pt, 0.0pt)
 ============================================================
 ============================================================
-TEST 12: ports can be numbered past 9
+TEST 10: ports can be numbered past 9
 ============================================================
 a.north.1 = (54.0pt, 60.0pt)
 a.north.10 = (-54.0pt, 60.0pt)
 (a.north.10) = (-54.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 13: a box placed by a port it doesn't have
+TEST 11: a box placed by a port it doesn't have
 ============================================================
 ! Package string-diagrams Error: This node has no port north.5, since that side has 1.
 Type <return> to continue.
@@ -184,29 +164,82 @@ If that doesn't work, type X <return> to quit.
 a.center = (0.0pt, -60.0pt)
 ============================================================
 ============================================================
-TEST 14: a single port count for box is an error
+TEST 12: box takes no port counts: a value is an error, and gives no ports
 ============================================================
-! Package string-diagrams Error: Box ports take four counts, for the north, east, south and west sides, as in 1/2/1/2, not `2'.
+! Package string-diagrams Error: Box takes no port counts, not `1/0/1/0': name the sides that have ports, as in box, ports={north=1, south=1} for box=1/0/1/0.
 Type <return> to continue.
  ...                                              
 l. ...}
 LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
-============================================================
-============================================================
-TEST 15: five port counts for box are an error
-============================================================
-! Package string-diagrams Error: Box ports take four counts, for the north, east, south and west sides, as in 1/2/1/2, not `1/2/3/4/5'.
+a.north east = (60.0pt, 60.0pt)
+! Package string-diagrams Error: Node `a' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
 Type <return> to continue.
  ...                                              
 l. ...}
 LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
+a.north.1 = (0.0pt, 60.0pt)
+! Package string-diagrams Error: Box takes no port counts, not `2': name the sides that have ports, as in box, ports={north=1, south=1} for box=1/0/1/0.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Box takes no port counts, not `1/0/1/0': name the sides that have ports, as in box, ports={north=1, south=1} for box=1/0/1/0.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Node `B' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+B.north.1 = (0.0pt, 73.73299pt)
 ============================================================
 ============================================================
-TEST 16: a port count that isn't a number
+TEST 13: the box ports keys are gone: each is an error with a hint, and gives no ports
+============================================================
+! Package string-diagrams Error: Box ports is gone, so it opens no ports, not `2/2/2/2': name the sides that have ports, as in ports={north=1, south=1} for box ports=1/0/1/0.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Box ports north is gone, so it opens no ports: write ports={north=2} in place of box ports north=2.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Box ports south is gone, so it opens no ports: write ports={south=1} in place of box ports south=1.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Node `a' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+a.north.1 = (0.0pt, 60.0pt)
+============================================================
+============================================================
+TEST 14: a port count that isn't a number
 ============================================================
 ! Package PGF Math Error: Unknown function `x' (in 'x').
 See the PGF Math package documentation for explanation.
@@ -217,8 +250,14 @@ This error message was generated by an \errmessage
 command, so I can't give any explicit help.
 Pretend that you're Hercule Poirot: Examine all clues,
 and deduce the truth by order and method.
+! Package PGF Math Error: Unknown function `x' (in 'x').
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ...}
+(That was another \errmessage.)
 ============================================================
 ============================================================
-TEST 17: a negative port count gives no error
+TEST 15: a negative port count gives no error
 ============================================================
 ============================================================

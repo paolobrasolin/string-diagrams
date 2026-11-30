@@ -44,7 +44,7 @@
 
 \TEST{ports are spread evenly along each side}{
   \PICTURE{
-    \node[box=1/2/3/4, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1, east=2, south=3, west=4}, square] (a) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.1}
     \SHOWANCHOR{a}{east.1}
     \SHOWANCHOR{a}{east.2}
@@ -60,34 +60,9 @@
 
 % NOTE: the first port of a side with n ports is at 120pt/2n from its start, which shows n.
 
-\TEST{port counts can be set side by side}{
-  \PICTURE{
-    \node[box, box ports north=2, box ports east=3, box ports south=4, box ports west=1, square] (a) at (0pt,0pt) {};
-    \SHOWANCHOR{a}{north.1}
-    \SHOWANCHOR{a}{east.1}
-    \SHOWANCHOR{a}{south.1}
-    \SHOWANCHOR{a}{west.1}
-  }
-}
-
-\TEST{port counts can be set all at once}{
-  \PICTURE{
-    \node[box, box ports=2/3/4/1, square] (a) at (0pt,0pt) {};
-    \node[box=2/3/4/1, square] (b) at (0pt,0pt) {};
-    \SHOWANCHOR{a}{north.1}
-    \SHOWANCHOR{a}{east.1}
-    \SHOWANCHOR{a}{south.1}
-    \SHOWANCHOR{a}{west.1}
-    \SHOWANCHOR{b}{north.1}
-    \SHOWANCHOR{b}{east.1}
-    \SHOWANCHOR{b}{south.1}
-    \SHOWANCHOR{b}{west.1}
-  }
-}
-
 \TEST{port counts are truncated to integers}{
   \PICTURE{
-    \node[box=2.9/1.5/3.1/1, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=2.9, east=1.5, south=3.1, west=1}, square] (a) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.1}
     \SHOWANCHOR{a}{east.1}
     \SHOWANCHOR{a}{south.1}
@@ -95,7 +70,7 @@
 }
 
 \TEST{port counts set outside a box reach it}{
-  \PICTURE[box ports=2/2/2/2]{
+  \PICTURE[ports={north=2, east=2, south=2, west=2}]{
     \node[box, square] (a) at (0pt,0pt) {};
     \node[shape=string diagrams box, square] (b) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.1}
@@ -115,8 +90,8 @@
 
 \TEST{ports work in TikZ coordinates}{
   \PICTURE{
-    \node[box=2/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=2/0/0/0, square] (my node) at (0pt,0pt) {};
+    \node[box, ports={north=2}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=2}, square] (my node) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.1}
     \SHOWCOORD{a.north.1}
     \SHOWCOORD{my node.north.2}
@@ -125,16 +100,16 @@
 
 \TEST{ports turn with the box}{
   \PICTURE{
-    \node[box=1/0/0/0, square, rotate=90] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1}, square, rotate=90] (a) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.1}
   }
 }
 
 \TEST{a box has only its own ports}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.5}
-    \node[box=5/0/0/0, square] (b) at (0pt,0pt) {};
+    \node[box, ports={north=5}, square] (b) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.5}
     \SHOWANCHOR{a}{east.1}
   }
@@ -142,7 +117,7 @@
 
 \TEST{ports can be numbered past 9}{
   \PICTURE{
-    \node[box=10/0/0/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=10}, square] (a) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.1}
     \SHOWANCHOR{a}{north.10}
     \SHOWCOORD{a.north.10}
@@ -151,32 +126,38 @@
 
 \TEST{a box placed by a port it doesn't have}{
   \PICTURE{
-    \node[box=1/0/0/0, square, anchor=north.5] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1}, square, anchor=north.5] (a) at (0pt,0pt) {};
     \SHOWANCHOR{a}{center}
   }
 }
 
-\TEST{a single port count for box is an error}{
+\TEST{box takes no port counts: a value is an error, and gives no ports}{
   \PICTURE{
-    \node[box=2, square] (a) at (0pt,0pt) {};
+    \node[box=1/0/1/0, square] (a) at (0pt,0pt) {};
+    \SHOWANCHOR{a}{north east}
+    \SHOWANCHOR{a}{north.1}
+    \node[box=2] (b) at (0pt,0pt) {};
+    \node[boundary, box=1/0/1/0] (B) {};
+    \SHOWANCHOR{B}{north.1}
   }
 }
 
-\TEST{five port counts for box are an error}{
-  \PICTURE{
-    \node[box=1/2/3/4/5, square] (a) at (0pt,0pt) {};
+\TEST{the box ports keys are gone: each is an error with a hint, and gives no ports}{
+  \PICTURE[box ports=2/2/2/2]{
+    \node[box, box ports north=2, string diagrams/box ports south=1, square] (a) at (0pt,0pt) {};
+    \SHOWANCHOR{a}{north.1}
   }
 }
 
 \TEST{a port count that isn't a number}{
   \PICTURE{
-    \node[box=x/0/0/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=x}, square] (a) at (0pt,0pt) {};
   }
 }
 
 \TEST{a negative port count gives no error}{
   \PICTURE{
-    \node[box=-1/0/0/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=-1}, square] (a) at (0pt,0pt) {};
   }
 }
 

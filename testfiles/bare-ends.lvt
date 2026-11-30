@@ -7,8 +7,8 @@
 % NOTE: wires from a node without anchor take the side they cross going straight; a side with one port gives the port.
 \TEST{a bare target takes the side the wire arrives at}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (100pt,200pt) {};
     \node[box, square] (c) at (-100pt,200pt) {};
     \LOG{\wires{a = {north.1 = b}}}
     \TYPE{-- anchored:}
@@ -20,8 +20,8 @@
 
 \TEST{a bare start takes the side the wire leaves through}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (100pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (100pt,200pt) {};
     \LOG{\wires{a = b.south.1}}
     \TYPE{-- anchored:}
     \LOG{\wires{a = {north.1 = b.south.1}}}
@@ -95,7 +95,7 @@
 % NOTE: the boundary contains the nodes, so it is left behind them and reached ahead of them.
 \TEST{bare ends on the boundary, with a flow}{
   \PICTURE[wire flow=north]{
-    \node[box=1/0/1/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=1}, square] (a) at (0pt,0pt) {};
     \LOG{\wires{@ = a, a = @}}
     \TYPE{-- anchored:}
     \LOG{\wires{@.south = a.south.1, a.north.1 = @.north}}
@@ -106,7 +106,7 @@
 \TEST{an end faces inwards when its node holds the other}{
   \PICTURE{
     \node[minimum size=400pt, inner sep=0pt, outer sep=0pt] (f) at (0pt,0pt) {};
-    \node[box=0/1/0/1, square] (a) at (20pt,10pt) {};
+    \node[box, ports={east=1, west=1}, square] (a) at (20pt,10pt) {};
     \LOG{\draw (f.west) to[wire] (a.west.1);}
     \LOG{\draw (a.east.1) to[wire] (f.east);}
     \TYPE{-- with a bare end:}
@@ -121,7 +121,7 @@
 \TEST{a node holds another that touches its border}{
   \PICTURE[wire flow=east]{
     \node[minimum width=400pt, minimum height=120pt, inner sep=0pt, outer sep=0pt] (f) at (0pt,0pt) {};
-    \node[box=0/1/0/1, square] (a) at (0pt,0pt) {};
+    \node[box, ports={east=1, west=1}, square] (a) at (0pt,0pt) {};
     \LOG{\wires{f = a, a = f}}
   }
 }
@@ -138,8 +138,8 @@
 \TEST{ends on nodes apart face out}{
   \PICTURE{
     \node[minimum size=200pt, inner sep=0pt, outer sep=0pt] (f) at (0pt,0pt) {};
-    \node[box=0/1/0/1, square] (a) at (200pt,0pt) {};
-    \node[box=0/1/0/1, square] (b) at (0pt,200pt) {};
+    \node[box, ports={east=1, west=1}, square] (a) at (200pt,0pt) {};
+    \node[box, ports={east=1, west=1}, square] (b) at (0pt,200pt) {};
     \node[square] (c) at (-160pt,0pt) {};
     \LOG{\wires{f.east = a}}
     \LOG{\wires[wire flow=east]{b = f}}
@@ -152,7 +152,7 @@
 \TEST{a bare end on nodes that overlap is an error, anchored ends face out}{
   \PICTURE{
     \node[minimum size=200pt, inner sep=0pt, outer sep=0pt] (f) at (0pt,0pt) {};
-    \node[box=0/1/0/1, square] (a) at (100pt,0pt) {};
+    \node[box, ports={east=1, west=1}, square] (a) at (100pt,0pt) {};
     \LOG{\wires{f.west = a}}
     \LOG{\wires[wire flow=east]{a = f}}
     \TYPE{-- anchored:}
@@ -171,10 +171,10 @@
 % NOTE: a boundary doesn't grow; a node drawn after it that sticks out of it overlaps it, and wires to it face out.
 \TEST{a node that sticks out of the boundary overlaps it}{
   \PICTURE{
-    \node[box=0/1/0/1, square] (a) at (0pt,0pt) {};
+    \node[box, ports={east=1, west=1}, square] (a) at (0pt,0pt) {};
     \node[boundary] (B) {};
     \wires[use boundary=B]{a = @.east}
-    \node[box=0/1/0/1, square] (b) at (120pt,120pt) {};
+    \node[box, ports={east=1, west=1}, square] (b) at (120pt,120pt) {};
     \LOG{\wires[use boundary=B]{@ = b}}
     \TYPE{-- anchored:}
     \LOG{\wires[use boundary=B]{@.west = b.west.1}}
@@ -184,7 +184,7 @@
 % NOTE: a wire from the boundary to itself crosses it, both ends facing inwards; a wire from any other node to itself loops round it.
 \TEST{bare self-wires follow the flow}{
   \PICTURE[wire flow=east]{
-    \node[box=0/1/0/1, square] (a) at (0pt,0pt) {};
+    \node[box, ports={east=1, west=1}, square] (a) at (0pt,0pt) {};
     \LOG{\wires{a = a}}
     \LOG{\wires{@ = @}}
     \TYPE{-- one end anchored:}
@@ -198,7 +198,7 @@
 
 \TEST{a bare self-wire without a flow is an error}{
   \PICTURE{
-    \node[box=0/1/0/1, square] (a) at (0pt,0pt) {};
+    \node[box, ports={east=1, west=1}, square] (a) at (0pt,0pt) {};
     \LOG{\wires{a = a}}
     \LOG{\wires{@ = @}}
   }
@@ -206,8 +206,8 @@
 
 \TEST{a bare end on a side with more than one port is an error}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/2/0, square] (b) at (100pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=2}, square] (b) at (100pt,200pt) {};
     \LOG{\wires{a = {north.1 = b}}}
   }
 }

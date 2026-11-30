@@ -5,15 +5,15 @@
 
 %% CASE: labels and a pin of a box, which its boundary goes around
 \begin{tikzpicture}
-  \node[box=2/0/1/0, label={[beside]north.2:$A$},
+  \node[box, ports={north=2, south=1}, label={[beside]north.2:$A$},
         label={[beside, swap]north.1:$B$}, pin=north east:$p$] (f) {f};
   \wires{ f = { north.2 = @, north.1 = @, south.1 = @ } }
 \end{tikzpicture}
 
 %% CASE: labels of wires, beyond and beside their ends
 \begin{tikzpicture}[wire flow=north]
-  \node[box=1/0/2/0] (f) at (0,0) {f};
-  \node[box=1/0/1/0] (g) at (.4,1.6) {g};
+  \node[box, ports={north=1, south=2}] (f) at (0,0) {f};
+  \node[box, ports={north=1, south=1}] (g) at (.4,1.6) {g};
   \wires{ @ = { ["$A$" beyond start] f.south.1, ["$B$" beyond start] f.south.2 },
           f.north.1 = ["$C$" beside end] g.south.1,
           g.north.1 = ["$D$" beyond end] @ }
@@ -21,16 +21,16 @@
 
 %% CASE: the wire key on paths of TikZ
 \begin{tikzpicture}
-  \node[box=1/0/0/0] (f) at (0,0) {f};
-  \node[box=0/0/1/0] (g) at (1.2,1.5) {g};
+  \node[box, ports={north=1}] (f) at (0,0) {f};
+  \node[box, ports={south=1}] (g) at (1.2,1.5) {g};
   \draw (f.north.1) to[wire] (g.south.1);
   \draw[dashed] (f) to[wire, bend left] (g);
 \end{tikzpicture}
 
 %% CASE: two calls with same boundary
 \begin{tikzpicture}
-  \node[box=1/0/1/0] (f) at (0,0) {f};
-  \node[box=1/0/1/0] (g) at (1,0) {g};
+  \node[box, ports={north=1, south=1}] (f) at (0,0) {f};
+  \node[box, ports={north=1, south=1}] (g) at (1,0) {g};
   \wires{ f = { south.1 = @.south, north.1 = @.north },
           g.south.1 = @.south }
   \wires[same boundary, dashed]{ g.north.1 = @.north }
@@ -38,44 +38,44 @@
 
 %% CASE: every boundary, on an equation of two pictures
 \begin{tikzpicture}[every boundary/.style={draw, dashed}]
-  \node[box=1/0/1/0] (f) at (0,0) {f};
+  \node[box, ports={north=1, south=1}] (f) at (0,0) {f};
   \wires{ f = { south.1 = @.south, north.1 = @.north } }
 \end{tikzpicture}
 $=$
 \begin{tikzpicture}[every boundary/.style={draw, dashed}]
-  \node[box=1/0/1/0] (g) at (0,0) {g};
-  \node[box=1/0/1/0] (h) at (0,1.2) {h};
+  \node[box, ports={north=1, south=1}] (g) at (0,0) {g};
+  \node[box, ports={north=1, south=1}] (h) at (0,1.2) {h};
   \wires{ g = { south.1 = @.south, north.1 = h.south.1 }, h.north.1 = @.north }
 \end{tikzpicture}
 
 %% CASE: a style for all nodes, which doesn't reach the boundary
 \begin{tikzpicture}[every node/.style={fill=yellow!40}]
-  \node[box=1/0/1/0] (f) at (0,0) {f};
-  \node[box=1/0/1/0] (g) at (.6,1.4) {g};
+  \node[box, ports={north=1, south=1}] (f) at (0,0) {f};
+  \node[box, ports={north=1, south=1}] (g) at (.6,1.4) {g};
   \wires{ @.south = f.south.1, f.north.1 = g.south.1, g.north.1 = @.north }
 \end{tikzpicture}
 
 %% CASE: a boundary with ports, wired from outside
 \begin{tikzpicture}[wire flow=north]
-  \node[box=1/0/1/0] (f) at (0,0) {f};
-  \wires[boundary={name=F, draw, dashed, box=1/0/1/0, label=left:$F$}]{ @ = f, f = @ }
-  \node[box=1/0/1/0] (g) at (0,1.8) {g};
+  \node[box, ports={north=1, south=1}] (f) at (0,0) {f};
+  \wires[boundary={name=F, draw, dashed, ports={north=1, south=1}, label=left:$F$}]{ @ = f, f = @ }
+  \node[box, ports={north=1, south=1}] (g) at (0,1.8) {g};
   \wires{ @ = F, F = g, g = @ }
 \end{tikzpicture}
 
 %% CASE: wires at angles of a circle, and from a rotated box
 \begin{tikzpicture}
   \node[draw, circle] (s) at (0,0) {};
-  \node[box=1/0/1/0, rotate=30] (f) at (.7,1.2) {f};
-  \node[box=0/0/1/0] (g) at (-.7,1.2) {g};
+  \node[box, ports={north=1, south=1}, rotate=30] (f) at (.7,1.2) {f};
+  \node[box, ports={south=1}] (g) at (-.7,1.2) {g};
   \wires{ s = { 60 = f.south.1, 120 = g.south.1, 270 = @.south },
           f.north.1 = @.north }
 \end{tikzpicture}
 
 %% CASE: loose ends to a boundary that is a disk
 \begin{tikzpicture}[wire flow=north]
-  \node[box=1/0/1/0] (f) at (-.4,0) {f};
-  \node[box=1/0/1/0] (g) at (.4,0) {g};
+  \node[box, ports={north=1, south=1}] (f) at (-.4,0) {f};
+  \node[box, ports={north=1, south=1}] (g) at (.4,0) {g};
   \wires[boundary={circle, draw, dashed, minimum size=2.4cm, inner sep=0pt}]{
     @ = { f, g }, f = @, g = @ }
 \end{tikzpicture}
@@ -83,22 +83,22 @@ $=$
 %% CASE: a wire from an anchor off the border, an error
 %% ERROR: is not on the border
 \begin{tikzpicture}
-  \node[box=1/0/0/0] (f) at (0,0) {f};
-  \node[box=0/0/1/0] (g) at (0,1.4) {g};
+  \node[box, ports={north=1}] (f) at (0,0) {f};
+  \node[box, ports={south=1}] (g) at (0,1.4) {g};
   \wires{ f.center = g.south.1 }
 \end{tikzpicture}
 
 %% CASE: same boundary on the first call, an error
 %% ERROR: This call has same boundary
 \begin{tikzpicture}
-  \node[box=1/0/1/0] (f) at (0,0) {f};
+  \node[box, ports={north=1, south=1}] (f) at (0,0) {f};
   \wires[same boundary]{ @.south = f.south.1, f.north.1 = @.north }
 \end{tikzpicture}
 
 %% CASE: a wire to a node that doesn't exist, an error
 %% ERROR: doesn't exist
 \begin{tikzpicture}
-  \node[box=1/0/1/0] (f) at (0,0) {f};
+  \node[box, ports={north=1, south=1}] (f) at (0,0) {f};
   \wires{ f.north.1 = nowhere.south }
 \end{tikzpicture}
 
@@ -117,4 +117,16 @@ $=$
 \begin{tikzpicture}
   \node[draw, rectangle, ports={north=2}] (r) {r};
   \draw (r.north.3) -- ++(0,1);
+\end{tikzpicture}
+
+%% CASE: port counts on box, as before version 0.6.0, an error
+%% ERROR: Box takes no port counts
+\begin{tikzpicture}
+  \node[box=1/0/1/0] (f) {f};
+\end{tikzpicture}
+
+%% CASE: a box ports key, as before version 0.6.0, an error
+%% ERROR: Box ports north is gone
+\begin{tikzpicture}
+  \node[box, box ports north=1] (f) {f};
 \end{tikzpicture}

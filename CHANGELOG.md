@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report a port that a node lacks with why: "Node … has no port …, since that side has 2", "… since that side has no count of ports", or "… since `north' is at a corner, not on a side", in place of "Box … has no port …, since its … side has …".
 - Let a loose end drift along its side the way its wire leaves, as a loose end from a corner does, also from an angle, a node of another shape or a rotated node: from `s.330` it no longer turns back to the middle of the side, and from a port of a rotated box it no longer goes straight across.
 
+### Removed
+
+- **Breaking:** remove the counts of ports from the `box` key, and the `box ports` keys with their long names: open ports with the `ports` key, on the sides that have them. Write `box, ports={north=1, south=1}` for `box=1/0/1/0`, and `ports={north=1, south=1}` on a boundary. A value of `box`, or a `box ports` key, is now an error that says what to write. For all the boxes of a picture or a scope, set `ports` in `every box`: `ports` on a picture or a scope reaches all its nodes, dots and boundaries included, where `box ports` reached its boxes only (#25).
+
 ### Fixed
 
 - Report a port of a box that no box before it had, such as the first `north.1` of a document asked of a box without ports, with the error of the package, in place of the error of pgf about an unknown function `north`.

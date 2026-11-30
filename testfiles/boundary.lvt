@@ -29,7 +29,7 @@
 % A boundary with sides at 200pt from the origin, and a box beside its center.
 \newcommand\SETUP{
   \node[minimum size=400pt, inner sep=0pt, outer sep=0pt] (@) at (0pt,0pt) {};
-  \node[box=1/1/1/1, square] (a) at (20pt,10pt) {};
+  \node[box, ports={north=1, east=1, south=1, west=1}, square] (a) at (20pt,10pt) {};
 }
 
 \begin{document}
@@ -143,7 +143,7 @@
 % NOTE: the node named @ by \SETUP still exists here, as node names outlive their pictures; this one replaces it.
 \TEST{inside a call @ is its boundary, and a node of one's own named @ is put back after}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
     \node[minimum size=10pt, inner sep=0pt, outer sep=0pt] (@) at (100pt,0pt) {};
     \LOG{\wires{a.north.1 = @}}
     \SHOWANCHOR{@}{north east}
@@ -179,7 +179,7 @@
 \TEST{on a boundary box gives ports only}{
   \PICTURE{
     \node[box, square] (a) at (0pt,0pt) {};
-    \LOG{\node[boundary, box=1/0/1/0] (ported) {};}
+    \LOG{\node[boundary, ports={north=1, south=1}] (ported) {};}
     \SHOWANCHOR{ported}{north.1}
     \SHOWANCHOR{ported}{south.1}
   }

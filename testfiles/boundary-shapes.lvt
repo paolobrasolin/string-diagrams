@@ -9,7 +9,7 @@
 % NOTE: f is off the center of the disk, so straight across from its ports the border lies below the top of the disk and above its bottom.
 \TEST{loose ends to the sides of a disk reach its border straight across}{
   \PICTURE{
-    \node[box=1/0/1/0, small] (f) at (20pt,0pt) {};
+    \node[box, ports={north=1, south=1}, small] (f) at (20pt,0pt) {};
     \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
     \LOG{\wires[use boundary=B]{ @.south = f.south.1, f.north.1 = @.north }}
   }
@@ -17,7 +17,7 @@
 
 \TEST{bare loose ends to a disk reach its border straight across}{
   \PICTURE[wire flow=north]{
-    \node[box=1/0/1/0, small] (f) at (20pt,0pt) {};
+    \node[box, ports={north=1, south=1}, small] (f) at (20pt,0pt) {};
     \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
     \LOG{\wires[use boundary=B]{ @ = f, f = @ }}
   }
@@ -25,8 +25,8 @@
 
 \TEST{loose ends to an ellipse reach its border straight across}{
   \PICTURE[wire flow=north]{
-    \node[box=1/0/1/0, small] (f) at (-30pt,0pt) {};
-    \node[box=1/0/1/0, small] (g) at (30pt,5pt) {};
+    \node[box, ports={north=1, south=1}, small] (f) at (-30pt,0pt) {};
+    \node[box, ports={north=1, south=1}, small] (g) at (30pt,5pt) {};
     \LOG{\wires[boundary={ellipse, inner sep=0pt, minimum width=200pt, minimum height=120pt}]{
       @ = { f, g }, f = @, g = @ }}
   }
@@ -34,8 +34,8 @@
 
 \TEST{loose ends to a hexagon reach its border straight across}{
   \PICTURE[wire flow=north]{
-    \node[box=1/0/1/0, small] (f) at (-25pt,0pt) {};
-    \node[box=1/0/1/0, small] (g) at (25pt,0pt) {};
+    \node[box, ports={north=1, south=1}, small] (f) at (-25pt,0pt) {};
+    \node[box, ports={north=1, south=1}, small] (g) at (25pt,0pt) {};
     \LOG{\wires[boundary={regular polygon, regular polygon sides=6, minimum size=180pt, inner sep=0pt}]{
       @ = { f, g }, f = @, g = @ }}
   }
@@ -44,7 +44,7 @@
 % NOTE: the corners of f lie inside the disk, but outside the square between its south west and north east anchors.
 \TEST{a box near the rim of a disk is inside it}{
   \PICTURE{
-    \node[box=1/0/1/0, small] (f) at (20pt,30pt) {};
+    \node[box, ports={north=1, south=1}, small] (f) at (20pt,30pt) {};
     \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
     \LOG{\wires[use boundary=B]{ @.south = f.south.1, f.north.1 = @.north }}
   }
@@ -52,7 +52,7 @@
 
 \TEST{a box that sticks out of a disk is outside it}{
   \PICTURE{
-    \node[box=1/0/1/0, small] (f) at (20pt,45pt) {};
+    \node[box, ports={north=1, south=1}, small] (f) at (20pt,45pt) {};
     \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
     \LOG{\wires[use boundary=B]{ @.south = f.south.1 }}
   }
@@ -60,7 +60,7 @@
 
 \TEST{a bare end to a disk that holds its node}{
   \PICTURE[wire flow=north]{
-    \node[box=1/0/1/0, small] (f) at (20pt,30pt) {};
+    \node[box, ports={north=1, south=1}, small] (f) at (20pt,30pt) {};
     \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
     \LOG{\wires[use boundary=B]{ @ = f, f = @ }}
   }
@@ -71,7 +71,7 @@
   \PICTURE{
     \node[draw, isosceles triangle, shape border rotate=90] (a) at (-.45cm,-1cm) {};
     \node[draw, isosceles triangle, shape border rotate=90] (b) at (.45cm,-1cm) {};
-    \node[box=1/0/2/0] (f) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=2}] (f) at (0pt,0pt) {};
     \LOG{\wires[boundary={isosceles triangle, shape border rotate=90, inner sep=2pt}]{
       a.apex = f.south.1, b.apex = f.south.2, f.north.1 = @.apex }}
   }
@@ -81,7 +81,7 @@
 \TEST{a loose end from an angle drifts the way its wire leaves}{
   \PICTURE{
     \node[circle, draw, minimum size=40pt] (s) at (0pt,0pt) {};
-    \node[box=0/0/1/0, small] (f) at (0pt,80pt) {};
+    \node[box, ports={south=1}, small] (f) at (0pt,80pt) {};
     \LOG{\wires{ s = { 90 = f.south.1, 330 = @.south } }}
   }
 }
@@ -89,8 +89,8 @@
 % NOTE: the port south.1 of the rotated box leaves at -60 degrees, so its loose end drifts right along the bottom.
 \TEST{a loose end from a rotated box drifts the way its port leaves}{
   \PICTURE{
-    \node[box=1/0/1/0, small, rotate=30] (f) at (0pt,0pt) {};
-    \node[box=0/0/1/0, small] (g) at (0pt,80pt) {};
+    \node[box, ports={north=1, south=1}, small, rotate=30] (f) at (0pt,0pt) {};
+    \node[box, ports={south=1}, small] (g) at (0pt,80pt) {};
     \LOG{\wires{ f = { north.1 = g.south.1, south.1 = @.south } }}
   }
 }

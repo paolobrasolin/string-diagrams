@@ -6,45 +6,45 @@
 
 \TEST{a wire between two ports}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
     \LOG{\wires{a = {north.1 = b.south.1}}}
   }
 }
 
 \TEST{wires take TikZ keys}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
     \LOG{\wires[dashed, line width=2pt]{a = {north.1 = b.south.1}}}
   }
 }
 
 \TEST{keys can override the angles of wires}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
     \LOG{\wires[out=0, in=180]{a = {north.1 = b.south.1}}}
   }
 }
 
 \TEST{a wire from the boundary}{
   \PICTURE{
-    \node[box=0/0/0/1, square] (a) at (0pt,0pt) {};
+    \node[box, ports={west=1}, square] (a) at (0pt,0pt) {};
     \LOG{\wires{@ = {west = a.west.1}}}
   }
 }
 
 \TEST{wires in a shifted scope are drawn as without the shift}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
     \LOG{\wires{a = {north.1 = b.south.1, east = @.east}}}
   }
   \TYPE{-- shifted:}
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
     \begin{scope}[shift={(100pt,50pt)}]
       \LOG{\wires{a = {north.1 = b.south.1, east = @.east}}}
     \end{scope}
@@ -53,9 +53,9 @@
 
 \TEST{fan-out and fan-in}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (-100pt,200pt) {};
-    \node[box=0/0/1/0, square] (c) at (100pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (-100pt,200pt) {};
+    \node[box, ports={south=1}, square] (c) at (100pt,200pt) {};
     \LOG{\wires{a = {north.1 = b.south.1, north.1 = c.south.1}}}
     \LOG{\wires{b = {north = @.north}, c = {north = b.north}}}
   }
@@ -63,10 +63,10 @@
 
 \TEST{the example of boxes and the boundary in the documentation}{
   \PICTURE[scale=0.6]{
-    \node[box=0/2/0/1] (A) at (-2, 0) {A};
-    \node[box=0/1/0/2] (B) at (+2, 0) {B};
-    \node[box=0/1/0/1] (C) at ( 0,+1) {C};
-    \node[box=0/1/0/1] (D) at ( 0,-1) {D};
+    \node[box, ports={east=2, west=1}] (A) at (-2, 0) {A};
+    \node[box, ports={east=1, west=2}] (B) at (+2, 0) {B};
+    \node[box, ports={east=1, west=1}] (C) at ( 0,+1) {C};
+    \node[box, ports={east=1, west=1}] (D) at ( 0,-1) {D};
     \LOG{\wires{
       A = { east.1 = C.west
           , east.2 = D.west
@@ -80,8 +80,8 @@
 
 \TEST{the example of dots in the documentation}{
   \PICTURE{
-    \node[box=0/1/0/2] (A) at ( 0,+1) {A};
-    \node[box=0/2/0/1] (B) at ( 0,-1) {B};
+    \node[box, ports={east=1, west=2}] (A) at ( 0,+1) {A};
+    \node[box, ports={east=2, west=1}] (B) at ( 0,-1) {B};
     \node[dot] (x) at (+1, 0) {};
     \node[dot] (y) at (-1, 0) {};
     \LOG{\wires[looseness=1.5,-stealth]{
@@ -99,9 +99,9 @@
 
 \TEST{the example of issue 15, with node names longer than a letter}{
   \PICTURE{
-    \node[box=0/0/1/0, draw=none] (type1) at (-3,0) {n};
-    \node[box=0/0/1/0, draw=none] (type21) at (-1,0) {n^l};
-    \node[box=0/0/1/0, draw=none] (type22) at (0,0) {s};
+    \node[box, ports={south=1}, draw=none] (type1) at (-3,0) {n};
+    \node[box, ports={south=1}, draw=none] (type21) at (-1,0) {n^l};
+    \node[box, ports={south=1}, draw=none] (type22) at (0,0) {s};
     \LOG{\wires{
       type21 = {south = type1.south},
       type22 = {south = @.south},
@@ -114,7 +114,7 @@
   % NOTE: engines log the characters lost in the null font differently, so they aren't logged.
   \tracinglostchars=0
   \PICTURE{
-    \node[box=0/0/1/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (a) at (0pt,0pt) {};
     \LOG{\wires{}{a.south.1}}
   }
 }
@@ -122,8 +122,8 @@
 % NOTE: a wire leaves square to the border of the box as drawn: here a.north.1 is on the left of the box, and the wire leaves leftwards.
 \TEST{wires leave rotated boxes square to their turned sides}{
   \PICTURE{
-    \node[box=1/0/0/0, square, rotate=90] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=1}, square, rotate=90] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
     \LOG{\wires{a = {north.1 = b.south.1}}}
   }
 }
@@ -131,8 +131,8 @@
 % NOTE: nodes don't turn with the picture, but the angles of wires do, and the wire leaves square to the border of the box as drawn: here a.north.1 is on top of the box, b.south.1 at the bottom of b, on the left of a.
 \TEST{wires in a rotated picture leave their anchors as drawn}{
   \PICTURE[rotate=90]{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
     \LOG{\wires{a = {north.1 = b.south.1}}}
   }
 }
@@ -140,8 +140,8 @@
 % NOTE: a boundary in a rotated picture holds its nodes by its border, and the loose end lands on it along the side as drawn.
 \TEST{a loose end in a rotated picture reaches its side from inside}{
   \PICTURE[rotate=90]{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
     \LOG{\wires{a = {north.1 = b.south.1, east = @.east}}}
   }
 }
@@ -149,7 +149,7 @@
 % NOTE: a wire across the boundary runs through its middle, here right through the box; to place it elsewhere, wire a coordinate to the boundary both ways, as in the next test and in the documentation.
 \TEST{a wire across the boundary runs through its middle}{
   \PICTURE{
-    \node[box=1/0/1/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=1}, square] (a) at (0pt,0pt) {};
     \LOG{\wires{a = {north.1 = @.north, south.1 = @.south}, @ = {south = @.north}}}
   }
 }
@@ -157,7 +157,7 @@
 % NOTE: \coordinate doesn't count toward the size of the picture, so the boundary might not reach it; a path to the coordinate does count.
 \TEST{an identity beside a box runs through a coordinate}{
   \PICTURE{
-    \node[box=1/0/1/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=1}, square] (a) at (0pt,0pt) {};
     \path (100pt,0pt) coordinate (i);
     \LOG{\wires{a = {north.1 = @.north, south.1 = @.south}, i = {north = @.north, south = @.south}}}
   }
@@ -200,7 +200,7 @@
 
 \TEST{the boundary has no ports}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
     \LOG{\wires{a = {north.1 = @.north.1}}}
   }
 }
@@ -225,16 +225,16 @@
 % NOTE: wires drawn by \wires are edges inside, but the edges are an implementation detail, so only every wire reaches them: not every edge, nor every to as up to 0.3.0.
 \TEST{every wire styles the wires, every edge and every to don't}{
   \PICTURE[every edge/.style={draw, line width=4pt}, every to/.style={out=0}, every wire/.style={dashed}]{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
     \LOG{\wires{a = {north.1 = b.south.1}}}
   }
 }
 
 \TEST{keys in the list style single wires}{
   \PICTURE{
-    \node[box=2/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/2/0, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=2}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=2}, square] (b) at (0pt,200pt) {};
     \LOG{\wires[line width=2pt]{a = {north.1 = [dashed] b.south.1, north.2 = b.south.2}}}
   }
 }
@@ -252,9 +252,9 @@
 % NOTE: ports are defined for all boxes by the first with enough, here c, so the check counts the ports of a itself.
 \TEST{a wire from a port beyond the count of its box, when another box has it}{
   \PICTURE{
-    \node[box=1/0/0/0, square] (a) at (0pt,0pt) {};
-    \node[box=0/0/1/0, square] (b) at (0pt,200pt) {};
-    \node[box=3/0/0/0, square] (c) at (200pt,0pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (b) at (0pt,200pt) {};
+    \node[box, ports={north=3}, square] (c) at (200pt,0pt) {};
     \LOG{\wires{a = {north.3 = b.south.1}}}
     \LOG{\wires{b = {south.1 = a.north.3}}}
   }

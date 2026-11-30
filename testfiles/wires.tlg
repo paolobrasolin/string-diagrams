@@ -486,7 +486,7 @@ q
 0 G 
 0 g 
 Q 
-! Package string-diagrams Error: Node `a' has no port north.7, since that side has 0.
+! Package string-diagrams Error: Node `a' has no port north.7, since that side has no count of ports: give it one, as in ports={north=7}.
 Type <return> to continue.
  ...                                              
 l. ...}
