@@ -48,10 +48,10 @@ l.center = (5.0pt, 78.53299pt)
 ============================================================
 TEST 7: beyond and beside in the label of a port
 ============================================================
-a.north.1 = (-30.0pt, 60.0pt)
-n1.center = (-30.0pt, 65.0pt)
-a.north.2 = (30.0pt, 60.0pt)
-n2.center = (25.0pt, 65.0pt)
+a.north.1 = (30.0pt, 60.0pt)
+n1.center = (30.0pt, 65.0pt)
+a.north.2 = (-30.0pt, 60.0pt)
+n2.center = (-35.0pt, 65.0pt)
 a.east.1 = (60.0pt, 0.0pt)
 e1.center = (65.0pt, -5.0pt)
 a.south.1 = (0.0pt, -60.0pt)

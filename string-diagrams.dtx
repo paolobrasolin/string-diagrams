@@ -131,7 +131,7 @@
 %       \node[box=1/0/1/0] (h) at (.6,1.5) {h};
 %       \wires{
 %         @ = f,
-%         f = { north.1 = g, north.2 = h },
+%         f = { north.2 = g, north.1 = h },
 %         g = @,
 %         h = @,
 %       }
@@ -205,7 +205,7 @@
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
-% \begin{function}[added=2023-06-12,updated=2026-11-13]{
+% \begin{function}[added=2023-06-12,updated=2026-11-30]{
 %   /tikz/box ports north,
 %   /tikz/box ports east,
 %   /tikz/box ports south,
@@ -220,7 +220,7 @@
 %
 %   These keys open ports on the sides of a box: a box has none until you open them.
 %   As other \TikZ\ keys, you can set them on a picture or a scope, for all the boxes in it.
-%   Refer to a port by its side and number: ports are numbered from left to right on the north and south sides, and from top to bottom on the east and west sides.
+%   Refer to a port by its side and number: ports run counterclockwise along each side, as on any node, so from right to left on the north side, from bottom to top on the east side, from left to right on the south side, and from top to bottom on the west side.
 %   A port that a box doesn't have is an error.
 %
 %   \begin{tcblisting}{example=box-ports,lefthand ratio=0.8}
@@ -290,7 +290,6 @@
 %   Refer to a port by an anchor of its side and its number, as in \texttt{H.north.2}.
 %   Each anchor of a side gives the same ports: below, \texttt{H.side 4.1} is \texttt{H.south.1}.
 %   Ports run counterclockwise along each side.
-%   On a box, the north and east sides keep the order of \texttt{box ports}: from left to right, and from top to bottom.
 %   A side that the key doesn't name has no ports, and a port that a node doesn't have is an error.
 %   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it; given twice, it keeps its last value.
 %   On a box, it replaces the counts of \texttt{box ports} for the sides that it names.
@@ -376,8 +375,8 @@
 %       \node[box=0/1/0/1] (C) at ( 0,+1) {C};
 %       \node[box=0/1/0/1] (D) at ( 0,-1) {D};
 %       \wires{
-%         A = { east.1 = C.west
-%             , east.2 = D.west
+%         A = { east.2 = C.west
+%             , east.1 = D.west
 %             , west = @.west },
 %         B.east = @.east,
 %         C.east = B.west.1,
@@ -484,7 +483,7 @@
 %       \node[box=2/0/0/0] (f) at (0,0) {f};
 %       \node[box=0/0/1/0] (g) at (-.5,1.5) {g};
 %       \node[dot] (d) at (.8,1.5) {};
-%       \wires{ f = { north.1 = g, north.2 = d } }
+%       \wires{ f = { north.2 = g, north.1 = d } }
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
@@ -697,8 +696,8 @@
 %     \begin{tikzpicture}
 %       \node[box=2/0/1/0] (f) {f};
 %       \wires{ f = {
-%         north.1 = ["$A$" beyond end] @,
-%         north.2 = ["$B$" beyond end] @,
+%         north.2 = ["$A$" beyond end] @,
+%         north.1 = ["$B$" beyond end] @,
 %         south.1 = ["$C$" beyond end] @ } }
 %     \end{tikzpicture}
 %   \end{tcblisting}
@@ -756,8 +755,8 @@
 %       \wires[looseness=1.5,-stealth]{
 %         A = { east.1 = x.north
 %             , west.1 = @.west },
-%         B = { east.1 = x.south
-%             , east.2 = @.east },
+%         B = { east.2 = x.south
+%             , east.1 = @.east },
 %         y = { north = A.west.2
 %             , south = B.west
 %             , west = @.west },
@@ -905,6 +904,11 @@
 % \end{itemize}
 %
 % \subsection{Changes from earlier versions}
+%
+% Version 0.6.0 changes some behaviors of 0.5.0:
+% \begin{itemize}
+%   \item The ports of boxes run counterclockwise along each side, as on any node: from right to left on the north side, and from bottom to top on the east side. To keep a drawing, write \texttt{north.}$(n+1-k)$ for \texttt{north.}$k$ on a north side with $n$ ports, and the same on an east side.
+% \end{itemize}
 %
 % Version 0.5.0 changes some behaviors of 0.4.0:
 % \begin{itemize}
@@ -2518,7 +2522,6 @@
 % \begin{macro}{\@@_port:nnn,\@@_port_compute:nnn,\@@_port_status:nnn,\@@_port_report:nnn,\@@_port_point:nn}
 %   Computes port $k$ of the side that an anchor names, in the frame of the node at hand: the generic anchor of each port calls \cmd{\@@_port:nnn}.
 %   A side with $n$ ports has port $k$ at $(2k-1)/2n$ of its length, counterclockwise from its first corner.
-%   A box numbers the ports of its north and east sides the other way, as before.
 %   On a rectangle or a box, the point lies between the corner anchors at the ends of the side, so the corners aren't looked for.
 %   \cmd{\@@_port_status:nnn} sets the status, side and count of a port (see \cs{l_@@_port_status_int}); on a rectangle or a box, the names of the sides are enough, so it doesn't look for the corners, which only the point of a port needs.
 %   A port the node lacks is an error, and gives the middle of its side, or the anchor of its name, or the center.
@@ -2605,10 +2608,6 @@
 }
 \cs_new_protected:Nn \@@_port_point:nn {
   \fp_set:Nn \l_@@_geo_t_fp { #2 }
-  \bool_lazy_and:nnT
-    { \str_if_eq_p:nn { #1 } { string~diagrams~box } }
-    { \int_compare_p:n { \l_@@_port_side_int = 1 } || \int_compare_p:n { \l_@@_port_side_int = 4 } }
-    { \fp_set:Nn \l_@@_geo_t_fp { 1 - \l_@@_geo_t_fp } }
   \@@_if_rectangle_shape:nTF { #1 }
     {
       % between the corner anchors that end the side, counterclockwise

@@ -5,8 +5,7 @@
 
 \START
 
-% NOTE: in this commit, a box numbers its north and east sides as before: left to right, and top to bottom.
-\TEST{ports run counterclockwise on a rectangle, and as before on a box}{
+\TEST{ports run counterclockwise on a rectangle and on a box}{
   \PICTURE{
     \node[draw, ports={north=2, east=2, south=2, west=2}, square] (a1) at (0pt,0pt) {};
     \node[box, ports={north=2, east=2, south=2, west=2}, square] (b1) at (0pt,0pt) {};

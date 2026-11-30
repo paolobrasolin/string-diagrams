@@ -14,14 +14,14 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 - `every box` is a style that `box` applies after its own keys. It is empty at first. Set it to style all the boxes of a picture, a scope or the document, as in `every box/.style={rounded corners, box math=false}`. It does not apply to a boundary.
 - `box ports north=<n>`, `box ports east=<n>`, `box ports south=<n>` and `box ports west=<n>` open `<n>` ports on a side. A box has no ports until you open them.
 - `box ports=<north>/<east>/<south>/<west>` sets the four sides at the same time, and `box=<north>/<east>/<south>/<west>` does the same. Without counts, `box` keeps the counts that are set. Thus you can also set the keys on a picture or a scope, for all its boxes.
-- Ports are anchors: `A.east.1` is the first port on the east side of `A`. On the north and south sides, the ports go from left to right. On the east and west sides, they go from top to bottom.
+- Ports are anchors: `A.east.1` is the first port on the east side of `A`. On each side, the ports go counterclockwise: on the north side from right to left, on the east side from bottom to top, on the south side from left to right, and on the west side from top to bottom. Before version 0.6.0, the ports of the north side went from left to right, and the ports of the east side from top to bottom.
 
 ### Ports on other shapes
 
 - `ports={<side>=<n>, ...}` opens `<n>` ports on a side of a node. The node can be a box, a rectangle, or a node of a different shape that the package knows: `diamond`, `regular polygon`, `star`, `isosceles triangle`, `trapezium`, `kite`, `semicircle`, `circular sector` with an angle of 180 degrees or less, `chamfered rectangle`, `cylinder` and `dart`. These shapes are in the `shapes.geometric` and `shapes.misc` libraries of TikZ.
 - To name a side, use an anchor of the shape that is on that side, for example `north` or `side 1` on a `regular polygon`. An anchor at a corner does not name a side. An anchor at the height of the text, such as `mid east`, also does not name a side.
 - A port is an anchor: an anchor of its side, a dot, and the number of the port, as in `H.side 4.1`. All the anchors of one side give the same ports. On a hexagon with a side at the top, `H.side 4.1` and `H.south.1` are the same port.
-- On each side, the ports go counterclockwise. On a box, the north and east sides keep the order of `box ports`: from left to right, and from top to bottom.
+- On each side, the ports go counterclockwise, as on a box.
 - A side that `ports` does not name has no ports. You can set `ports` on a picture or a scope, for all its nodes. If you give `ports` two times, the second value replaces the first. On a box, `ports` replaces the counts of `box ports` for the sides that it names.
 - A side can be curved, such as the arc of a `semicircle`. Its ports are at equal distances along the side.
 - A `circle`, an `ellipse` and a `rounded rectangle` have no corners, thus no sides and no ports. The package does not know the sides of other shapes, such as `cloud`. On these shapes, use angles, as in `s.30`.

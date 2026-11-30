@@ -1,14 +1,14 @@
 This is a generated file for the l3build validation system.
 Don't change this file in any respect.
 ============================================================
-TEST 1: ports run counterclockwise on a rectangle, and as before on a box
+TEST 1: ports run counterclockwise on a rectangle and on a box
 ============================================================
 a1.north.1 = (30.0pt, 60.0pt)
 a1.east.1 = (60.0pt, -30.0pt)
 a1.south.1 = (-30.0pt, -60.0pt)
 a1.west.1 = (-60.0pt, 30.0pt)
-b1.north.1 = (-30.0pt, 60.0pt)
-b1.east.1 = (60.0pt, 30.0pt)
+b1.north.1 = (30.0pt, 60.0pt)
+b1.east.1 = (60.0pt, -30.0pt)
 b1.south.1 = (-30.0pt, -60.0pt)
 b1.west.1 = (-60.0pt, 30.0pt)
 ============================================================
