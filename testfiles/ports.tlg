@@ -57,7 +57,7 @@ f1.30.5 = (60.0pt, 34.64264pt)
 ============================================================
 TEST 8: a port that a node lacks is an error: beyond the count, no count, no side
 ============================================================
-! Package string-diagrams Error: Node `g1' has no port north.3, since that side has 2.
+! Package string-diagrams Error: Node `g1' has no port north.3, since that side has 2: give it more, as in ports={north=3}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -148,14 +148,14 @@ If that doesn't work, type X <return> to quit.
 ============================================================
 TEST 10: a node placed by a port it lacks is an error
 ============================================================
-! Package string-diagrams Error: This node has no port north.3, since that side has 2.
+! Package string-diagrams Error: This node has no port north.3, since that side has 2: give it more, as in ports={north=3}.
 Type <return> to continue.
  ...                                              
 l. ...}
 LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
-! Package string-diagrams Error: This node has no port north.3, since that side has 2.
+! Package string-diagrams Error: This node has no port north.3, since that side has 2: give it more, as in ports={north=3}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -196,4 +196,97 @@ q
 0.0 87.0134 0.0 102.38295 0.0 129.61974 c 
 S 
 Q 
+============================================================
+============================================================
+TEST 13: a call gives a side without a count the highest number it uses, and the count stays
+============================================================
+q 
+39.85107 59.77661 m 
+39.85107 94.65846 0.0 104.5969 0.0 139.47876 c 
+S 
+Q 
+q 
+-39.85107 59.77661 m 
+-39.85107 158.39334 199.25537 40.86201 199.25537 139.47876 c 
+S 
+Q 
+m1.north.1 = (40.0pt, 60.0pt)
+m1.north.3 = (-40.0pt, 60.0pt)
+! Package string-diagrams Error: Node `m1' has no port north.4, since that side has 3: give it more, as in ports={north=4}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================
+============================================================
+TEST 14: the ports key fixes a count before any call, and a call counts only the sides without one
+============================================================
+n1.north.1 = (30.0pt, 60.0pt)
+n2.south.1 = (0.0pt, 140.0pt)
+============================================================
+============================================================
+TEST 15: a call counts the ports of a side by any of its names
+============================================================
+o1.south.1 = (-15.0pt, -51.96167pt)
+o1.side 4.2 = (15.0pt, -51.96167pt)
+============================================================
+============================================================
+TEST 16: a bare end finds the count that its call gives
+============================================================
+q 
+0.0 59.77661 m 
+0.0 90.85806 0.0 108.3973 0.0 139.47876 c 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 143.68373 199.25537 55.57162 199.25537 139.47876 c 
+S 
+Q 
+q 
+368.62244 59.77661 m 
+368.62244 206.96506 0.0 -7.70969 0.0 139.47876 c 
+S 
+Q 
+q 
+! Package string-diagrams Error: Wire end `p4' has no anchor, and its north side has 2 ports, so the wire is not drawn: name one, as in p4.north.1.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+S 
+Q 
+============================================================
+============================================================
+TEST 17: outside a call, a port needs a count: none before the first call, the one it gives after
+============================================================
+! Package string-diagrams Error: Node `q1' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+q1.north.1 = (0.0pt, 60.0pt)
+q1.north.1 = (0.0pt, 60.0pt)
+============================================================
+============================================================
+TEST 18: an alias has the counts that a call gives its node
+============================================================
+r2.north.2 = (-30.0pt, 60.0pt)
+============================================================
+============================================================
+TEST 19: a port without a target is reported as such, also on a side without a count
+============================================================
+! Package string-diagrams Error: Wire end `s1.north.1' has no target: give it one as in north.1 = b.south.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
 ============================================================

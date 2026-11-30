@@ -198,7 +198,7 @@
   }
 }
 
-\TEST{the boundary has no ports}{
+\TEST{a call gives its boundary the ports that its wires use}{
   \PICTURE{
     \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
     \LOG{\wires{a = {north.1 = @.north.1}}}
@@ -216,7 +216,7 @@
 
 \TEST{a wire from a port that doesn't exist}{
   \PICTURE{
-    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box, ports={north=1}, square] (a) at (0pt,0pt) {};
     \node[box, square] (b) at (0pt,200pt) {};
     \LOG{\wires{a = {north.7 = b.south}}}
   }

@@ -2,14 +2,14 @@
   equation/.style={baseline={([yshift=-0.5ex]current bounding box.center)}},
 }
 \begin{tikzpicture}[equation, wire flow=north]
-  \node[box, ports={north=1, south=1}] (f) at (0,0) {f};
+  \node[box] (f) at (0,0) {f};
   \node[dot] (c) at (0,1) {};
   \wires{ @ = f, f = c, c = { north west = @, north east = @ } }
 \end{tikzpicture}
 $=$
 \begin{tikzpicture}[equation, wire flow=north]
   \node[dot] (c) at (0,0) {};
-  \node[box, ports={north=1, south=1}] (f) at (-0.6,1) {f};
-  \node[box, ports={north=1, south=1}] (g) at (+0.6,1) {f};
+  \node[box] (f) at (-0.6,1) {f};
+  \node[box] (g) at (+0.6,1) {f};
   \wires{ @ = c, c = { north west = f, north east = g }, f = @, g = @ }
 \end{tikzpicture}

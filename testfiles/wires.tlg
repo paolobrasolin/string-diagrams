@@ -448,21 +448,15 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 21: the boundary has no ports
+TEST 21: a call gives its boundary the ports that its wires use
 ============================================================
 q 
 0 G 
 0 g 
 Q 
 q 
-! Package string-diagrams Error: Node `@' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
-Type <return> to continue.
- ...                                              
-l. ...}
-LaTeX does not know anything more about this error, sorry.
-Try typing <return> to proceed.
-If that doesn't work, type X <return> to quit.
 0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
 S 
 Q 
 ============================================================
@@ -486,7 +480,7 @@ q
 0 G 
 0 g 
 Q 
-! Package string-diagrams Error: Node `a' has no port north.7, since that side has no count of ports: give it one, as in ports={north=7}.
+! Package string-diagrams Error: Node `a' has no port north.7, since that side has 1: give it more, as in ports={north=7}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -568,7 +562,7 @@ q
 0 G 
 0 g 
 Q 
-! Package string-diagrams Error: Node `a' has no port north.3, since that side has 1.
+! Package string-diagrams Error: Node `a' has no port north.3, since that side has 1: give it more, as in ports={north=3}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -580,7 +574,7 @@ q
 0 g 
 Q 
 q 
-! Package string-diagrams Error: Node `a' has no port north.3, since that side has 1.
+! Package string-diagrams Error: Node `a' has no port north.3, since that side has 1: give it more, as in ports={north=3}.
 Type <return> to continue.
  ...                                              
 l. ...}

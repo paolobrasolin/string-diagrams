@@ -129,4 +129,73 @@
   }
 }
 
+% NOTE: a side without a count gets one from the first call of \wires that uses a port of it: the highest number of a port of that side in the call.
+\TEST{a call gives a side without a count the highest number it uses, and the count stays}{
+  \PICTURE{
+    \node[box, square] (m1) at (0pt,0pt) {};
+    \node[box, ports={south=1}, square] (m2) at (0pt,200pt) {};
+    \node[box, ports={south=1}, square] (m3) at (200pt,200pt) {};
+    \LOG{\wires[boundary=none]{ m1.north.1 = m2.south.1, m1.north.3 = m3.south.1 }}
+    \SHOWANCHOR{m1}{north.1}
+    \SHOWANCHOR{m1}{north.3}
+    \LOG{\wires[boundary=none]{ m1.north.4 = m2.south.1 }}
+  }
+}
+
+\TEST{the ports key fixes a count before any call, and a call counts only the sides without one}{
+  \PICTURE{
+    \node[box, ports={north=2}, square] (n1) at (0pt,0pt) {};
+    \node[box, square] (n2) at (0pt,200pt) {};
+    \wires[boundary=none]{ n1.north.1 = n2.south.1 }
+    \SHOWANCHOR{n1}{north.1}
+    \SHOWANCHOR{n2}{south.1}
+  }
+}
+
+\TEST{a call counts the ports of a side by any of its names}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=120pt, inner sep=0pt, outer sep=0pt] (o1) at (0pt,0pt) {};
+    \node[draw, ports={north=2}, square] (o2) at (0pt,-300pt) {};
+    \wires[boundary=none]{ o1.side 4.1 = o2.north.1, o1.south.2 = o2.north.2 }
+    \SHOWANCHOR{o1}{south.1}
+    \SHOWANCHOR{o1}{side 4.2}
+  }
+}
+
+\TEST{a bare end finds the count that its call gives}{
+  \PICTURE[wire flow=north]{
+    \node[box, square] (p1) at (0pt,0pt) {};
+    \node[box, square] (p2) at (0pt,200pt) {};
+    \node[box, square] (p3) at (200pt,200pt) {};
+    \node[box, square] (p4) at (400pt,0pt) {};
+    \LOG{\wires[boundary=none]{ p1.north.1 = p2, p1 = p3 }}
+    \LOG{\wires[boundary=none]{ p4.north.2 = p2, p4 = p3 }}
+  }
+}
+
+\TEST{outside a call, a port needs a count: none before the first call, the one it gives after}{
+  \PICTURE{
+    \node[box, square] (q1) at (0pt,0pt) {};
+    \node[box, square] (q2) at (0pt,200pt) {};
+    \SHOWANCHOR{q1}{north.1}
+    \wires[boundary=none]{ q1.north.1 = q2.south.1 }
+    \SHOWANCHOR{q1}{north.1}
+  }
+}
+
+\TEST{an alias has the counts that a call gives its node}{
+  \PICTURE{
+    \node[box, square, alias=r2] (r1) at (0pt,0pt) {};
+    \wires{ r1.north.2 = @ }
+    \SHOWANCHOR{r2}{north.2}
+  }
+}
+
+\TEST{a port without a target is reported as such, also on a side without a count}{
+  \PICTURE{
+    \node[box, square] (s1) at (0pt,0pt) {};
+    \wires{ s1 = { north.1 } }
+  }
+}
+
 \END

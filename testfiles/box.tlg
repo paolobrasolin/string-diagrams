@@ -112,7 +112,7 @@ a.north.1 = (-60.0pt, 0.0pt)
 ============================================================
 TEST 9: a box has only its own ports
 ============================================================
-! Package string-diagrams Error: Node `a' has no port north.5, since that side has 1.
+! Package string-diagrams Error: Node `a' has no port north.5, since that side has 1: give it more, as in ports={north=5}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -120,7 +120,7 @@ LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 a.north.5 = (0.0pt, 60.0pt)
-! Package string-diagrams Error: Node `a' has no port north.5, since that side has 1.
+! Package string-diagrams Error: Node `a' has no port north.5, since that side has 1: give it more, as in ports={north=5}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -147,14 +147,14 @@ a.north.10 = (-54.0pt, 60.0pt)
 ============================================================
 TEST 11: a box placed by a port it doesn't have
 ============================================================
-! Package string-diagrams Error: This node has no port north.5, since that side has 1.
+! Package string-diagrams Error: This node has no port north.5, since that side has 1: give it more, as in ports={north=5}.
 Type <return> to continue.
  ...                                              
 l. ...}
 LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
-! Package string-diagrams Error: This node has no port north.5, since that side has 1.
+! Package string-diagrams Error: This node has no port north.5, since that side has 1: give it more, as in ports={north=5}.
 Type <return> to continue.
  ...                                              
 l. ...}

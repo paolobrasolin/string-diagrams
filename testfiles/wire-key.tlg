@@ -394,7 +394,7 @@ q
 0 g 
 Q 
 q 
-! Package string-diagrams Error: Node `b' has no port south.2, since that side has 1.
+! Package string-diagrams Error: Node `b' has no port south.2, since that side has 1: give it more, as in ports={south=2}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -480,7 +480,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 0.0 59.77661 m 
 S 
-! Package string-diagrams Error: Node `b' has no port south.3, since that side has 1.
+! Package string-diagrams Error: Node `b' has no port south.3, since that side has 1: give it more, as in ports={south=3}.
 Type <return> to continue.
  ...                                              
 l. ...}

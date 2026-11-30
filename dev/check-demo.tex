@@ -130,3 +130,19 @@ $=$
 \begin{tikzpicture}
   \node[box, box ports north=1] (f) {f};
 \end{tikzpicture}
+
+%% CASE: boxes without the ports key, whose ports the call counts
+\begin{tikzpicture}[wire flow=north]
+  \node[box] (f) at (0,0) {f};
+  \node[box] (g) at (-.5,1.4) {g};
+  \node[box] (h) at (.5,1.4) {h};
+  \wires{ @ = f, f = { north.2 = g, north.1 = h }, g = @, h = @ }
+\end{tikzpicture}
+
+%% CASE: a port beyond the count that a call gave, an error
+%% ERROR: since that side has 1: give it more
+\begin{tikzpicture}
+  \node[box] (f) at (0,0) {f};
+  \wires{ f.north.1 = @ }
+  \wires{ f.north.2 = @ }
+\end{tikzpicture}
