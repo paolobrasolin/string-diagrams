@@ -1722,10 +1722,10 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_border_at:nn,\@@_angle_of:nn,\@@_angle_positive:n,\@@_wrap:n,\@@_wrap_positive:n}
+% \begin{macro}{\@@_border_at:nn,\@@_angle_of:nn,\@@_angle_positive:n,\@@_wrap_positive:n}
 %   \cmd{\@@_border_at:nn} gives the point of the border of a shape in a direction from its center, in \cs{l_@@_geo_bx_fp} and \cs{l_@@_geo_by_fp}, with the reference point at the distance \cs{l_@@_geo_r_fp}.
 %   \cmd{\@@_angle_of:nn} expands to the direction of a point from the center, from 0 to 360 degrees.
-%   \cmd{\@@_wrap:n} expands to an angle between $-180$ and 180 degrees, and \cmd{\@@_wrap_positive:n} to one from 0 to 360.
+%   \cmd{\@@_wrap_positive:n} expands to an angle from 0 to 360 degrees.
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_border_at:nn {
   \use:c { pgf@anchor@ #1 @border }
@@ -1739,7 +1739,6 @@
       { \fp_eval:n { atand ( ( #2 ) - \l_@@_geo_cy_fp , ( #1 ) - \l_@@_geo_cx_fp ) } }
   }
 \cs_new:Nn \@@_angle_positive:n { \fp_eval:n { #1 + 360 * ( #1 < 0 ) } }
-\cs_new:Nn \@@_wrap:n { \fp_eval:n { ( #1 ) - 360 * round ( ( #1 ) / 360 ) } }
 \cs_new:Nn \@@_wrap_positive:n { \fp_eval:n { ( #1 ) - 360 * floor ( ( #1 ) / 360 ) } }
 %    \end{macrocode}
 % \end{macro}
