@@ -5,7 +5,7 @@
 
 \START
 
-\TEST{ports run counterclockwise on a rectangle and on a box}{
+\TEST{by default, ports run in reading order on a rectangle and on a box}{
   \PICTURE{
     \node[draw, ports={north=2, east=2, south=2, west=2}, square] (a1) at (0pt,0pt) {};
     \node[box, ports={north=2, east=2, south=2, west=2}, square] (b1) at (0pt,0pt) {};

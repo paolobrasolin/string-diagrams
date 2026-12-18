@@ -131,7 +131,7 @@
 %       \node[box] (h) at (.6,1.5) {h};
 %       \wires{
 %         @ = f,
-%         f = { north.2 = g, north.1 = h },
+%         f = { north.1 = g, north.2 = h },
 %         g = @,
 %         h = @,
 %       }
@@ -218,8 +218,8 @@
 %   Refer to a port by its side and its number, as in \texttt{A.north.2}.
 %   A side has no ports until it gets a count: from this key, or from the first call of \cmd\wires\ that uses one of its ports (see the section on wires).
 %   A port that a node doesn't have is an error.
-%   Ports run counterclockwise along each side: on a box, from right to left on the north side, from bottom to top on the east side, from left to right on the south side, and from top to bottom on the west side.
-%   The \texttt{port order} key, below, runs them in reading order instead.
+%   Ports run in reading order along each side: on a box, from left to right on the north and south sides, and from top to bottom on the east and west sides.
+%   The \texttt{port order} key, below, says how the sides of other shapes run, and can run them counterclockwise instead.
 %   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it; given twice, it keeps its last value.
 %
 %   \begin{tcblisting}{example=box-ports,lefthand ratio=0.8}
@@ -276,12 +276,12 @@
 %     /tikz/port order=\meta{order}
 %   \end{syntax}
 %
-%   This key sets the order of the ports along each side of a node, \texttt{counterclockwise} or \texttt{reading}:
+%   This key sets the order of the ports along each side of a node, \texttt{reading} or \texttt{counterclockwise}:
 %   \begin{itemize}
-%     \item \texttt{counterclockwise}, the default, runs the ports of each side counterclockwise.
-%     \item \texttt{reading} runs them from left to right on a side that faces more north or south than east or west, and from top to bottom on a side that faces more east or west.
+%     \item \texttt{reading}, the default, runs them from left to right on a side that faces more north or south than east or west, and from top to bottom on a side that faces more east or west.
 %       A curved side takes the line between its two corners.
 %       Opposite sides then run the same way, so the inputs and the outputs of a box read alike, in every flow.
+%     \item \texttt{counterclockwise} runs the ports of each side counterclockwise: on a box, from right to left on the north side, and from bottom to top on the east side.
 %   \end{itemize}
 %   The order follows the frame of the node: \texttt{rotate} turns the numbers with the node, as it turns the names of the sides.
 %   A side at 45 degrees, as a side of a diamond, faces as much one way as the other, so its ports have no reading order.
@@ -297,7 +297,7 @@
 %
 %     \node[
 %       box,
-%       port order=reading,
+%       port order=counterclockwise,
 %       ports={north=3, east=3, south=3, west=3},
 %       minimum width=6em,
 %       minimum height=6em,
@@ -376,8 +376,8 @@
 %       \node[box] (C) at ( 0,+1) {C};
 %       \node[box] (D) at ( 0,-1) {D};
 %       \wires{
-%         A = { east.2 = C.west
-%             , east.1 = D.west
+%         A = { east.1 = C.west
+%             , east.2 = D.west
 %             , west = @.west },
 %         B.east = @.east,
 %         C.east = B.west.1,
@@ -484,7 +484,7 @@
 %       \node[box] (f) at (0,0) {f};
 %       \node[box] (g) at (-.5,1.5) {g};
 %       \node[dot] (d) at (.8,1.5) {};
-%       \wires{ f = { north.2 = g, north.1 = d } }
+%       \wires{ f = { north.1 = g, north.2 = d } }
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
@@ -701,8 +701,8 @@
 %     \begin{tikzpicture}
 %       \node[box] (f) {f};
 %       \wires{ f = {
-%         north.2 = ["$A$" beyond end] @,
-%         north.1 = ["$B$" beyond end] @,
+%         north.1 = ["$A$" beyond end] @,
+%         north.2 = ["$B$" beyond end] @,
 %         south.1 = ["$C$" beyond end] @ } }
 %     \end{tikzpicture}
 %   \end{tcblisting}
@@ -760,8 +760,8 @@
 %       \wires[looseness=1.5,-stealth]{
 %         A = { east.1 = x.north
 %             , west.1 = @.west },
-%         B = { east.2 = x.south
-%             , east.1 = @.east },
+%         B = { east.1 = x.south
+%             , east.2 = @.east },
 %         y = { north = A.west.2
 %             , south = B.west
 %             , west = @.west },
@@ -906,7 +906,6 @@
 %
 % Version 0.6.0 changes some behaviors of 0.5.0:
 % \begin{itemize}
-%   \item The ports of boxes run counterclockwise along each side, as on any node: from right to left on the north side, and from bottom to top on the east side. To keep a drawing, write \texttt{north.}$(n+1-k)$ for \texttt{north.}$k$ on a north side with $n$ ports, and the same on an east side.
 %   \item The \texttt{box} key takes no counts of ports, and the \texttt{box ports} keys are gone: open ports with the \texttt{ports} key, on the sides that have them. Write \texttt{box, ports=\{north=1, south=1\}} for \texttt{box=1/0/1/0}, and \texttt{ports=\{north=1, south=1\}} on a boundary, or leave the counts out where calls of \cmd\wires\ give them. A value of \texttt{box}, or a \texttt{box ports} key, is an error that says what to write.
 %   \item On a picture or a scope, \texttt{box ports} reached its boxes only, but \texttt{ports} reaches all its nodes, dots and boundaries included. For all the boxes of a picture, set \texttt{ports} in \texttt{every box}.
 % \end{itemize}
@@ -2275,7 +2274,6 @@
 \tl_new:N \l_@@_port_shape_tl
 \prop_new:N \l_@@_port_sides_prop
 \bool_new:N \l_@@_port_ccw_bool
-\bool_set_true:N \l_@@_port_ccw_bool
 \bool_new:N \l_@@_port_flip_bool
 %    \end{macrocode}
 % \end{variable}

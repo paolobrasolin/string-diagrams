@@ -5,9 +5,9 @@
 
 %% CASE: labels and a pin of a box, which its boundary goes around
 \begin{tikzpicture}
-  \node[box, ports={north=2, south=1}, label={[beside]north.2:$A$},
-        label={[beside, swap]north.1:$B$}, pin=north east:$p$] (f) {f};
-  \wires{ f = { north.2 = @, north.1 = @, south.1 = @ } }
+  \node[box, ports={north=2, south=1}, label={[beside]north.1:$A$},
+        label={[beside, swap]north.2:$B$}, pin=north east:$p$] (f) {f};
+  \wires{ f = { north.1 = @, north.2 = @, south.1 = @ } }
 \end{tikzpicture}
 
 %% CASE: labels of wires, beyond and beside their ends
@@ -108,7 +108,7 @@ $=$
   \node[draw, regular polygon, regular polygon sides=6, minimum size=1.4cm, ports={north=2, side 4=1}] (h) at (0,0) {h};
   \node[draw, diamond, minimum size=1.2cm, ports={south west=1, north east=2}] (d) at (1.4,1.8) {d};
   \node[draw, rectangle, rotate=20, ports={south=1, north=1}, anchor=south.1] (b) at (-1.2,1.4) {b};
-  \wires{ h.north.1 = d.south west.1, h.north.2 = b.south.1, @.south = h.south.1,
+  \wires{ h.north.2 = d.south west.1, h.north.1 = b.south.1, @.south = h.south.1,
           d.north east.1 = @.north, d.north east.2 = @.north, b.north.1 = @.north }
 \end{tikzpicture}
 
@@ -136,7 +136,7 @@ $=$
   \node[box] (f) at (0,0) {f};
   \node[box] (g) at (-.5,1.4) {g};
   \node[box] (h) at (.5,1.4) {h};
-  \wires{ @ = f, f = { north.2 = g, north.1 = h }, g = @, h = @ }
+  \wires{ @ = f, f = { north.1 = g, north.2 = h }, g = @, h = @ }
 \end{tikzpicture}
 
 %% CASE: a port beyond the count that a call gave, an error
