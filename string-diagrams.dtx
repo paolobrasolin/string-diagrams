@@ -2435,6 +2435,7 @@
 %   \cmd{\@@_port_status:nnn} sets the status, side and count of a port (see \cs{l_@@_port_status_int}); on a rectangle or a box, the names of the sides are enough, so it doesn't look for the corners, which only the point of a port needs.
 %   A port the node lacks is an error, and gives the middle of its side, or the anchor of its name, or the center.
 %   The node is named in the error, except while pgf makes it: pgf doesn't define \cs{pgfreferencednodename} then.
+%   For \texttt{@}, the error also names the boundary of the call, unless the boundary has no name.
 %   \begin{arguments}
 %     \item shape
 %     \item name of the side
@@ -2498,7 +2499,16 @@
 \cs_generate_variant:Nn \@@_port_status:nnn { V }
 \cs_new_protected:Nn \@@_port_report:nnn {
   \cs_if_exist:NTF \pgfreferencednodename
-    { \tl_set:Ne \l_@@_port_who_tl { Node~`\pgfreferencednodename' } }
+    {
+      \tl_set:Ne \l_@@_port_who_tl { Node~`\pgfreferencednodename' }
+      \bool_lazy_and:nnT
+        { ! \tl_if_empty_p:N \l_@@_call_at_tl }
+        { \str_if_eq_p:ee { \l_@@_call_at_tl } { \pgfreferencednodename } }
+        {
+          \exp_args:NNV \tl_if_in:NnF \l_@@_boundary_name_tl \c_@@_unnamed_boundary_tl
+            { \tl_put_right:Ne \l_@@_port_who_tl { ~(boundary~`\l_@@_boundary_name_tl') } }
+        }
+    }
     { \tl_set:Nn \l_@@_port_who_tl { This~node } }
   \msg_error:nneeee { string-diagrams } { missing-port } { \l_@@_port_who_tl } { #2 } { #3 }
     {

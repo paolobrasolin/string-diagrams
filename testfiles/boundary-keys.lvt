@@ -235,4 +235,12 @@
   }
 }
 
+\TEST{a port of @ that is missing names @ alone when its boundary has no name}{
+  \PICTURE{
+    \node[box, square] (a32) at (0pt,0pt) {};
+    \LOG{\wires{a32.north.1 = @.north.1}}
+    \LOG{\wires[same boundary]{a32.north.1 = @.north.2}}
+  }
+}
+
 \END
