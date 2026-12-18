@@ -1,0 +1,258 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: in reading order, ports run from left to right and from top to bottom on a rectangle and on a box
+============================================================
+o1.north.1 = (-30.0pt, 60.0pt)
+o1.east.1 = (60.0pt, 30.0pt)
+o1.south.1 = (-30.0pt, -60.0pt)
+o1.west.1 = (-60.0pt, 30.0pt)
+o2.north.1 = (-30.0pt, 60.0pt)
+o2.east.1 = (60.0pt, 30.0pt)
+o2.south.1 = (-30.0pt, -60.0pt)
+o2.west.1 = (-60.0pt, 30.0pt)
+============================================================
+============================================================
+TEST 2: counterclockwise runs every side counterclockwise
+============================================================
+o3.north.1 = (30.0pt, 60.0pt)
+o3.east.1 = (60.0pt, -30.0pt)
+o3.south.1 = (-30.0pt, -60.0pt)
+o3.west.1 = (-60.0pt, 30.0pt)
+============================================================
+============================================================
+TEST 3: in reading order, a slanted side runs by the way it faces, and a curved side by the line between its corners
+============================================================
+o4.north east.1 = (15.0pt, 30.0pt)
+o4.north west.1 = (-45.0pt, 10.0pt)
+o4.south west.1 = (-45.0pt, -10.0pt)
+o4.south east.1 = (15.0pt, -30.0pt)
+o5.north east.1 = (10.0pt, 45.0pt)
+o5.north west.1 = (-10.0pt, 45.0pt)
+o5.south west.1 = (-30.0pt, -15.0pt)
+o5.south east.1 = (30.0pt, -15.0pt)
+o6.left side.1 = (-51.72502pt, 20.09999pt)
+o6.right side.1 = (51.72502pt, 20.09999pt)
+o7.north.1 = (-51.97266pt, 5.9784pt)
+o7.south.1 = (-40.0pt, -23.99963pt)
+o8.top.1 = (42.03677pt, 30.21758pt)
+o8.bottom.1 = (-37.40834pt, 30.21758pt)
+============================================================
+============================================================
+TEST 4: in reading order, a side at 45 degrees with two ports or more is an error, once for each side, and runs counterclockwise
+============================================================
+! Package string-diagrams Error: Node `o9' has 2 ports on `north west', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+o9.north west.1 = (-10.0pt, 30.0pt)
+o9.north west.2 = (-30.0pt, 10.0pt)
+o9.north west.1 = (-10.0pt, 30.0pt)
+o9.north east.1 = (10.0pt, 30.0pt)
+! Package string-diagrams Error: Node `o9' has 3 ports on `south east', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+o9.south east.1 = (6.66667pt, -33.33333pt)
+! Package string-diagrams Error: Node `o10' has 2 ports on `side 2', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+o10.side 2.1 = (-2.75473pt, 4.19385pt)
+! Package string-diagrams Error: Node `o11' has 2 ports on `north west', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+o11.north west.1 = (-2.01126pt, 4.93738pt)
+! Package string-diagrams Error: Node `o12' has 2 ports on `right side', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+o12.right side.1 = (-0.9126pt, -7.86156pt)
+! Package string-diagrams Error: Node `o13' has 2 ports on `left side', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+o13.left side.1 = (-5.18237pt, 1.76648pt)
+o14.left side.1 = (-8.90176pt, -1.76648pt)
+o15.left side.1 = (-5.12376pt, 1.76648pt)
+============================================================
+============================================================
+TEST 5: in reading order, a side at 45 degrees with one port is no error
+============================================================
+o16.north west.1 = (-20.0pt, 20.0pt)
+============================================================
+============================================================
+TEST 6: the order of the ports follows the frame of the node
+============================================================
+o17.north.1 = (-60.0pt, -30.0pt)
+o17.east.1 = (-30.0pt, 60.0pt)
+o18.north.1 = (30.0pt, 60.0pt)
+o18.east.1 = (-60.0pt, 30.0pt)
+============================================================
+============================================================
+TEST 7: a node keeps the order in force when pgf makes it, and its aliases share it
+============================================================
+o19.north.1 = (-30.0pt, 60.0pt)
+o20.north.1 = (-30.0pt, 60.0pt)
+o21.north.1 = (30.0pt, 60.0pt)
+============================================================
+============================================================
+TEST 8: the order of a node looked up doesn't reach the nodes made after it
+============================================================
+o31.north.1 = (-30.0pt, 60.0pt)
+o32.north.1 = (0.0pt, 120.0pt)
+o33.north.1 = (30.0pt, 60.0pt)
+o34.north.1 = (0.0pt, 120.0pt)
+============================================================
+============================================================
+TEST 9: a node placed by one of its own ports while pgf makes it takes its order
+============================================================
+o22.center = (30.0pt, 60.0pt)
+q 
+0 G 
+0 g 
+-29.8883 -119.55322 119.55322 119.55322 re 
+S 
+Q 
+============================================================
+============================================================
+TEST 10: a node placed by a port of a side at 45 degrees is an error, named or not
+============================================================
+! Package string-diagrams Error: This node has 2 ports on `north west', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+o23.center = (10.0pt, -30.0pt)
+q 
+0 G 
+0 g 
+! Package string-diagrams Error: This node has 2 ports on `north west', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+49.81384 -29.8883 m 
+9.96277 9.96277 l 
+-29.8883 -29.8883 l 
+9.96277 -69.73938 l 
+h 
+S 
+Q 
+============================================================
+============================================================
+TEST 11: in reading order, output k of a box meets input k of the box above it straight
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+-29.8883 59.77661 m 
+-29.8883 90.85806 -29.8883 108.3973 -29.8883 139.47876 c 
+S 
+Q 
+q 
+29.8883 59.77661 m 
+29.8883 90.85806 29.8883 108.3973 29.8883 139.47876 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 12: a call gives counts to a side at 45 degrees, and its ports are an error once
+============================================================
+q 
+0 G 
+0 g 
+Q 
+! Package string-diagrams Error: Node `o26' has 2 ports on `north west', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+q 
+-9.96277 29.8883 m 
+-77.7922 97.71774 -229.14368 43.55353 -229.14368 139.47876 c 
+S 
+Q 
+q 
+-29.8883 9.96277 m 
+-82.46596 62.54042 -169.36707 65.12279 -169.36707 139.47876 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 13: a boundary takes the order of its keys
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+-29.8883 59.77661 m 
+-29.8883 66.77794 -41.611 66.25787 -41.611 73.2592 c 
+S 
+Q 
+q 
+29.8883 59.77661 m 
+29.8883 66.77794 41.611 66.25787 41.611 73.2592 c 
+S 
+Q 
+q 
+0 G 
+0 g 
+Q 
+q 
+! Package string-diagrams Error: Node `@' (boundary `O29') has 2 ports on `north west', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+-29.8883 59.77661 m 
+-29.8883 95.78227 -24.40378 124.13107 -49.86365 149.59096 c 
+S 
+Q 
+q 
+29.8883 59.77661 m 
+29.8883 130.04176 -99.90593 0.17863 -149.59096 49.86365 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 14: a value of port order that is no order is an error
+============================================================
+! Package string-diagrams Error: Port order `bogus' is not an order: use reading or counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================

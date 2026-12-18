@@ -1,0 +1,175 @@
+\input stridi-test.tex\relax
+\usetikzlibrary{shapes.geometric,shapes.misc}
+
+\begin{document}
+
+\START
+
+\TEST{in reading order, ports run from left to right and from top to bottom on a rectangle and on a box}{
+  \PICTURE{
+    \node[draw, port order=reading, ports={north=2, east=2, south=2, west=2}, square] (o1) at (0pt,0pt) {};
+    \node[box, port order=reading, ports={north=2, east=2, south=2, west=2}, square] (o2) at (0pt,0pt) {};
+    \SHOWANCHOR{o1}{north.1}
+    \SHOWANCHOR{o1}{east.1}
+    \SHOWANCHOR{o1}{south.1}
+    \SHOWANCHOR{o1}{west.1}
+    \SHOWANCHOR{o2}{north.1}
+    \SHOWANCHOR{o2}{east.1}
+    \SHOWANCHOR{o2}{south.1}
+    \SHOWANCHOR{o2}{west.1}
+  }
+}
+
+\TEST{counterclockwise runs every side counterclockwise}{
+  \PICTURE{
+    \node[draw, port order=counterclockwise, ports={north=2, east=2, south=2, west=2}, square] (o3) at (0pt,0pt) {};
+    \SHOWANCHOR{o3}{north.1}
+    \SHOWANCHOR{o3}{east.1}
+    \SHOWANCHOR{o3}{south.1}
+    \SHOWANCHOR{o3}{west.1}
+  }
+}
+
+% NOTE: the sides of the wide diamond face more north or south, and those of the tall one more east or west. The slanted sides of the trapezium are at 60 degrees. The ends of the cylinder, top on the east and bottom on the west, are curved, and the line between their corners is upright.
+\TEST{in reading order, a slanted side runs by the way it faces, and a curved side by the line between its corners}{
+  \PICTURE[port order=reading]{
+    \node[draw, diamond, minimum width=120pt, minimum height=80pt, inner sep=0pt, outer sep=0pt, ports={north east=2, north west=2, south west=2, south east=2}] (o4) at (0pt,0pt) {};
+    \node[draw, diamond, minimum width=80pt, minimum height=120pt, inner sep=0pt, outer sep=0pt, ports={north east=2, north west=2, south west=2, south east=2}] (o5) at (0pt,0pt) {};
+    \node[draw, trapezium, minimum width=120pt, minimum height=80pt, ports={left side=2, right side=2}] (o6) at (0pt,0pt) {};
+    \node[draw, semicircle, minimum width=120pt, inner sep=0pt, outer sep=0pt, ports={north=3, south=3}] (o7) at (0pt,0pt) {};
+    \node[draw, cylinder, minimum width=120pt, minimum height=80pt, ports={top=2, bottom=2}] (o8) at (0pt,0pt) {};
+    \SHOWANCHOR{o4}{north east.1}
+    \SHOWANCHOR{o4}{north west.1}
+    \SHOWANCHOR{o4}{south west.1}
+    \SHOWANCHOR{o4}{south east.1}
+    \SHOWANCHOR{o5}{north east.1}
+    \SHOWANCHOR{o5}{north west.1}
+    \SHOWANCHOR{o5}{south west.1}
+    \SHOWANCHOR{o5}{south east.1}
+    \SHOWANCHOR{o6}{left side.1}
+    \SHOWANCHOR{o6}{right side.1}
+    \SHOWANCHOR{o7}{north.1}
+    \SHOWANCHOR{o7}{south.1}
+    \SHOWANCHOR{o8}{top.1}
+    \SHOWANCHOR{o8}{bottom.1}
+  }
+}
+
+% NOTE: pgf computes the side of the triangle with an apex angle of 90 degrees 0.0013 degrees from 45 degrees, and that of the trapezium with an angle of 45 degrees 0.0073 degrees from it, at any size; a trapezium angle of 44 or 46 degrees is 1 degree from it.
+\TEST{in reading order, a side at 45 degrees with two ports or more is an error, once for each side, and runs counterclockwise}{
+  \PICTURE[port order=reading]{
+    \node[draw, diamond, minimum size=80pt, inner sep=0pt, outer sep=0pt, ports={north west=2, north east=2, south east=3}] (o9) at (0pt,0pt) {};
+    \SHOWANCHOR{o9}{north west.1}
+    \SHOWANCHOR{o9}{north west.2}
+    \SHOWANCHOR{o9}{north west.1}
+    \SHOWANCHOR{o9}{north east.1}
+    \SHOWANCHOR{o9}{south east.1}
+    \node[draw, regular polygon, regular polygon sides=8, ports={side 2=2}] (o10) at (0pt,0pt) {};
+    \SHOWANCHOR{o10}{side 2.1}
+    \node[draw, chamfered rectangle, ports={north west=2}] (o11) at (0pt,0pt) {};
+    \SHOWANCHOR{o11}{north west.1}
+    \node[draw, isosceles triangle, isosceles triangle apex angle=90, ports={right side=2}] (o12) at (0pt,0pt) {};
+    \SHOWANCHOR{o12}{right side.1}
+    \node[draw, trapezium, trapezium angle=45, ports={left side=2}] (o13) at (0pt,0pt) {};
+    \SHOWANCHOR{o13}{left side.1}
+    \node[draw, trapezium, trapezium angle=44, ports={left side=2}] (o14) at (0pt,0pt) {};
+    \SHOWANCHOR{o14}{left side.1}
+    \node[draw, trapezium, trapezium angle=46, ports={left side=2}] (o15) at (0pt,0pt) {};
+    \SHOWANCHOR{o15}{left side.1}
+  }
+}
+
+\TEST{in reading order, a side at 45 degrees with one port is no error}{
+  \PICTURE[port order=reading]{
+    \node[draw, diamond, minimum size=80pt, inner sep=0pt, outer sep=0pt, ports={north west=1}] (o16) at (0pt,0pt) {};
+    \SHOWANCHOR{o16}{north west.1}
+  }
+}
+
+\TEST{the order of the ports follows the frame of the node}{
+  \PICTURE[port order=reading]{
+    \node[box, rotate=90, ports={north=2, east=2}, square] (o17) at (0pt,0pt) {};
+    \node[box, xscale=-1, ports={north=2, east=2}, square] (o18) at (0pt,0pt) {};
+    \SHOWANCHOR{o17}{north.1}
+    \SHOWANCHOR{o17}{east.1}
+    \SHOWANCHOR{o18}{north.1}
+    \SHOWANCHOR{o18}{east.1}
+  }
+}
+
+\TEST{a node keeps the order in force when pgf makes it, and its aliases share it}{
+  \PICTURE{
+    \begin{scope}[port order=reading]
+      \node[box, ports={north=2}, square, alias=o20] (o19) at (0pt,0pt) {};
+    \end{scope}
+    \node[box, port order=counterclockwise, ports={north=2}, square] (o21) at (0pt,0pt) {};
+    \SHOWANCHOR{o19}{north.1}
+    \SHOWANCHOR{o20}{north.1}
+    \begin{scope}[port order=reading]
+      \SHOWANCHOR{o21}{north.1}
+    \end{scope}
+  }
+}
+
+\TEST{the order of a node looked up doesn't reach the nodes made after it}{
+  \PICTURE[port order=counterclockwise]{
+    \node[box, port order=reading, ports={north=2}, square] (o31) at (0pt,0pt) {};
+    \SHOWANCHOR{o31}{north.1}
+    \node[box, ports={north=2}, square] (o32) at (o31.north.1) {};
+    \SHOWANCHOR{o32}{north.1}
+  }
+  \PICTURE[port order=reading]{
+    \node[box, port order=counterclockwise, ports={north=2}, square] (o33) at (0pt,0pt) {};
+    \SHOWANCHOR{o33}{north.1}
+    \node[box, ports={north=2}, square] (o34) at (o33.north.1) {};
+    \SHOWANCHOR{o34}{north.1}
+  }
+}
+
+\TEST{a node placed by one of its own ports while pgf makes it takes its order}{
+  \PICTURE[port order=reading]{
+    \node[draw, ports={south=2}, square, anchor=south.1] (o22) at (0pt,0pt) {};
+    \SHOWANCHOR{o22}{center}
+    \LOG{\node[draw, ports={north=2}, square, anchor=north.1] at (0pt,0pt) {};}
+  }
+}
+
+\TEST{a node placed by a port of a side at 45 degrees is an error, named or not}{
+  \PICTURE[port order=reading]{
+    \node[draw, diamond, minimum size=80pt, inner sep=0pt, outer sep=0pt, ports={north west=2}, anchor=north west.1] (o23) at (0pt,0pt) {};
+    \SHOWANCHOR{o23}{center}
+    \LOG{\node[draw, diamond, minimum size=80pt, inner sep=0pt, outer sep=0pt, ports={north west=2}, anchor=north west.1] at (0pt,0pt) {};}
+  }
+}
+
+\TEST{in reading order, output k of a box meets input k of the box above it straight}{
+  \PICTURE[port order=reading]{
+    \node[box, square] (o24) at (0pt,0pt) {};
+    \node[box, square] (o25) at (0pt,200pt) {};
+    \LOG{\wires{ o24 = { north.1 = o25.south.1, north.2 = o25.south.2 } }}
+  }
+}
+
+\TEST{a call gives counts to a side at 45 degrees, and its ports are an error once}{
+  \PICTURE[port order=reading]{
+    \node[draw, diamond, minimum size=80pt, inner sep=0pt, outer sep=0pt] (o26) at (0pt,0pt) {};
+    \node[box, square] (o27) at (-200pt,200pt) {};
+    \LOG{\wires{ o26 = { north west.1 = o27.south.1, north west.2 = o27.south.2 } }}
+  }
+}
+
+\TEST{a boundary takes the order of its keys}{
+  \PICTURE{
+    \node[box, port order=reading, ports={north=2}, square] (o28) at (0pt,0pt) {};
+    \LOG{\wires[boundary={port order=reading}]{ o28 = { north.1 = @.north.1, north.2 = @.north.2 } }}
+    \LOG{\wires[boundary={name=O29, port order=reading, diamond, minimum size=400pt, inner sep=0pt}]{ o28 = { north.1 = @.north west.1, north.2 = @.north west.2 } }}
+  }
+}
+
+\TEST{a value of port order that is no order is an error}{
+  \PICTURE{
+    \node[draw, port order=bogus] (o30) at (0pt,0pt) {};
+  }
+}
+
+\END

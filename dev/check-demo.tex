@@ -146,3 +146,21 @@ $=$
   \wires{ f.north.1 = @ }
   \wires{ f.north.2 = @ }
 \end{tikzpicture}
+
+%% CASE: ports in reading order, on boxes and a diamond, which f then g wires straight
+\begin{tikzpicture}[wire flow=north, port order=reading]
+  \usetikzlibrary{shapes.geometric}
+  \node[box] (f) at (0,0) {f};
+  \node[box] (g) at (0,1.4) {g};
+  \node[draw, diamond, minimum width=1.6cm, minimum height=1cm, ports={north west=2}] (d) at (2.4,.7) {d};
+  \wires{ f = { north.1 = g.south.1, north.2 = g.south.2 },
+          d = { north west.1 = @, north west.2 = @ } }
+\end{tikzpicture}
+
+%% CASE: two ports on a side at 45 degrees in reading order, an error
+%% ERROR: a side at 45 degrees, so they have no reading order
+\begin{tikzpicture}[port order=reading]
+  \usetikzlibrary{shapes.geometric}
+  \node[draw, diamond, ports={north west=2}] (d) {d};
+  \draw (d.north west.1) -- ++(-1,1);
+\end{tikzpicture}

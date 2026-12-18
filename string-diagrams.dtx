@@ -219,6 +219,7 @@
 %   A side has no ports until it gets a count: from this key, or from the first call of \cmd\wires\ that uses one of its ports (see the section on wires).
 %   A port that a node doesn't have is an error.
 %   Ports run counterclockwise along each side: on a box, from right to left on the north side, from bottom to top on the east side, from left to right on the south side, and from top to bottom on the west side.
+%   The \texttt{port order} key, below, runs them in reading order instead.
 %   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it; given twice, it keeps its last value.
 %
 %   \begin{tcblisting}{example=box-ports,lefthand ratio=0.8}
@@ -266,6 +267,50 @@
 %
 %     \end{tikzpicture}
 % \end{tcblisting}
+%
+% \begin{function}[added=2026-12-18]{
+%   /tikz/port order,
+%   /tikz/string diagrams/port order,
+% }
+%   \begin{syntax}
+%     /tikz/port order=\meta{order}
+%   \end{syntax}
+%
+%   This key sets the order of the ports along each side of a node, \texttt{counterclockwise} or \texttt{reading}:
+%   \begin{itemize}
+%     \item \texttt{counterclockwise}, the default, runs the ports of each side counterclockwise.
+%     \item \texttt{reading} runs them from left to right on a side that faces more north or south than east or west, and from top to bottom on a side that faces more east or west.
+%       A curved side takes the line between its two corners.
+%       Opposite sides then run the same way, so the inputs and the outputs of a box read alike, in every flow.
+%   \end{itemize}
+%   The order follows the frame of the node: \texttt{rotate} turns the numbers with the node, as it turns the names of the sides.
+%   A side at 45 degrees, as a side of a diamond, faces as much one way as the other, so its ports have no reading order.
+%   In reading order, two ports or more on such a side are an error, and run counterclockwise.
+%   One port needs no order.
+%   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it.
+%   A node keeps the order in force when it is made.
+%
+%   \begin{tcblisting}{example=port-order,lefthand ratio=0.8}
+%     \begin{tikzpicture}[
+%       marker/.style={circle, fill, inner sep=1pt, text=white},
+%     ]
+%
+%     \node[
+%       box,
+%       port order=reading,
+%       ports={north=3, east=3, south=3, west=3},
+%       minimum width=6em,
+%       minimum height=6em,
+%     ] (A) {A};
+%
+%     \foreach \side in {north,east,south,west}
+%       \foreach \index in {1,...,3}
+%         \node[marker] at (A.\side.\index) {\index};
+%
+%     \end{tikzpicture}
+%   \end{tcblisting}
+%
+% \end{function}
 %
 % \subsection{Wires}
 %
@@ -796,7 +841,7 @@
 %   Each one is a style that only calls the key of the same name under \texttt{string diagrams/}, and the package itself uses the long names only.
 %   So if you redefine \texttt{dot}, say, \cmd\wires\ still works, and \texttt{string diagrams/dot} still gives the dot of this package.
 %   The styles \texttt{every wire}, \texttt{every box} and \texttt{every boundary} go the other way: the package applies \texttt{string diagrams/every wire}, \texttt{string diagrams/every box} and \texttt{string diagrams/every boundary}, which call the short names unless you redefine them.
-%   The \texttt{ports} key has the long name \texttt{string diagrams/ports} too.
+%   The \texttt{ports} and \texttt{port order} keys have the long names \texttt{string diagrams/ports} and \texttt{string diagrams/port order} too.
 %   The shape of a box has a long name only, \texttt{string diagrams box}.
 %
 %   \begin{tcblisting}{example=long-names}
@@ -1556,7 +1601,7 @@
 % \end{variable}
 %
 % \begin{macro}{\@@_node_made:n}
-%   Gives a node its number, after pgf has made it and before \TikZ\ makes its aliases, and keeps the counts of the ports given to it (see \cmd{\@@_ports_keep:nnn}).
+%   Gives a node its number, after pgf has made it and before \TikZ\ makes its aliases, and keeps the order of its ports, and the counts of the ports given to it (see \cmd{\@@_ports_keep:nnn}).
 %   A node that pgf places later, as graph drawing does, has its record under another name until pgf places it, and pgf then copies the record.
 %   A node without a name has no record.
 %   \begin{arguments}
@@ -1571,7 +1616,12 @@
         { \legacy_if:nT { pgflatenodepositioning } { not~yet~positionedPGFINTERNAL } #1 }
       \int_gincr:N \g_@@_node_int
       \tl_gput_right:ce { pgf@sh@ma@ \l_@@_record_tl }
-        { \tl_set:Nn \exp_not:N \l_@@_node_tl { \int_use:N \g_@@_node_int } }
+        {
+          \tl_set:Nn \exp_not:N \l_@@_node_tl { \int_use:N \g_@@_node_int }
+          \bool_if:NTF \l_@@_port_ccw_bool
+            { \exp_not:N \bool_set_true:N } { \exp_not:N \bool_set_false:N }
+            \exp_not:N \l_@@_port_ccw_bool
+        }
       \tl_if_blank:VF \l_@@_ports_tl
         { \@@_ports_keep:VVn \l_@@_record_tl \l_@@_ports_tl { #1 } }
     }
@@ -2196,10 +2246,12 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_target_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\g_@@_port_side_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop}
+% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_target_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\g_@@_port_side_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
 %   The ports of nodes, and scratch variables for them.
 %   \begin{itemize}
 %     \item \cs{l_@@_ports_tl} holds the value of the \texttt{ports} key.
+%     \item \cs{l_@@_port_ccw_bool} is true if ports run counterclockwise, as the \texttt{port order} key sets it; a node keeps it in its record.
+%     \item \cs{l_@@_port_flip_bool} is true if a side runs its ports the other way from counterclockwise.
 %     \item \cs{l_@@_port_seq} holds the name of a side and the number of a port, split from an anchor.
 %     \item The status of a port is 0 if the node has it, 1 if its number is beyond the count of its side, 2 if its side has no count, and 3 if its name names no side; its side is then the reason, as \cmd{\@@_side_index:nnN} gives it.
 %   \end{itemize}
@@ -2222,6 +2274,9 @@
 \tl_new:N \l_@@_port_who_tl
 \tl_new:N \l_@@_port_shape_tl
 \prop_new:N \l_@@_port_sides_prop
+\bool_new:N \l_@@_port_ccw_bool
+\bool_set_true:N \l_@@_port_ccw_bool
+\bool_new:N \l_@@_port_flip_bool
 %    \end{macrocode}
 % \end{variable}
 %
@@ -2245,6 +2300,26 @@
 \cs_new_protected:Nn \@@_ports_define:nn {
   \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
   \int_step_inline:nn { \l_@@_port_count_tl } { \@@_port_ensure:n { #1 . ##1 } }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{/tikz/port order,/tikz/string diagrams/port order}
+%   Sets the order of the ports of the node at hand: \texttt{reading} or \texttt{counterclockwise}.
+%   A node keeps the order in force when pgf makes it (see \cmd{\@@_node_made:n}).
+%    \begin{macrocode}
+\msg_new:nnn { string-diagrams } { port-order-value }
+  { Port~order~`#1'~is~not~an~order:~use~reading~or~counterclockwise. }
+\tikzset{
+  port~order/.style = { /tikz/string~diagrams/port~order = {#1} },
+  string~diagrams/port~order/.code = {
+    \str_case:nnF { #1 }
+      {
+        { reading } { \bool_set_false:N \l_@@_port_ccw_bool }
+        { counterclockwise } { \bool_set_true:N \l_@@_port_ccw_bool }
+      }
+      { \msg_error:nnn { string-diagrams } { port-order-value } { #1 } }
+  },
 }
 %    \end{macrocode}
 % \end{macro}
@@ -2428,9 +2503,11 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_port:nnn,\@@_port_compute:nnn,\@@_port_status:nnn,\@@_port_report:nnn,\@@_port_point:nn}
+% \begin{macro}{\@@_port:nnn,\@@_port_compute:nnn,\@@_port_flip:nn,\@@_port_flip_aux:nnnnnnn,\@@_port_tie:n,\@@_port_status:nnn,\@@_port_who:,\@@_port_report:nnn,\@@_port_point:nn}
 %   Computes port $k$ of the side that an anchor names, in the frame of the node at hand: the generic anchor of each port calls \cmd{\@@_port:nnn}.
-%   A side with $n$ ports has port $k$ at $(2k-1)/2n$ of its length, counterclockwise from its first corner.
+%   A side with $n$ ports has port $k$ at $(2k-1)/2n$ of its length, counterclockwise from its first corner, or from its last corner if \cmd{\@@_port_flip:nn} flips it.
+%   In reading order, \cmd{\@@_port_flip:nn} flips a side whose corners, counterclockwise, run more to the left than down: (\textit{dx}$-$\textit{dy}) is below $-0.001$ times (|\textit{dx}|$+$|\textit{dy}|), about 0.06 degrees from 45 degrees.
+%   A side within that of 45 degrees has no reading order: if it has two ports or more, \cmd{\@@_port_tie:n} reports it, once for each side of a node, and the side runs counterclockwise: it keeps the sides it reported where \cmd{\@@_geometry:n} keeps the corners, which is never nothing here, since a side has a count only under the number of its node, or while pgf makes it.
 %   On a rectangle or a box, the point lies between the corner anchors at the ends of the side, so the corners aren't looked for.
 %   \cmd{\@@_port_status:nnn} sets the status, side and count of a port (see \cs{l_@@_port_status_int}); on a rectangle or a box, the names of the sides are enough, so it doesn't look for the corners, which only the point of a port needs.
 %   A port the node lacks is an error, and gives the middle of its side, or the anchor of its name, or the center.
@@ -2444,6 +2521,11 @@
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { missing-port }
   { #1~has~no~port~#2.#3,~since~#4. }
+\msg_new:nnn { string-diagrams } { port-order-tie }
+  {
+    #1~has~#3~ports~on~`#2',~a~side~at~45~degrees,~so~they~have~no~reading~order:~
+    give~it~port~order=counterclockwise.
+  }
 \cs_new_protected:Nn \@@_port:nnn {
   \bool_lazy_and:nnTF
     { \cs_if_exist_p:N \pgfreferencednodename }
@@ -2458,7 +2540,18 @@
     {
       { 0 }
         {
-          \@@_port_point:nn { #1 } { \fp_eval:n { ( 2 * #3 - 1 ) / ( 2 * \l_@@_port_count_int ) } }
+          \@@_port_flip:nn { #1 } { #2 }
+          \@@_port_point:nn { #1 }
+            {
+              \fp_eval:n
+                {
+                  (
+                    2 * \bool_if:NTF \l_@@_port_flip_bool { ( \l_@@_port_count_int + 1 - #3 ) } { #3 }
+                    - 1
+                  )
+                  / ( 2 * \l_@@_port_count_int )
+                }
+            }
           \bool_lazy_and:nnT
             { \cs_if_exist_p:N \pgfreferencednodename }
             { ! \tl_if_empty_p:N \l_@@_node_tl }
@@ -2480,6 +2573,52 @@
       \@@_port_point:nn { #1 } { 0.5 }
     }
 }
+\cs_new_protected:Nn \@@_port_flip:nn {
+  \bool_set_false:N \l_@@_port_flip_bool
+  \bool_lazy_or:nnF
+    { \l_@@_port_ccw_bool }
+    { \int_compare_p:nNn { \l_@@_port_count_int } < { 2 } }
+    {
+      \@@_if_rectangle_shape:nTF { #1 }
+        {
+          % the north and east sides
+          \bool_set:Nn \l_@@_port_flip_bool
+            {
+              \int_compare_p:nNn { \l_@@_port_side_int } = { 1 }
+              || \int_compare_p:nNn { \l_@@_port_side_int } = { 4 }
+            }
+        }
+        {
+          \use:e
+            {
+              \exp_not:N \@@_port_flip_aux:nnnnnnn
+                \seq_item:Nn \l_@@_corners_seq { \l_@@_port_side_int }
+                \seq_item:Nn \l_@@_corners_seq
+                  { \int_mod:nn { \l_@@_port_side_int } { \seq_count:N \l_@@_corners_seq } + 1 }
+            }
+            { #2 }
+        }
+    }
+}
+\cs_new_protected:Nn \@@_port_flip_aux:nnnnnnn {
+  \fp_set:Nn \l_@@_geo_a_fp { ( #4 - #1 ) - ( #5 - #2 ) }
+  \fp_set:Nn \l_@@_geo_b_fp { 0.001 * ( abs ( #4 - #1 ) + abs ( #5 - #2 ) ) }
+  \fp_compare:nNnTF { \l_@@_geo_a_fp } < { - \l_@@_geo_b_fp }
+    { \bool_set_true:N \l_@@_port_flip_bool }
+    {
+      \fp_compare:nNnF { \l_@@_geo_a_fp } > { \l_@@_geo_b_fp }
+        { \@@_port_tie:n { #7 } }
+    }
+}
+\cs_new_protected:Nn \@@_port_tie:n {
+  \cs_if_exist:cF { @@_tie_ \l_@@_geometry_tl _ \int_use:N \l_@@_port_side_int : }
+    {
+      \cs_gset_eq:cN { @@_tie_ \l_@@_geometry_tl _ \int_use:N \l_@@_port_side_int : } \prg_do_nothing:
+      \@@_port_who:
+      \msg_error:nneee { string-diagrams } { port-order-tie }
+        { \l_@@_port_who_tl } { #1 } { \int_use:N \l_@@_port_count_int }
+    }
+}
 \cs_new_protected:Nn \@@_port_status:nnn {
   \@@_if_rectangle_shape:nF { #1 } { \@@_geometry:n { #1 } }
   \@@_side_index:nnN { #1 } { #2 } \l_@@_port_side_int
@@ -2497,7 +2636,7 @@
     { \int_set:Nn \l_@@_port_status_int { 3 } }
 }
 \cs_generate_variant:Nn \@@_port_status:nnn { V }
-\cs_new_protected:Nn \@@_port_report:nnn {
+\cs_new_protected:Nn \@@_port_who: {
   \cs_if_exist:NTF \pgfreferencednodename
     {
       \tl_set:Ne \l_@@_port_who_tl { Node~`\pgfreferencednodename' }
@@ -2510,6 +2649,9 @@
         }
     }
     { \tl_set:Nn \l_@@_port_who_tl { This~node } }
+}
+\cs_new_protected:Nn \@@_port_report:nnn {
+  \@@_port_who:
   \msg_error:nneeee { string-diagrams } { missing-port } { \l_@@_port_who_tl } { #2 } { #3 }
     {
       \int_case:nn { \l_@@_port_status_int }
