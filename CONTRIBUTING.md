@@ -11,6 +11,7 @@ The Nix flake supplies all the tools. `nix develop` gives you a TeX Live with l3
 | `nix run .#watch` | Build the documentation (`string-diagrams.pdf`) again each time the sources change |
 | `l3build check` | Run the regression tests in `testfiles/` |
 | `l3build save <test>` | Record the expected output of a test |
+| `nix run .#coverage` | Run the regression tests with probes, and list the code that no test runs |
 | `nix flake check` | Build everything and run all the checks |
 | `nix build .#ctan` | Build the zip to upload to CTAN |
 | `nix build` | Build the TeX Live package, for use with `texlive.withPackages` |
@@ -39,6 +40,16 @@ Two prefixes in the title of a test mark behavior that is not final:
 - `TBC:` marks behavior that is not yet confirmed as intended. A comment above the test has the open question.
 
 When you fix the bug or make the decision, remove the prefix and update the `.tlg` files.
+
+`nix run .#coverage` shows which code of the package the tests run:
+
+1. It runs `l3build check -c config-coverage`, which runs the tests on LuaTeX with probes. `dev/coverage.lua` puts a probe in each function and each branch of the package, and in each key that runs code.
+2. It compares the logs with the `.tlg` files. Thus the check also shows that the probes change nothing.
+3. It lists the code that no test runs, with its line in `string-diagrams.dtx`. It also writes the list to `build/test-config-coverage/coverage.txt`.
+
+To measure some tests only, give their names, as in `nix run .#coverage -- ports`.
+
+When you add code, run `nix run .#coverage`, and add tests for the new code in the list. A test that runs code doesn't always check it: the test checks only what its log records.
 
 ## Documentation
 
