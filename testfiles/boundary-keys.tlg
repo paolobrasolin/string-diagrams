@@ -404,3 +404,47 @@ Package string-diagrams Warning: Node `b23' is not inside the boundary of this c
 S 
 Q 
 ============================================================
+============================================================
+TEST 24: with boundary=none, a loose start and a port of @ are errors too
+============================================================
+! Package string-diagrams Error: Wire end `@' is a loose end, but the call has boundary=none, so the wire is not drawn.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Wire end `@.north.1' is a loose end, but the call has boundary=none, so the wire is not drawn.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================
+============================================================
+TEST 25: a port of @ beyond the count of its side is an error, under use boundary and same boundary
+============================================================
+q 
+! Package string-diagrams Error: Node `@' has no port north.2, since that side has 1: give it more, as in ports={north=2}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+0.0 59.77661 m 
+S 
+Q 
+q 
+! Package string-diagrams Error: Node `@' has no port north.2, since that side has 1: give it more, as in ports={north=2}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+0.0 59.77661 m 
+S 
+Q 
+============================================================

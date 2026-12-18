@@ -290,3 +290,78 @@ LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
+============================================================
+TEST 20: ports given on a side that is no anchor, or off the border, are an error
+============================================================
+! Package string-diagrams Error: Node `k5' gets no ports on `nowhere', since it has no anchor `nowhere'.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Node `k6' gets no ports on `center', since `center' is off its border.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================
+============================================================
+TEST 21: a port on a side that is no anchor is an error, and gives the center
+============================================================
+! Package string-diagrams Error: Node `k7' has no port nowhere.1, since it has no anchor `nowhere'.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+(k7.nowhere.1) = (40.0pt, 0.0pt)
+============================================================
+============================================================
+TEST 22: in a call, a port on a corner is an error
+============================================================
+q 
+0 G 
+0 g 
+Q 
+! Package string-diagrams Error: Node `k8' has no port north east.1, since `north east' is at a corner, not on a side.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================
+============================================================
+TEST 23: TBC: a node placed by a port of a shape without corners is an error
+============================================================
+! Package string-diagrams Error: This node has no port north.1, since it has no corners, so no sides: use an angle, as in this node.30.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: This node has no port north.1, since it has no corners, so no sides: use an angle, as in this node.30.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================
+============================================================
+TEST 24: a port of a coordinate that pgf makes is an error
+============================================================
+! Package string-diagrams Error: Node `k11' has no port north.1, since it has no corners, so no sides: use an angle, as in k11.30.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+(k11.north.1) = (10.0pt, 10.0pt)
+============================================================

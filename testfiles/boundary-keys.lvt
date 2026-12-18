@@ -219,4 +219,20 @@
   }
 }
 
+\TEST{with boundary=none, a loose start and a port of @ are errors too}{
+  \PICTURE{
+    \node[box, square] (a30) at (0pt,0pt) {};
+    \LOG{\wires[boundary=none]{@ = a30.south, a30.north.1 = @.north.1}}
+  }
+}
+
+\TEST{a port of @ beyond the count of its side is an error, under use boundary and same boundary}{
+  \PICTURE{
+    \node[box, square] (a31) at (0pt,0pt) {};
+    \node[boundary, ports={north=1}, fit=(a31)] (B31) {};
+    \LOG{\wires[use boundary=B31]{a31.north.1 = @.north.2}}
+    \LOG{\wires[same boundary]{a31.north.1 = @.north.2}}
+  }
+}
+
 \END

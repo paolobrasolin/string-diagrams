@@ -95,4 +95,13 @@
   }
 }
 
+% BUG: the loose ends from north east and south east must reach the top and the bottom of the disk, to the right of the one from north, as they reach the corners of a rectangle (issue 39). They drift past the right of the disk, so both meet at its east point.
+\TEST{BUG: loose ends that drift past a disk meet at its east point}{
+  \PICTURE{
+    \node[box, small] (f) at (30pt,0pt) {};
+    \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ f.north east = @.north, f.north = @.north, f.south east = @.south }}
+  }
+}
+
 \END

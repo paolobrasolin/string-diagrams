@@ -198,4 +198,41 @@
   }
 }
 
+\TEST{ports given on a side that is no anchor, or off the border, are an error}{
+  \PICTURE{
+    \node[draw, ports={nowhere=1}] (k5) at (0pt,0pt) {};
+    \node[draw, diamond, minimum size=80pt, ports={center=1}] (k6) at (200pt,0pt) {};
+  }
+}
+
+\TEST{a port on a side that is no anchor is an error, and gives the center}{
+  \PICTURE{
+    \node[draw, ports={north=1}, square] (k7) at (40pt,0pt) {};
+    \SHOWCOORD{k7.nowhere.1}
+  }
+}
+
+\TEST{in a call, a port on a corner is an error}{
+  \PICTURE{
+    \node[box, square] (k8) at (0pt,0pt) {};
+    \node[box, square] (k9) at (0pt,200pt) {};
+    \LOG{\wires{ k8.north east.1 = k9 }}
+  }
+}
+
+% TBC: pgf makes the node before it names it, so the hint says "use an angle, as in this node.30". Should the hint read otherwise?
+\TEST{TBC: a node placed by a port of a shape without corners is an error}{
+  \PICTURE{
+    \node[draw, circle, minimum size=80pt, anchor=north.1] (k10) at (0pt,0pt) {};
+  }
+}
+
+% NOTE: pgf makes a coordinate without its node macro, so the package gives it no number.
+\TEST{a port of a coordinate that pgf makes is an error}{
+  \PICTURE{
+    \pgfcoordinate{k11}{\pgfpoint{10pt}{10pt}}
+    \SHOWCOORD{k11.north.1}
+  }
+}
+
 \END

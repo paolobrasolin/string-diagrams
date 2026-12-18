@@ -241,4 +241,23 @@
   }
 }
 
+\TEST{with both ends bare, a wire runs to the left when its target is there}{
+  \PICTURE{
+    \node[box, square] (l1) at (300pt,100pt) {};
+    \node[box, square] (l2) at (0pt,0pt) {};
+    \LOG{\wires{l1 = l2}}
+  }
+}
+
+\TEST{a flow can be north, east, south or west}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box, square] (b) at (200pt,100pt) {};
+    \LOG{\wires[wire flow=north]{a = b}}
+    \LOG{\wires[wire flow=east]{a = b}}
+    \LOG{\wires[wire flow=south]{a = b}}
+    \LOG{\wires[wire flow=west]{a = b}}
+  }
+}
+
 \END

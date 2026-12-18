@@ -350,3 +350,41 @@ TEST 14: a node that pgf did not make has its corners too
 ============================================================
 q1 (coordinate): 0 corners
 ============================================================
+============================================================
+TEST 15: a rectangle names no side by its other anchors: its corners and the height of the text
+============================================================
+w1.north west -> -4
+w1.south west -> -4
+w1.south east -> -4
+w1.mid -> -2
+w1.mid west -> -2
+w1.base -> -2
+w1.base east -> -2
+w1.text -> -2
+============================================================
+============================================================
+TEST 16: a dart has its tip and tail as corners
+============================================================
+w2 (dart): 4 corners
+  corner 1: (46.89,0) at 0
+  corner 2: (-26.37,30.37) at 131
+  corner 3: (-13.8,0) at 180
+  corner 4: (-26.37,-30.37) at 229
+  side 1: straight
+  side 2: straight
+  side 3: straight
+  side 4: straight
+============================================================
+============================================================
+TEST 17: a node smaller than 0.6pt has one corner, and all its anchors are at it
+============================================================
+w3 (diamond): 1 corners
+  corner 1: (0.2,0) at 0
+  side 1: curved
+w3.north east -> -4
+============================================================
+============================================================
+TEST 18: an anchor inside a shape, away from its center, names no side
+============================================================
+w4.shape center -> -3
+============================================================

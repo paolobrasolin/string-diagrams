@@ -256,4 +256,42 @@
   }
 }
 
+\TEST{a rectangle names no side by its other anchors: its corners and the height of the text}{
+  \PICTURE{
+    \node[draw, minimum width=80pt, minimum height=40pt] (w1) {};
+  }
+  \SIDE{w1}{north west}
+  \SIDE{w1}{south west}
+  \SIDE{w1}{south east}
+  \SIDE{w1}{mid}
+  \SIDE{w1}{mid west}
+  \SIDE{w1}{base}
+  \SIDE{w1}{base east}
+  \SIDE{w1}{text}
+}
+
+\TEST{a dart has its tip and tail as corners}{
+  \PICTURE{
+    \node[draw, dart, minimum size=60pt] (w2) {};
+    \CORNERS{w2}
+  }
+}
+
+% NOTE: corners within 0.6pt of each other merge, so a node smaller than that has one corner, and one side all around.
+\TEST{a node smaller than 0.6pt has one corner, and all its anchors are at it}{
+  \PICTURE{
+    \node[draw, diamond, inner sep=0pt, minimum size=0.4pt, outer sep=0pt] (w3) {};
+    \CORNERS{w3}
+  }
+  \SIDE{w3}{north east}
+}
+
+% NOTE: the shape center of a cylinder lies inside it, off its center, which is the center of its text.
+\TEST{an anchor inside a shape, away from its center, names no side}{
+  \PICTURE{
+    \node[draw, cylinder, minimum width=60pt, minimum height=40pt] (w4) {};
+  }
+  \SIDE{w4}{shape center}
+}
+
 \END

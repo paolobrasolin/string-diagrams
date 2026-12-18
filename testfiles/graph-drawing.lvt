@@ -1,0 +1,28 @@
+\input stridi-test.tex\relax
+\usetikzlibrary{shapes.geometric}
+
+% NOTE: graph drawing needs LuaTeX, so on the other engines this test logs only that.
+\ifdefined\directlua
+  \usetikzlibrary{graphs,graphdrawing}
+  \usegdlibrary{trees}
+\fi
+
+\begin{document}
+
+\START
+
+% NOTE: graph drawing places its nodes after pgf makes them, under another name until then.
+\TEST{nodes that graph drawing places have ports}{
+  \ifdefined\directlua
+    \PICTURE{
+      \graph[tree layout]{ gd1[draw, diamond, ports={south east=1}] -> gd2[draw, diamond, ports={north west=1}] };
+      \SHOWANCHOR{gd1}{south east}
+      \SHOWANCHOR{gd1}{south east.1}
+      \LOG{\wires{ gd1.south east.1 = gd2.north west.1 }}
+    }
+  \else
+    \TYPE{Graph drawing needs LuaTeX.}
+  \fi
+}
+
+\END

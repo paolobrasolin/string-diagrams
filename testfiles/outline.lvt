@@ -114,4 +114,13 @@
   }
 }
 
+\TEST{in a call, a wire from an anchor off the border is an error, also away from the center}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[draw, diamond, minimum size=80pt] (c) at (200pt,0pt) {};
+    \node[box, square] (b) at (100pt,200pt) {};
+    \LOG{\wires{ a.mid = b, c.text = b }}
+  }
+}
+
 \END

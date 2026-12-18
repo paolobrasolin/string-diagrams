@@ -260,4 +260,14 @@
   }
 }
 
+% NOTE: pgf declares no generic anchor itself; this one gives the north anchor of any shape.
+\TEST{a generic anchor that a document declares is an anchor of every node}{
+  \pgfdeclaregenericanchor{top}{\csname pgf@anchor@#1@north\endcsname}
+  \PICTURE{
+    \node[box, square] (g8) at (0pt,0pt) {};
+    \node[box, square] (g9) at (0pt,200pt) {};
+    \LOG{\wires{ g8.top = g9 }}
+  }
+}
+
 \END

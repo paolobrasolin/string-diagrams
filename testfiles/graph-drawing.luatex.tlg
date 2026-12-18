@@ -1,0 +1,17 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: nodes that graph drawing places have ports
+============================================================
+gd1.south east = (9.54408pt, -9.54408pt)
+gd1.south east.1 = (9.5441pt, -9.5441pt)
+q 
+0 G 
+0 g 
+Q 
+q 
+9.50856 -9.50856 m 
+18.3334 -18.3334 -18.3334 -26.336 -9.50856 -35.16086 c 
+S 
+Q 
+============================================================

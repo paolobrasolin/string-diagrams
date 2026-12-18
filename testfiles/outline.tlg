@@ -111,3 +111,33 @@ If that doesn't work, type X <return> to quit.
 99.62769 139.47876 m 
 S 
 ============================================================
+============================================================
+TEST 14: in a call, a wire from an anchor off the border is an error, also away from the center
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+! Package string-diagrams Error: Wire end `a.mid' is not on the border of its node, so the wire is not drawn: wires end on the border, as at north, north east, a port or an angle.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+0.0 2.14474 m 
+S 
+Q 
+q 
+! Package string-diagrams Error: Wire end `c.text' is not on the border of its node, so the wire is not drawn: wires end on the border, as at north, north east, a port or an angle.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+199.25537 0.0 m 
+S 
+Q 
+============================================================
