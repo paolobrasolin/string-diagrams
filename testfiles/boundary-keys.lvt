@@ -141,6 +141,20 @@
   }
 }
 
+% NOTE: what the package knows of a node goes by the node, not by its name, as in a pic or a foreach that names its node f each time: F50 goes around the second a50 only, without the label of the first, and F51 around the label of a51, which the call names by its alias b51.
+\TEST{a later node with the name of an earlier one has its own labels, and an alias has the labels of its node}{
+  \PICTURE{
+    \node[box, ports={north=1, south=1}, square, label=north:x] (a50) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=1}, square] (a50) at (300pt,0pt) {};
+    \wires[boundary={name=F50}]{a50.north.1 = @}
+    \SHOWANCHOR{F50}{north east}
+    \SHOWANCHOR{F50}{south west}
+    \node[box, ports={north=1, south=1}, square, label=north:x, alias=b51] (a51) at (0pt,-300pt) {};
+    \wires[boundary={name=F51}]{b51.north.1 = @}
+    \SHOWANCHOR{F51}{north east}
+  }
+}
+
 \TEST{same boundary shares the boundary of the call before it}{
   \PICTURE{
     \node[box, ports={north=1, south=1}, square] (a16) at (0pt,0pt) {};

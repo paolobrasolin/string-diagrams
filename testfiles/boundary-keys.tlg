@@ -239,7 +239,14 @@ TEST 15: labels count under a style of one's own for every label, and under a na
 L-F15.north east = (83.533pt, 118.23853pt)
 ============================================================
 ============================================================
-TEST 16: same boundary shares the boundary of the call before it
+TEST 16: a later node with the name of an earlier one has its own labels, and an alias has the labels of its node
+============================================================
+F50.north east = (383.533pt, 73.53299pt)
+F50.south west = (216.467pt, -73.53299pt)
+F51.north east = (83.533pt, -215.09552pt)
+============================================================
+============================================================
+TEST 17: same boundary shares the boundary of the call before it
 ============================================================
 q 
 0 G 
@@ -268,7 +275,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 17: same boundary after a named boundary, and after use boundary
+TEST 18: same boundary after a named boundary, and after use boundary
 ============================================================
 q 
 0 G 
@@ -296,7 +303,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 18: same boundary takes the boundary of the call before it, not the last boundary made
+TEST 19: same boundary takes the boundary of the call before it, not the last boundary made
 ============================================================
 q 
 0 G 
@@ -314,7 +321,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 19: same boundary after boundary=none has no boundary either
+TEST 20: same boundary after boundary=none has no boundary either
 ============================================================
 q 
 0.0 59.77661 m 
@@ -330,7 +337,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 20: same boundary first in a picture, or with another boundary key, is an error
+TEST 21: same boundary first in a picture, or with another boundary key, is an error
 ============================================================
 ! Package string-diagrams Error: This call has same boundary, but no call comes before it in this picture, so its loose ends are not drawn.
 Type <return> to continue.
@@ -357,7 +364,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 21: same boundary takes true or false: false leaves the call its own boundary, and another value is an error
+TEST 22: same boundary takes true or false: false leaves the call its own boundary, and another value is an error
 ============================================================
 q 
 0 G 
@@ -423,7 +430,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 22: same boundary after a call whose boundary failed is an error
+TEST 23: same boundary after a call whose boundary failed is an error
 ============================================================
 ! Package string-diagrams Error: This picture has a node `a21' already, so the loose ends of this call are not drawn: give the boundary another name, or write use boundary=a21.
 Type <return> to continue.
@@ -441,7 +448,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 23: each picture has its own calls, for same boundary
+TEST 24: each picture has its own calls, for same boundary
 ============================================================
 ! Package string-diagrams Error: This call has same boundary, but no call comes before it in this picture, so its loose ends are not drawn.
 Type <return> to continue.
@@ -452,7 +459,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 24: a node outside the boundary of the call before gets a warning
+TEST 25: a node outside the boundary of the call before gets a warning
 ============================================================
 q 
 0 G 
@@ -471,7 +478,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 25: with boundary=none, a loose start and a port of @ are errors too
+TEST 26: with boundary=none, a loose start and a port of @ are errors too
 ============================================================
 ! Package string-diagrams Error: Wire end `@' is a loose end, but the call has boundary=none, so the wire is not drawn.
 Type <return> to continue.
@@ -489,7 +496,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 26: a port of @ beyond the count of its side is an error, under use boundary and same boundary
+TEST 27: a port of @ beyond the count of its side is an error, under use boundary and same boundary
 ============================================================
 q 
 ! Package string-diagrams Error: Node `@' (boundary `B31') has no port north.2, since its ports gave that side 1: give it more, as in ports={north=2}.
@@ -515,7 +522,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 27: a port of @ that is missing names @ alone when its boundary has no name
+TEST 28: a port of @ that is missing names @ alone when its boundary has no name
 ============================================================
 q 
 0 G 

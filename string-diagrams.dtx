@@ -2834,37 +2834,52 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\g_@@_boundaries_prop,\l_@@_call_at_tl}
-%   The boundaries made in the outermost picture so far, pictures nested in it included: each name, resolved, with the picture it was made in.
+% \begin{variable}{\g_@@_boundaries_prop,\l_@@_call_at_tl,\g_@@_node_fact_tl}
+%   The boundaries made in the outermost picture so far, pictures nested in it included: each by the number of its node (see \cs{g_@@_node_int}), with the picture it was made in.
+%   So a later node with the same name is no boundary, and an alias of a boundary is one.
+%   \cs{g_@@_node_fact_tl} carries what the package reads under the number of a node out of the group in which its record is in force (see \cmd{\@@_with_node:nn}).
 %   It is cleared when an outermost picture begins, as the record of anchors is.
 %   During a call of \cmd\wires, \cs{l_@@_call_at_tl} holds the name that \texttt{@} resolves to, which is then the boundary of the call; it is empty otherwise.
 %    \begin{macrocode}
 \prop_new:N \g_@@_boundaries_prop
 \tl_new:N \l_@@_call_at_tl
+\tl_new:N \g_@@_node_fact_tl
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}[pTF]{\@@_if_boundary:n}
-%   Tests whether a node, given by its resolved name, is a boundary of the current picture: a boundary made in it, or \texttt{@} during a call.
+% \begin{macro}[EXP]{\@@_node_item:N}
+%   Expands to the item of a property list under the number of the node at hand, in \cs{l_@@_node_tl}, or to nothing for a node without a number.
 %    \begin{macrocode}
-\prg_new_conditional:Nnn \@@_if_boundary:n { p, T, F, TF }
+\cs_new:Nn \@@_node_item:N
+  { \tl_if_empty:NF \l_@@_node_tl { \prop_item:NV #1 \l_@@_node_tl } }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[TF]{\@@_if_boundary:n}
+%   Tests whether a node, given by its resolved name, is a boundary of the current picture: a boundary made in it, or \texttt{@} during a call.
+%   It reads the number of the node in its record, and carries what it finds out of the group of the record in \cs{g_@@_node_fact_tl}.
+%    \begin{macrocode}
+\prg_new_protected_conditional:Nnn \@@_if_boundary:n { T, F, TF }
   {
+    \@@_with_node:nn { #1 }
+      { \tl_gset:Ne \g_@@_node_fact_tl { \@@_node_item:N \g_@@_boundaries_prop } }
     \bool_lazy_or:nnTF
       {
         \bool_lazy_and_p:nn
           { ! \tl_if_empty_p:N \l_@@_call_at_tl }
           { \str_if_eq_p:Vn \l_@@_call_at_tl { #1 } }
       }
-      { \str_if_eq_p:ee { \prop_item:Nn \g_@@_boundaries_prop { #1 } } { \pgfpictureid } }
+      { \str_if_eq_p:ee { \g_@@_node_fact_tl } { \pgfpictureid } }
       { \prg_return_true: }
       { \prg_return_false: }
   }
-\prg_generate_conditional_variant:Nnn \@@_if_boundary:n { V } { p, T, F, TF }
+\prg_generate_conditional_variant:Nnn \@@_if_boundary:n { V } { T, F, TF }
 %    \end{macrocode}
 % \end{macro}
 %
 % \begin{variable}{\g_@@_labels_prop}
-%   The labels and pins of the nodes made in the outermost picture so far, pictures nested in it included: for each node, by its resolved name, its labels and pins, each in parentheses, as \texttt{fit} takes them.
+%   The labels and pins of the nodes made in the outermost picture so far, pictures nested in it included: for each node, by its number, its labels and pins, each in parentheses, as \texttt{fit} takes them.
+%   So a later node with the same name doesn't take them, and an alias of the node has them.
 %   It is cleared when an outermost picture begins, as the record of boundaries is.
 %    \begin{macrocode}
 \prop_new:N \g_@@_labels_prop
@@ -2897,9 +2912,16 @@
 \cs_generate_variant:Nn \@@_record_label:n { e }
 \cs_new_protected:Nn \@@_add_label:nn
   {
-    \prop_gput:Nne \g_@@_labels_prop { #1 }
-      { \prop_item:Nn \g_@@_labels_prop { #1 } ( \exp_not:n { #2 } ) }
+    \@@_with_node:nn { #1 }
+      {
+        \tl_if_empty:NF \l_@@_node_tl
+          {
+            \prop_gput:NVe \g_@@_labels_prop \l_@@_node_tl
+              { \@@_node_item:N \g_@@_labels_prop ( \exp_not:n { #2 } ) }
+          }
+      }
   }
+\cs_generate_variant:Nn \prop_gput:Nnn { NVe }
 \cs_generate_variant:Nn \@@_add_label:nn { nV }
 \tikzset
   {
@@ -2961,10 +2983,15 @@
 \cs_new_protected:Nn \@@_boundary_made:n {
   \str_if_eq:eeTF { \str_range:nnn { #1 } { 1 } { 7 } } { tikz@f@ }
     { \msg_error:nn { string-diagrams } { boundary-name } }
-    { \prop_gput:Nne \g_@@_boundaries_prop { #1 } { \pgfpictureid } }
+    {
+      \@@_with_node:nn { #1 }
+        {
+          \tl_if_empty:NF \l_@@_node_tl
+            { \prop_gput:NVe \g_@@_boundaries_prop \l_@@_node_tl { \pgfpictureid } }
+        }
+    }
 }
 \cs_generate_variant:Nn \@@_boundary_made:n { e }
-\cs_generate_variant:Nn \prop_gput:Nnn { Nne }
 \msg_new:nnn { string-diagrams } { boundary-where }
   {
     Boundary~makes~a~node~a~boundary,~so~it~does~nothing~here:~
@@ -4739,13 +4766,15 @@
     {
       \seq_clear:N \l_@@_call_nodes_seq
       \seq_map_inline:Nn \l_@@_wires_seq { \@@_collect_nodes:nnnnn ##1 }
+      \tl_clear:N \l_@@_call_fit_tl
+      \seq_map_function:NN \l_@@_call_nodes_seq \@@_fit_item:n
       \use:e
         {
           \exp_not:N \node
             [
               /tikz/string~diagrams/boundary ,
               \seq_if_empty:NF \l_@@_call_nodes_seq
-                { fit = { \seq_map_function:NN \l_@@_call_nodes_seq \@@_fit_item:n } , }
+                { fit = { \exp_not:V \l_@@_call_fit_tl } , }
               name = { \exp_not:V \l_@@_boundary_name_tl } ,
               \exp_not:V \l_@@_boundary_keys_tl
             ]
@@ -4769,9 +4798,13 @@
         { \seq_put_right:Nn \l_@@_call_nodes_seq { #1 } }
     }
 }
-\cs_new:Nn \@@_fit_item:n
-  { ( \exp_not:n { #1 } ) \prop_item:Ne \g_@@_labels_prop { \@@_resolve:n { #1 } } }
-\cs_generate_variant:Nn \prop_item:Nn { Ne }
+\tl_new:N \l_@@_call_fit_tl
+\cs_new_protected:Nn \@@_fit_item:n {
+  \@@_with_node:en { \@@_resolve:n { #1 } }
+    { \tl_gset:Ne \g_@@_node_fact_tl { \@@_node_item:N \g_@@_labels_prop } }
+  \tl_put_right:Nn \l_@@_call_fit_tl { ( #1 ) }
+  \tl_put_right:NV \l_@@_call_fit_tl \g_@@_node_fact_tl
+}
 \cs_new_protected:Nn \@@_use_boundary: {
   \@@_if_node_in_picture:VTF \l_@@_boundary_name_tl
     { \tl_set:Ne \l_@@_boundary_name_tl { \@@_resolve:V \l_@@_boundary_name_tl } }
@@ -4883,7 +4916,7 @@
   \prop_if_exist:cF { g_@@_node #1 _origins_prop } { \prop_new:c { g_@@_node #1 _origins_prop } }
   \prop_gput:cne { g_@@_node #1 _origins_prop } { #2 } { the~call~on~line~\int_use:N \inputlineno }
 }
-\cs_generate_variant:Nn \@@_with_node:nn { V }
+\cs_generate_variant:Nn \@@_with_node:nn { V , e }
 \cs_generate_variant:Nn \@@_port_status:nnn { VVV }
 \cs_generate_variant:Nn \prop_gput:Nnn { NVV }
 %    \end{macrocode}

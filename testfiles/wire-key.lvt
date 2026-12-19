@@ -62,6 +62,16 @@
   }
 }
 
+% NOTE: rb is a box made after a boundary of the same name, so a wire from it to itself goes round it, as on any box.
+\TEST{a later node with the name of a boundary is no boundary}{
+  \PICTURE{
+    \node[box, square] (ra) at (0pt,0pt) {};
+    \node[boundary] (rb) {};
+    \node[box, ports={north=1, east=1}, square] (rb) at (300pt,0pt) {};
+    \LOG{\draw (rb.north.1) to[wire] (rb.east.1);}
+  }
+}
+
 % NOTE: without a move, a wire starts where the one before it ended, and leaves that anchor by its own side: here b.west.1, leftwards.
 \TEST{a wire right after another starts at its target}{
   \PICTURE{

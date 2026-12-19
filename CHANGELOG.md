@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Keep the labels and pins of a node, and whether it is a boundary, with the node, not with its name: in a pic or a `\foreach` that names its box `f` each time, the boundary of each call went around the labels of every earlier `f` too, a call that named a node by its `alias` left its labels out, and a box made after a boundary of the same name was taken for a boundary.
 - Say in the manual that a boundary without a name, from `boundary={…}` on a call, also goes to the calls with `same boundary` after it, not to its call only.
 - Correct the manual on wires across the boundary beside a box: the boundary of a call goes around a `\coordinate` that the call wires, so the example uses one. Only a boundary around the picture so far, as one made by hand, can miss it.
 - Correct the pitfall of nodes on a path in the manual: after a node, the next edge starts at that node, but a `to` starts at the coordinate before it.
