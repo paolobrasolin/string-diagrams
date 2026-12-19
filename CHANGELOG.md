@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Draw the wires and ports of nodes other than plain boxes faster: a page of 40 shaped nodes with ports and 144 wires takes about 37% less time, since the package squares numbers by products, not by powers, which l3fp computes through exponentials and logarithms.
+
 ### Fixed
 
 - Say in the manual that a boundary without a name, from `boundary={…}` on a call, also goes to the calls with `same boundary` after it, not to its call only.

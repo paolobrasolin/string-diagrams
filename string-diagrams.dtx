@@ -980,6 +980,14 @@
   {Draw string diagrams using TikZ}
 %    \end{macrocode}
 %
+% \begin{macro}[EXP]{\@@_sq:n}
+%   Expands to the square of an expression of \pkg{l3fp}, as a product.
+%   \pkg{l3fp} computes a power through an exponential and a logarithm, so \texttt{x\^{}2} takes about seven times as long as \texttt{x*x}, and the lengths and distances of the package take a square root of a sum of squares.
+%    \begin{macrocode}
+\cs_new:Nn \@@_sq:n { ( #1 ) * ( #1 ) }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}[no-user-doc]{box}
 %   Define a rectangular shape: its ports are those of any node (see \cmd{\@@_port:nnn}).
 %    \begin{macrocode}
@@ -1530,8 +1538,8 @@
     }
   \fp_set:Nn \l_@@_radius_fp
     {
-      sqrt ( ( \dim_to_fp:n { #2 - \l_@@_cy_dim } ) ^ 2
-           + ( \dim_to_fp:n { #1 - \l_@@_cx_dim } ) ^ 2 )
+      sqrt ( \@@_sq:n { \dim_to_fp:n { #2 - \l_@@_cy_dim } }
+           + \@@_sq:n { \dim_to_fp:n { #1 - \l_@@_cx_dim } } )
     }
 }
 \cs_new_protected:Nn \@@_outline_normal:Nn {
@@ -1544,8 +1552,8 @@
   \fp_set:Nn \l_@@_by_fp { \dim_to_fp:n { \pgf@y - \l_@@_py_dim } }
   \fp_compare:nTF
     {
-      \l_@@_ax_fp ^ 2 + \l_@@_ay_fp ^ 2 < 0.000001 * \l_@@_radius_fp ^ 2
-      || \l_@@_bx_fp ^ 2 + \l_@@_by_fp ^ 2 < 0.000001 * \l_@@_radius_fp ^ 2
+      \@@_sq:n { \l_@@_ax_fp } + \@@_sq:n { \l_@@_ay_fp } < 0.000001 * \@@_sq:n { \l_@@_radius_fp }
+      || \@@_sq:n { \l_@@_bx_fp } + \@@_sq:n { \l_@@_by_fp } < 0.000001 * \@@_sq:n { \l_@@_radius_fp }
     }
     { \tl_clear:N #1 }
     {
@@ -1560,13 +1568,13 @@
       \fp_set_eq:NN \l_@@_bx_fp \l_@@_nx_fp
       \fp_set:Nn \l_@@_nx_fp
         {
-            \l_@@_ay_fp / sqrt ( \l_@@_ax_fp ^ 2 + \l_@@_ay_fp ^ 2 )
-          + \l_@@_by_fp / sqrt ( \l_@@_bx_fp ^ 2 + \l_@@_by_fp ^ 2 )
+            \l_@@_ay_fp / sqrt ( \@@_sq:n { \l_@@_ax_fp } + \@@_sq:n { \l_@@_ay_fp } )
+          + \l_@@_by_fp / sqrt ( \@@_sq:n { \l_@@_bx_fp } + \@@_sq:n { \l_@@_by_fp } )
         }
       \fp_set:Nn \l_@@_ny_fp
         {
-          - \l_@@_ax_fp / sqrt ( \l_@@_ax_fp ^ 2 + \l_@@_ay_fp ^ 2 )
-          - \l_@@_bx_fp / sqrt ( \l_@@_bx_fp ^ 2 + \l_@@_by_fp ^ 2 )
+          - \l_@@_ax_fp / sqrt ( \@@_sq:n { \l_@@_ax_fp } + \@@_sq:n { \l_@@_ay_fp } )
+          - \l_@@_bx_fp / sqrt ( \@@_sq:n { \l_@@_bx_fp } + \@@_sq:n { \l_@@_by_fp } )
         }
       % back to the frame of the picture, with the adjugate of the transformation
       \tl_set:Ne #1
@@ -1880,8 +1888,8 @@
     {
       abs ( ( \l_@@_geo_vx_fp - \l_@@_geo_ux_fp ) * ( \dim_to_fp:n { \pgf@y } - \l_@@_geo_uy_fp )
           - ( \l_@@_geo_vy_fp - \l_@@_geo_uy_fp ) * ( \dim_to_fp:n { \pgf@x } - \l_@@_geo_ux_fp ) )
-      < 0.01 * max ( 0.01 , sqrt ( ( \l_@@_geo_vx_fp - \l_@@_geo_ux_fp ) ^ 2
-                                 + ( \l_@@_geo_vy_fp - \l_@@_geo_uy_fp ) ^ 2 ) )
+      < 0.01 * max ( 0.01 , sqrt ( \@@_sq:n { \l_@@_geo_vx_fp - \l_@@_geo_ux_fp }
+                                 + \@@_sq:n { \l_@@_geo_vy_fp - \l_@@_geo_uy_fp } ) )
     }
     { \@@_add_anchors:nn { #1 } { before~#2 , after~#2 } }
     { \@@_add_anchors:nn { #1 } { #2 } }
@@ -1965,7 +1973,7 @@
   \exp_last_unbraced:NV \@@_merge_aux:nnnnnn \l_@@_last_tl { #1 } { #2 } { #3 }
 }
 \cs_new_protected:Nn \@@_merge_aux:nnnnnn {
-  \fp_compare:nF { sqrt ( ( #2 - #5 ) ^ 2 + ( #3 - #6 ) ^ 2 ) < 0.6 }
+  \fp_compare:nF { sqrt ( \@@_sq:n { #2 - #5 } + \@@_sq:n { #3 - #6 } ) < 0.6 }
     {
       \@@_push_last:
       \tl_set:Nn \l_@@_last_tl { { #4 } { #5 } { #6 } }
@@ -1977,7 +1985,7 @@
   { \seq_gput_right:Nn \g_@@_corners_seq { { #2 } { #3 } { #1 } } }
 \cs_new_protected:Nn \@@_merge_ends:nnnnnn {
   \seq_gput_left:Nn \g_@@_corners_seq { { #4 } { #5 } { #6 } }
-  \fp_compare:nF { sqrt ( ( #2 - #4 ) ^ 2 + ( #3 - #5 ) ^ 2 ) < 0.6 }
+  \fp_compare:nF { sqrt ( \@@_sq:n { #2 - #4 } + \@@_sq:n { #3 - #5 } ) < 0.6 }
     { \seq_gput_right:Nn \g_@@_corners_seq { { #2 } { #3 } { #1 } } }
 }
 %    \end{macrocode}
@@ -2005,12 +2013,12 @@
     {
       \fp_set:Nn \l_@@_geo_b_fp { \@@_wrap_positive:n { #6 - #3 } }
       \fp_compare:nNnT { \l_@@_geo_b_fp } < { 0.001 } { \fp_set:Nn \l_@@_geo_b_fp { 360 } }
-      \fp_set:Nn \l_@@_geo_len_fp { sqrt ( ( #4 - #1 ) ^ 2 + ( #5 - #2 ) ^ 2 ) }
+      \fp_set:Nn \l_@@_geo_len_fp { sqrt ( \@@_sq:n { #4 - #1 } + \@@_sq:n { #5 - #2 } ) }
       \fp_set:Nn \l_@@_geo_r_fp
         {
           max ( 1 ,
-            sqrt ( ( #1 - \l_@@_geo_cx_fp ) ^ 2 + ( #2 - \l_@@_geo_cy_fp ) ^ 2 ) ,
-            sqrt ( ( #4 - \l_@@_geo_cx_fp ) ^ 2 + ( #5 - \l_@@_geo_cy_fp ) ^ 2 ) )
+            sqrt ( \@@_sq:n { #1 - \l_@@_geo_cx_fp } + \@@_sq:n { #2 - \l_@@_geo_cy_fp } ) ,
+            sqrt ( \@@_sq:n { #4 - \l_@@_geo_cx_fp } + \@@_sq:n { #5 - \l_@@_geo_cy_fp } ) )
         }
       \@@_border_at:nn { #7 } { #3 + \l_@@_geo_b_fp / 2 }
       \fp_compare:nNnT
@@ -2112,8 +2120,8 @@
               \fp_set:Nn \l_@@_geo_py_fp { \dim_to_fp:n { \pgf@y } }
               \fp_set:Nn \l_@@_geo_r_fp
                 {
-                  sqrt ( ( \l_@@_geo_px_fp - \l_@@_geo_cx_fp ) ^ 2
-                       + ( \l_@@_geo_py_fp - \l_@@_geo_cy_fp ) ^ 2 )
+                  sqrt ( \@@_sq:n { \l_@@_geo_px_fp - \l_@@_geo_cx_fp }
+                       + \@@_sq:n { \l_@@_geo_py_fp - \l_@@_geo_cy_fp } )
                 }
               \fp_compare:nNnTF { \l_@@_geo_r_fp } < { 0.1 }
                 { \int_set:Nn #3 { -3 } }
@@ -2149,7 +2157,7 @@
 }
 \cs_new_protected:Nn \@@_at_corner:nnnN {
   \fp_compare:nT
-    { sqrt ( ( \l_@@_geo_px_fp - #1 ) ^ 2 + ( \l_@@_geo_py_fp - #2 ) ^ 2 ) < 0.6 }
+    { sqrt ( \@@_sq:n { \l_@@_geo_px_fp - #1 } + \@@_sq:n { \l_@@_geo_py_fp - #2 } ) < 0.6 }
     { \int_set:Nn #4 { -4 } }
 }
 \cs_new_protected:Nn \@@_side_test:nnnnnnnN {
@@ -2199,8 +2207,8 @@
       \@@_points_at:nnw #2 \q_recursion_tail \q_recursion_stop
       \fp_set:Nn \l_@@_geo_r_fp
         {
-          sqrt ( ( \l_@@_geo_px_fp - \l_@@_geo_cx_fp ) ^ 2
-               + ( \l_@@_geo_py_fp - \l_@@_geo_cy_fp ) ^ 2 )
+          sqrt ( \@@_sq:n { \l_@@_geo_px_fp - \l_@@_geo_cx_fp }
+               + \@@_sq:n { \l_@@_geo_py_fp - \l_@@_geo_cy_fp } )
         }
       \@@_border_at:nn { #3 } { \@@_angle_of:nn { \l_@@_geo_px_fp } { \l_@@_geo_py_fp } }
       \pgf@x = \fp_to_dim:n { \l_@@_geo_bx_fp } \scan_stop:
@@ -2216,7 +2224,7 @@
   \@@_points_length_aux:nnnn { #1 } { #2 } { #3 }
 }
 \cs_new_protected:Nn \@@_points_length_aux:nnnn {
-  \fp_add:Nn \l_@@_geo_len_fp { sqrt ( ( #3 - #1 ) ^ 2 + ( #4 - #2 ) ^ 2 ) }
+  \fp_add:Nn \l_@@_geo_len_fp { sqrt ( \@@_sq:n { #3 - #1 } + \@@_sq:n { #4 - #2 } ) }
   \@@_points_length:nnw { #3 } { #4 }
 }
 \cs_new_protected:Npn \@@_points_at:nnw #1#2#3 {
@@ -2226,7 +2234,7 @@
 \cs_new_protected:Nn \@@_points_at_aux:nnnn {
   \bool_if:NF \l_@@_geo_found_bool
     {
-      \fp_set:Nn \l_@@_geo_tmp_fp { sqrt ( ( #3 - #1 ) ^ 2 + ( #4 - #2 ) ^ 2 ) }
+      \fp_set:Nn \l_@@_geo_tmp_fp { sqrt ( \@@_sq:n { #3 - #1 } + \@@_sq:n { #4 - #2 } ) }
       \fp_compare:nTF { \l_@@_geo_acc_fp + \l_@@_geo_tmp_fp >= \l_@@_geo_len_fp }
         {
           \bool_set_true:N \l_@@_geo_found_bool
@@ -3487,8 +3495,8 @@
     {
       \fp_set:Nn \l_@@_radius_fp
         {
-          sqrt ( ( \dim_to_fp:n { #2 - \l_@@_cx_dim } ) ^ 2
-               + ( \dim_to_fp:n { #3 - \l_@@_cy_dim } ) ^ 2 )
+          sqrt ( \@@_sq:n { \dim_to_fp:n { #2 - \l_@@_cx_dim } }
+               + \@@_sq:n { \dim_to_fp:n { #3 - \l_@@_cy_dim } } )
         }
       \fp_compare:nNnF { \l_@@_radius_fp } < { 0.01 }
         {
@@ -3496,8 +3504,8 @@
           \fp_compare:nT
             {
               \l_@@_radius_fp >
-                sqrt ( ( \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } ) ^ 2
-                     + ( \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } ) ^ 2 ) + 0.01
+                sqrt ( \@@_sq:n { \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } }
+                     + \@@_sq:n { \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } } ) + 0.01
             }
             { \bool_set_false:N #4 }
         }
