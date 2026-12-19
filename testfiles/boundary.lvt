@@ -218,4 +218,35 @@
   }
 }
 
+\TEST{boundary on a picture, a scope or a path is an error, and does nothing}{
+  \PICTURE[boundary=none]{
+    \LOG{\node[box, square] (p1) at (0pt,0pt) {};}
+  }
+  \PICTURE{
+    \begin{scope}[boundary]
+      \LOG{\node[box, square] (p2) at (0pt,0pt) {};}
+    \end{scope}
+    \LOG{\draw[boundary] (0pt,0pt) -- (10pt,0pt);}
+    \tikzset{boundary}
+    \LOG{\node[box, square] (p3) at (0pt,0pt) {};}
+  }
+}
+
+% NOTE: p7 is a boundary of an empty picture, so its corner is at its margins, 2.3333em and 1.3333em.
+\TEST{a picture in the text of a node is no node, for boundary}{
+  \PICTURE{
+    \node (p4) at (0pt,0pt) {\tikz[boundary] \node[box, square] (p5) {};};
+    \TYPE{p5 is a box: \csname pgf@sh@ns@p5\endcsname}
+    \node (p6) at (0pt,0pt) {\tikz { \node[boundary] (p7) {}; \SHOWANCHOR{p7}{north east} };};
+  }
+}
+
+\TEST{boundary takes no value on a node, and the node is still a boundary}{
+  \PICTURE{
+    \node[box, square] (p8) at (0pt,0pt) {};
+    \node[boundary=none] (P9) {};
+    \SHOWANCHOR{P9}{north east}
+  }
+}
+
 \END

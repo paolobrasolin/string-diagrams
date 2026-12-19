@@ -164,3 +164,10 @@ $=$
   \node[draw, diamond, ports={north west=2}] (d) {d};
   \draw (d.north west.1) -- ++(-1,1);
 \end{tikzpicture}
+
+%% CASE: boundary on a picture, an error
+%% ERROR: Boundary makes a node a boundary, so it does nothing here
+\begin{tikzpicture}[boundary=none]
+  \node[box] (f) {f};
+  \wires{ f.north = @ }
+\end{tikzpicture}

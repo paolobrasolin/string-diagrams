@@ -62,7 +62,7 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 
 ### Boundaries
 
-- `\node[boundary] (B) {};` makes a boundary. The boundary goes around the picture as it is at that point, unless you set `fit`. You can draw it, fill it and label it with the usual TikZ keys. Write these keys after `boundary`: the `boundary` key removes the stroke, the fill and the size that come before it. Thus, styles for all nodes, for example `every node`, do not change a boundary. It must have a name.
+- `\node[boundary] (B) {};` makes a boundary. The boundary goes around the picture as it is at that point, unless you set `fit`. You can draw it, fill it and label it with the usual TikZ keys. Write these keys after `boundary`: the `boundary` key removes the stroke, the fill and the size that come before it. Thus, styles for all nodes, for example `every node`, do not change a boundary. It must have a name. The `boundary` key has no value, and it is only for a node: on a picture, a scope or a path, it is an error and it does nothing. To make `\wires` commands without a boundary, write `boundary=none` on each command.
 - The margins of a boundary are its `inner xsep` and `inner ysep`. If you do not set them, they are 2.3333em and 1.3333em. The `scale` key does not change them.
 - `every boundary` is a style that `boundary` applies after its own keys. It is empty at first. Set it to style all the boundaries of a picture, a scope or the document, also the boundaries of the `\wires` commands. For example, `every boundary/.style={draw, dashed}` draws all the boundaries, and `every boundary/.style={inner ysep=2em}` makes the loose ends at the top and at the bottom longer.
 - A boundary can have ports, from `ports` or from the `\wires` commands that use them. On a boundary, `box` does nothing. A loose end goes to a port of a boundary as a wire goes to a port of a box: write the port, or write no anchor if the side has one port. A side without ports takes loose ends straight.
@@ -138,6 +138,8 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 - "Keys in brackets after the beginning of `<item>' are ignored: keys begin an item or a value, as in a.north = [red] b.south.": put the keys at the start of the item.
 - "Keys `[<keys>]' begin no wire, so they are ignored.": put a wire after the keys.
 - "This boundary has no name, so nothing can use it: name it, as in \node[boundary] (B) {}.": give the boundary a name.
+- "Boundary makes a node a boundary, so it does nothing here: write it on a node, as in \node[boundary] (B) {}, or on each call, as in \wires[boundary=none]{...}.": `boundary` is on a picture, a scope or a path. Write it on a node, or on each `\wires` command.
+- "Boundary takes no value on a node, not `<value>': write \node[boundary] (B) {}, or boundary=<value> on a call of \wires.": on a node, write `boundary` without a value. The node is still a boundary.
 - "A call takes one of boundary, use boundary and same boundary, so its loose ends are not drawn.": use only one of the three keys.
 - "This call has same boundary, but no call comes before it in this picture, so its loose ends are not drawn.": remove `same boundary` from the first `\wires` command of the picture.
 - "The call before this one has no boundary, so the loose ends of this one, which has same boundary, are not drawn.": correct the boundary of the `\wires` command before it, or remove `same boundary`.

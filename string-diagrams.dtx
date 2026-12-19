@@ -506,7 +506,7 @@
 %
 % \subsection{Boundaries}
 %
-% \begin{function}[added=2026-11-12]{/tikz/boundary}
+% \begin{function}[added=2026-11-12,updated=2026-12-19]{/tikz/boundary}
 %   \begin{syntax}
 %     \cs{node}[boundary, \meta{\TikZ\ keys}] (\meta{name}) \{\};
 %   \end{syntax}
@@ -517,6 +517,8 @@
 %   So styles for all the nodes of a picture, such as \texttt{every node}, don't draw, fill or resize a boundary.
 %   Keys after \texttt{boundary} style it as any node: draw it, fill it, or label it.
 %   It needs a name, so that wires can reach it.
+%   The key takes no value, and works on a node only: on a picture, a scope or a path, it does nothing, and is an error.
+%   For no boundary in a call of \cmd\wires, write \texttt{boundary=none} on the call (see the section on boundaries).
 %
 %   \begin{tcblisting}{example=boundary}
 %     \begin{tikzpicture}
@@ -2875,7 +2877,7 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{/tikz/boundary,/tikz/every boundary,\@@_boundary_key:,\@@_boundary_made:n}
+% \begin{macro}{/tikz/boundary,/tikz/every boundary,\@@_boundary_key:,\@@_boundary_made:n,\l_@@_in_node_bool}
 %   Defines the style of a boundary: around the picture so far, or around the origin if nothing has been drawn yet (as pgf does, it tells an empty picture by its untouched bounds), with the margins that give the loose ends of 0.3.0.
 %   Its keys come after these, so \texttt{fit}, \texttt{inner xsep} and \texttt{inner ysep} change them.
 %   It sets how a boundary looks, as \texttt{box} sets how a box looks: a rectangle without stroke or fill, with the size that \texttt{fit} and the margins give it.
@@ -2885,6 +2887,10 @@
 %   Keys after it come last, as on any node.
 %   On a boundary, \texttt{box} does nothing: up to version 0.5.0, it gave a boundary ports, which \texttt{ports} now gives.
 %   Once the node is made, it is recorded as a boundary, with its picture, unless it has no name, since nothing could then refer to it: \TikZ\ names such a node \texttt{tikz@f@}\meta{number}.
+%   The key works on a node only: on a picture or a scope, \TikZ\ would apply it to every node in it.
+%   \TikZ\ runs \cs{tikz@node@reset@hook} as it starts each node, before \texttt{every node} and the keys of the node, as its \texttt{positioning} and \texttt{chains} libraries rely on: there \cs{l_@@_in_node_bool} becomes true, in the group of the node.
+%   Each picture makes it false again, so that a picture in the text of a node is no node.
+%   Elsewhere the key is an error, and does nothing; a value on a node is an error too, as on \texttt{box}, and the node is still a boundary.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { boundary-name }
   {
@@ -2919,9 +2925,32 @@
 }
 \cs_generate_variant:Nn \@@_boundary_made:n { e }
 \cs_generate_variant:Nn \prop_gput:Nnn { Nne }
+\msg_new:nnn { string-diagrams } { boundary-where }
+  {
+    Boundary~makes~a~node~a~boundary,~so~it~does~nothing~here:~
+    write~it~on~a~node,~as~in~\iow_char:N\\node[boundary]~(B)~\{\},~
+    or~on~each~call,~as~in~\iow_char:N\\wires[boundary=none]\{...\}.
+  }
+\msg_new:nnn { string-diagrams } { boundary-value }
+  {
+    Boundary~takes~no~value~on~a~node,~not~`#1':~
+    write~\iow_char:N\\node[boundary]~(B)~\{\},~or~boundary=#1~on~a~call~of~\iow_char:N\\wires.
+  }
+\bool_new:N \l_@@_in_node_bool
+\pgfutil@g@addto@macro \tikz@node@reset@hook { \bool_set_true:N \l_@@_in_node_bool }
+\AddToHook { cmd/pgfpicture/before } { \bool_set_false:N \l_@@_in_node_bool }
 \tikzset {
-  boundary/.style = { /tikz/string~diagrams/boundary },
-  string~diagrams/boundary/.code = { \@@_boundary_key: },
+  boundary/.default = {},
+  boundary/.style = { /tikz/string~diagrams/boundary = {#1} },
+  string~diagrams/boundary/.default = {},
+  string~diagrams/boundary/.code = {
+    \bool_if:NTF \l_@@_in_node_bool
+      {
+        \tl_if_blank:nF { #1 } { \msg_error:nnn { string-diagrams } { boundary-value } { #1 } }
+        \@@_boundary_key:
+      }
+      { \msg_error:nn { string-diagrams } { boundary-where } }
+  },
   every~boundary/.style = { },
   string~diagrams/every~boundary/.style = { /tikz/every~boundary },
 }

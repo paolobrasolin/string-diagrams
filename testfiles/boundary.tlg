@@ -201,3 +201,81 @@ LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
+============================================================
+TEST 18: boundary on a picture, a scope or a path is an error, and does nothing
+============================================================
+! Package string-diagrams Error: Boundary makes a node a boundary, so it does nothing here: write it on a node, as in \node[boundary] (B) {}, or on each call, as in \wires[boundary=none]{...}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+q 
+0 G 
+0 g 
+-59.77661 -59.77661 119.55322 119.55322 re 
+S 
+Q 
+! Package string-diagrams Error: Boundary makes a node a boundary, so it does nothing here: write it on a node, as in \node[boundary] (B) {}, or on each call, as in \wires[boundary=none]{...}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+q 
+0 G 
+0 g 
+-59.77661 -59.77661 119.55322 119.55322 re 
+S 
+Q 
+! Package string-diagrams Error: Boundary makes a node a boundary, so it does nothing here: write it on a node, as in \node[boundary] (B) {}, or on each call, as in \wires[boundary=none]{...}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+0.0 0.0 m 
+9.96277 0.0 l 
+S 
+! Package string-diagrams Error: Boundary makes a node a boundary, so it does nothing here: write it on a node, as in \node[boundary] (B) {}, or on each call, as in \wires[boundary=none]{...}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+q 
+0 G 
+0 g 
+-59.77661 -59.77661 119.55322 119.55322 re 
+S 
+Q 
+============================================================
+============================================================
+TEST 19: a picture in the text of a node is no node, for boundary
+============================================================
+! Package string-diagrams Error: Boundary makes a node a boundary, so it does nothing here: write it on a node, as in \node[boundary] (B) {}, or on each call, as in \wires[boundary=none]{...}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+p5 is a box: string diagrams box
+p7.north east = (23.533pt, 13.53299pt)
+============================================================
+============================================================
+TEST 20: boundary takes no value on a node, and the node is still a boundary
+============================================================
+! Package string-diagrams Error: Boundary takes no value on a node, not `none': write \node[boundary] (B) {}, or boundary=none on a call of \wires.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+P9.north east = (83.733pt, 73.73299pt)
+============================================================
