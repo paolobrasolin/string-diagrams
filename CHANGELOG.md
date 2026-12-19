@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Say in the manual that "the call on line N" in the error for a port beyond a count that a call gave is the line where that call ends.
 - Say in the manual that only a wire to `@` warns about a node outside the boundary of its call, not a wire to the boundary by its name.
 - Keep a shading or a pattern from the styles for all the nodes of a picture, such as `every node/.style={top color=red}`, off a boundary, as their strokes and fills already are: the boundary of each call was shaded over its diagram, and hid its boxes.
 - Keep the calls of a picture inside a node, as a `\tikz` in a label, apart from those of the picture around it, as TikZ keeps its bounding box apart: such a call made the next `same boundary` of the picture around it an error, "no call comes before it in this picture", and made the call that drew the label warn again about a node outside its boundary.

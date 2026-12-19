@@ -350,7 +350,7 @@
 %
 % Each call of \cmd\wires\ gives counts to the sides whose ports it uses.
 % A side without a count gets the highest number of a port of it in the call, so boxes need no \texttt{ports} key for \cmd\wires.
-% A count never changes: a port beyond it, in a later call, is an error that says where the count came from: \texttt{ports}, or the call that gave it, by its line.
+% A count never changes: a port beyond it, in a later call, is an error that says where the count came from: \texttt{ports}, or the call that gave it, by the line where the call ends.
 % To give a side more ports, set its count with \texttt{ports}.
 % Outside \cmd\wires, a port needs a count already, from \texttt{ports} or from an earlier call: in a label of a port, in a \texttt{to[wire]}, or for a node placed by one of its ports.
 %
