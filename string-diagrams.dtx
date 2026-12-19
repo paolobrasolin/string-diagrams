@@ -2264,7 +2264,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_port_keys_prop,\l_@@_ports_key_int,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
+% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
 %   The ports of nodes, and scratch variables for them.
 %   \begin{itemize}
 %     \item \cs{l_@@_ports_tl} holds the values of the \texttt{ports} key given to the node at hand, each in braces, in their order.
@@ -2290,8 +2290,6 @@
 \tl_new:N \l_@@_port_who_tl
 \tl_new:N \l_@@_port_shape_tl
 \prop_new:N \l_@@_port_sides_prop
-\prop_new:N \l_@@_port_keys_prop
-\int_new:N \l_@@_ports_key_int
 \bool_new:N \l_@@_port_ccw_bool
 \bool_new:N \l_@@_port_flip_bool
 %    \end{macrocode}
@@ -2439,12 +2437,9 @@
       \tl_set:Nn \l_@@_port_who_tl { #3 }
       \@@_if_rectangle_shape:VF \l_@@_port_shape_tl { \@@_geometry:V \l_@@_port_shape_tl }
       \prop_gclear_new:c { g_@@_node \l_@@_node_tl _ports_prop }
-      \prop_clear:N \l_@@_port_sides_prop
-      \prop_clear:N \l_@@_port_keys_prop
-      \int_zero:N \l_@@_ports_key_int
       \tl_map_inline:nn { #2 }
         {
-          \int_incr:N \l_@@_ports_key_int
+          \prop_clear:N \l_@@_port_sides_prop
           \keyval_parse:nnn { \use_none:n } { \@@_ports_keep_item:nn } { ##1 }
         }
     }
@@ -2454,19 +2449,13 @@
   \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_side_int
   \int_compare:nNnTF { \l_@@_port_side_int } > { 0 }
     {
-      \bool_lazy_and:nnTF
-        { \prop_if_in_p:NV \l_@@_port_keys_prop \l_@@_port_side_int }
-        {
-          \int_compare_p:nNn
-            { \prop_item:NV \l_@@_port_keys_prop \l_@@_port_side_int } = { \l_@@_ports_key_int }
-        }
+      \prop_if_in:NVTF \l_@@_port_sides_prop \l_@@_port_side_int
         {
           \msg_error:nneee { string-diagrams } { ports-twice } { \l_@@_port_who_tl }
             { \prop_item:NV \l_@@_port_sides_prop \l_@@_port_side_int } { #1 }
         }
         {
           \prop_put:NVn \l_@@_port_sides_prop \l_@@_port_side_int { #1 }
-          \prop_put:NVV \l_@@_port_keys_prop \l_@@_port_side_int \l_@@_ports_key_int
           \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
           \prop_gput:cVV { g_@@_node \l_@@_node_tl _ports_prop }
             \l_@@_port_side_int \l_@@_port_count_tl
@@ -2478,9 +2467,9 @@
     }
 }
 \cs_generate_variant:Nn \prop_get:NnNTF { NV }
-\cs_generate_variant:Nn \prop_if_in_p:Nn { NV }
+\prg_generate_conditional_variant:Nnn \prop_if_in:Nn { NV } { TF }
 \cs_generate_variant:Nn \prop_item:Nn { NV }
-\cs_generate_variant:Nn \prop_put:Nnn { NVn , NVV }
+\cs_generate_variant:Nn \prop_put:Nnn { NVn }
 \cs_generate_variant:Nn \prop_gput:Nnn { cVV }
 \cs_generate_variant:Nn \msg_error:nnnnn { nneee }
 \cs_new:Nn \@@_side_reason:nnn
