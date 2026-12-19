@@ -4223,9 +4223,11 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}[TF]{\@@_parse_if_name:n}
+% \begin{macro}[TF]{\@@_parse_if_name:n,\@@_if_group:n}
 %   Tests whether a piece of the list of wires, once its keys are peeled, can be a name: a node, an anchor, or both.
 %   A piece with a comma, an equals sign or braces in it is a group in braces where a name belongs, such as \texttt{\{b.south, c.south\}} in a list of targets, which has no beginning to share: it is reported.
+%   \cmd{\@@_if_group:n} tells, with a regular expression, which matches these as characters of any category code, and braces as tokens of the categories of groups.
+%   Regular expressions are slow, and nearly every piece is a name, so it runs it only on a piece whose string has a comma, an equals sign or a left brace.
 %   A blank piece is not a name either, silently, like an empty item of a list.
 %   A piece with a parenthesis is a part of a coordinate, as \texttt{(1} and \texttt{2)} of \texttt{(1,2)}, which the commas of the list split: it is reported too, since no node name has one.
 %    \begin{macrocode}
@@ -4242,7 +4244,7 @@
   }
 \prg_new_protected_conditional:Nnn \@@_parse_if_name:n { T, F, TF }
   {
-    \regex_match:NnTF \c_@@_group_regex { #1 }
+    \@@_if_group:nTF { #1 }
       {
         \msg_error:nnn { string-diagrams } { group-without-beginning } { #1 }
         \prg_return_false:
@@ -4254,6 +4256,20 @@
             \prg_return_false:
           }
           { \tl_if_blank:nTF { #1 } { \prg_return_false: } { \prg_return_true: } }
+      }
+  }
+\prg_new_protected_conditional:Nnn \@@_if_group:n { TF }
+  {
+    \str_if_in:nnTF { #1 } { , }
+      { \regex_match:NnTF \c_@@_group_regex { #1 } { \prg_return_true: } { \prg_return_false: } }
+      {
+        \str_if_in:nnTF { #1 } { = }
+          { \regex_match:NnTF \c_@@_group_regex { #1 } { \prg_return_true: } { \prg_return_false: } }
+          {
+            \exp_args:Nno \str_if_in:nnTF { #1 } { \c_left_brace_str }
+              { \regex_match:NnTF \c_@@_group_regex { #1 } { \prg_return_true: } { \prg_return_false: } }
+              { \prg_return_false: }
+          }
       }
   }
 \prg_new_protected_conditional:Nnn \@@_if_parenthesis:n { TF }

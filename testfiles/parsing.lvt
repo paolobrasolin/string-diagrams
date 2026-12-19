@@ -223,6 +223,12 @@
   \MAP{a = { {north, south} = b.south }}
 }
 
+% NOTE: the string of the control symbol \, has a comma, that of \= an equals sign, and that of \{ a brace, but none of them is a character that makes a group: the regular expression decides, so these are names.
+\TEST{a name with a control symbol of a comma, an equals sign or a brace is a name}{
+  \MAP{a\,b.north = c\=d.south}
+  \MAP{e\{f.north = g.south}
+}
+
 \TEST{keys followed by nothing are an error}{
   \MAP{[red]}
   \MAP{[red] = b.south}

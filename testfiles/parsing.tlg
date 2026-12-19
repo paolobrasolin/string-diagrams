@@ -366,7 +366,13 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 35: keys followed by nothing are an error
+TEST 35: a name with a control symbol of a comma, an equals sign or a brace is a name
+============================================================
+[] [a\,b].[north] -- [c\=d].[south]
+[] [e\{f].[north] -- [g].[south]
+============================================================
+============================================================
+TEST 36: keys followed by nothing are an error
 ============================================================
 ! Package string-diagrams Error: Keys `[red]' begin no wire, so they are ignored.
 Type <return> to continue.
@@ -419,7 +425,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 36: a closing bracket without its opening one is an error
+TEST 37: a closing bracket without its opening one is an error
 ============================================================
 ! Package string-diagrams Error: A `]' in the wires has no matching `[', so the rest of the list is ignored.
 Type <return> to continue.
@@ -440,25 +446,25 @@ If that doesn't work, type X <return> to quit.
 [] [c].[north] -- [d].[south]
 ============================================================
 ============================================================
-TEST 37: spaces around a dot belong to the node and the anchor
+TEST 38: spaces around a dot belong to the node and the anchor
 ============================================================
 [] [a ].[ north] -- [b ].[ south]
 ============================================================
 ============================================================
-TEST 38: a node name ends at the first dot
+TEST 39: a node name ends at the first dot
 ============================================================
 [] [x].[y.north] -- [b].[south]
 [] [a].[] -- [b].[south]
 ============================================================
 ============================================================
-TEST 39: the boundary is a node like any other
+TEST 40: the boundary is a node like any other
 ============================================================
 [] [@].[west] -- [a].[west]
 [] [a].[east] -- [@].[east]
 [] [a].[north] -- [@].[north]
 ============================================================
 ============================================================
-TEST 40: blank lines among the wires are ignored, in groups too
+TEST 41: blank lines among the wires are ignored, in groups too
 ============================================================
 q 
 -5.08101 10.16203 m 
@@ -472,7 +478,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 41: a coordinate as a wire end is an error
+TEST 42: a coordinate as a wire end is an error
 ============================================================
 ! Package string-diagrams Error: `(10pt' has a parenthesis, so it is ignored: wires go between nodes, not coordinates such as (1,2). Name the place, as in \path (1,2) coordinate (c); and wire c.
 Type <return> to continue.
@@ -497,7 +503,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 42: parentheses in keys and labels are fine
+TEST 43: parentheses in keys and labels are fine
 ============================================================
 q 
 q 
@@ -510,7 +516,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 43: wires outside a picture are one error
+TEST 44: wires outside a picture are one error
 ============================================================
 ! Package string-diagrams Error: \wires draws in a picture of TikZ only, so it does nothing here: use it in a tikzpicture.
 Type <return> to continue.
