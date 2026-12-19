@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-19
+
+Wires now attach to nodes of any shape of TikZ, at any anchor on their border, and leave it square, on rotated nodes too. The new `ports` key opens ports on the sides of boxes and of many other shapes, and calls of `\wires` count the ports they use. So boxes need no counts, and the counts of `box`, as in `box=1/0/1/0`, are gone: an error says what to write instead. Boundaries of any shape now hold their nodes.
+
 ### Added
 
 - Let wires start and end at any anchor on the border of a node, of any shape of TikZ: an angle, as in `s.30`, or an anchor of the shape, as the `apex` of an `isosceles triangle`. A wire leaves the border square, and leaves a corner along the line halfway between its two sides (#19).
@@ -153,7 +157,8 @@ Loose ends are now ordinary wires to the boundary of the picture, a node called 
 
 - Initial version.
 
-[unreleased]: https://github.com/paolobrasolin/string-diagrams/compare/v0.5.0...HEAD
+[unreleased]: https://github.com/paolobrasolin/string-diagrams/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/paolobrasolin/string-diagrams/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/paolobrasolin/string-diagrams/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/paolobrasolin/string-diagrams/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/paolobrasolin/string-diagrams/compare/v0.2.1...v0.3.0
