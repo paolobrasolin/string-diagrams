@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Say in the manual that only a wire to `@` warns about a node outside the boundary of its call, not a wire to the boundary by its name.
 - Keep a shading or a pattern from the styles for all the nodes of a picture, such as `every node/.style={top color=red}`, off a boundary, as their strokes and fills already are: the boundary of each call was shaded over its diagram, and hid its boxes.
 - Keep the calls of a picture inside a node, as a `\tikz` in a label, apart from those of the picture around it, as TikZ keeps its bounding box apart: such a call made the next `same boundary` of the picture around it an error, "no call comes before it in this picture", and made the call that drew the label warn again about a node outside its boundary.
 - Expand the values of the keys of the package when they are given, as TikZ expands names, so that the variable of a `\foreach` works there: `ports={\s=2}` named no side, and then broke every later port `north.2` of the document with "Undefined control sequence"; `port order=\o`, `wire flow=\f`, `box math=\v` and `same boundary=\v` were errors that quoted the variable; and `beside` or `beyond` in `label={[beside]\s.1:…}` or a `pin` did nothing.

@@ -633,7 +633,7 @@
 % Boundaries fit their own nodes, so two of them side by side can differ in height: set a \texttt{minimum height} in their keys.
 % A \texttt{fill} in the keys of a boundary would cover its nodes, which come first: fill it behind them, with the \texttt{backgrounds} library of \TikZ.
 %
-% A node wired to the boundary of a call that doesn't hold it gets a warning: its wires to \texttt{@} face out, as the next section says.
+% A node wired to \texttt{@} in a call whose boundary doesn't hold it gets a warning: those wires face out, as the next section says.
 %
 % \subsection{Nodes inside nodes}
 %
@@ -917,7 +917,7 @@
 %     Give it angles, as in \texttt{f = [out=60, in=120, looseness=2.5] f}.
 %   \item \emph{Nodes drawn late.}
 %     A boundary doesn't grow, so a node drawn after it can stick out of it.
-%     A call that wires such a node to the boundary gets a warning, and the wires to \texttt{@} face out.
+%     A call that wires such a node to \texttt{@} gets a warning, and those wires face out.
 %   \item \emph{Scaled pictures.}
 %     The \texttt{scale} key moves nodes closer or apart, but the margins of a boundary are paddings, which don't scale: loose ends keep their length.
 %     For other margins, set them in \texttt{every boundary}, or in the keys of a boundary, as in \texttt{boundary=\{inner xsep=1em\}}.
