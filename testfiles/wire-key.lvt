@@ -81,6 +81,25 @@
   }
 }
 
+% NOTE: B holds c and d, and its only north port lies at its north anchor, which the wire key resolves for itself: the second edge still starts at B.north.1.
+\TEST{edges from a port of a node that holds their targets all start at the port}{
+  \PICTURE{
+    \node[box, ports={north=1}, minimum size=400pt, inner sep=0pt, outer sep=0pt] (B) at (0pt,0pt) {};
+    \node[box, ports={north=1}, square] (c) at (-100pt,0pt) {};
+    \node[box, ports={north=1}, square] (d) at (100pt,0pt) {};
+    \LOG{\path (B.north.1) edge[wire] (c.north.1) edge[wire] (d.north.1);}
+  }
+}
+
+% NOTE: a wire to a side of a node that holds its start reaches the side straight across, at a point, even right under the anchor of the side: a wire after it starts at that point.
+\TEST{a wire right after one that reaches a side across starts at a point, which is an error}{
+  \PICTURE{
+    \node[box, minimum size=400pt, inner sep=0pt, outer sep=0pt] (B) at (0pt,0pt) {};
+    \node[box, ports={north=1}, square] (e) at (0pt,0pt) {};
+    \LOG{\draw (e.north.1) to[wire] (B.north) to[wire] (B.east);}
+  }
+}
+
 \TEST{wires in a foreach inside a path}{
   \PICTURE{
     \node[box, ports={north=2}, square] (a) at (0pt,0pt) {};

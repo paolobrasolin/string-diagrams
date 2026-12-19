@@ -659,7 +659,7 @@
 %
 % \subsection{The wire key}
 %
-% \begin{function}[added=2026-11-11,updated=2026-11-29]{/tikz/wire,/tikz/every wire}
+% \begin{function}[added=2026-11-11,updated=2026-12-19]{/tikz/wire,/tikz/every wire}
 %   \begin{syntax}
 %     \cs{draw} (\meta{node}.\meta{anchor}) to[wire] (\meta{node}.\meta{anchor});
 %     \cs{path} (\meta{node}.\meta{anchor}) edge[wire] (\meta{node}.\meta{anchor});
@@ -3795,13 +3795,14 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_wire_bool,\l_@@_wire_drawn_bool,\l_@@_start_moved_bool,\l_@@_given_target_tl,\s_@@_auto}
-%   Scratch variables for the \texttt{wire} key: whether the to path at hand is a wire, whether it is drawn, whether its start moves, and its target as \TikZ\ gave it; and the scan mark that stands for the angles the key computes.
+% \begin{variable}{\l_@@_wire_bool,\l_@@_wire_drawn_bool,\l_@@_start_moved_bool,\l_@@_given_target_tl,\l_@@_wire_anchors_int,\s_@@_auto}
+%   Scratch variables for the \texttt{wire} key: whether the to path at hand is a wire, whether it is drawn, whether its start moves, its target as \TikZ\ gave it, and the count of recorded anchors as the wire begins; and the scan mark that stands for the angles the key computes.
 %    \begin{macrocode}
 \bool_new:N \l_@@_wire_bool
 \bool_new:N \l_@@_wire_drawn_bool
 \bool_new:N \l_@@_start_moved_bool
 \tl_new:N \l_@@_given_target_tl
+\int_new:N \l_@@_wire_anchors_int
 \scan_new:N \s_@@_auto
 %    \end{macrocode}
 % \end{variable}
@@ -3835,9 +3836,13 @@
 %       Such a wire becomes a move to its target, so that the path goes on.
 %       If the target is on a node that doesn't exist, it becomes nothing, since \TikZ\ would report the node again.
 %       Its labels, the nodes \TikZ\ would place along it, are dropped.
+%     \item \emph{Own anchors.}
+%       The anchors that the code resolves itself are recorded as any other (see \cmd{\@@_record_anchor:nn}), and one can lie where the start of the path does, as the \texttt{north} of a node at its only north port.
+%       So \cmd{\@@_wire:} drops them as it ends, and the next edge of the path finds its start among the anchors that \TikZ\ resolved.
 %   \end{itemize}
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_wire: {
+  \int_set_eq:NN \l_@@_wire_anchors_int \g_@@_anchors_int
   \prop_clear:N \l_@@_angles_prop
   \bool_set_false:N \l_@@_end_missing_bool
   \bool_set_false:N \l_@@_start_moved_bool
@@ -3865,6 +3870,7 @@
       \tl_set:Nn \tikztostart { 0pt , 0pt }
       \tl_set:Nn \tikztotarget { 0pt , 0pt }
     }
+  \int_gset_eq:NN \g_@@_anchors_int \l_@@_wire_anchors_int
 }
 \cs_new_protected:Nn \@@_wire_ends: {
   \@@_point_of_end:VVNN \l_@@_start_node_tl \l_@@_start_anchor_tl

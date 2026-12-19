@@ -101,7 +101,36 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 9: wires in a foreach inside a path
+TEST 9: edges from a port of a node that holds their targets all start at the port
+============================================================
+q 
+0.0 199.25537 m 
+0.0 132.37056 -99.62769 126.6614 -99.62769 59.77661 c 
+S 
+Q 
+q 
+0.0 199.25537 m 
+0.0 132.37056 99.62769 126.6614 99.62769 59.77661 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 10: a wire right after one that reaches a side across starts at a point, which is an error
+============================================================
+! Package string-diagrams Error: Wire end `(0.0pt,200.0pt)' is not an anchor of a node, so the wire is not drawn: wires go between anchors, as in (f.north) to[wire] (g.south).
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+0.0 59.77661 m 
+0.0 114.16925 0.0 144.86272 0.0 199.25537 c 
+199.25537 0.0 m 
+S 
+============================================================
+============================================================
+TEST 11: wires in a foreach inside a path
 ============================================================
 -29.8883 59.77661 m 
 -29.8883 109.70135 69.73938 89.554 69.73938 139.47876 c 
@@ -110,7 +139,7 @@ TEST 9: wires in a foreach inside a path
 S 
 ============================================================
 ============================================================
-TEST 10: wires in a shifted or scaled scope are drawn as without it
+TEST 12: wires in a shifted or scaled scope are drawn as without it
 ============================================================
 0.0 59.77661 m 
 0.0 109.70135 99.62769 89.554 99.62769 139.47876 c 
@@ -125,14 +154,14 @@ S
 S 
 ============================================================
 ============================================================
-TEST 11: keys after wire override its angles
+TEST 13: keys after wire override its angles
 ============================================================
 0.0 59.77661 m 
 49.92474 59.77661 99.62769 89.554 99.62769 139.47876 c 
 S 
 ============================================================
 ============================================================
-TEST 12: bend left and bend right bend a wire between its ends
+TEST 14: bend left and bend right bend a wire between its ends
 ============================================================
 0.0 59.77661 m 
 18.1671 106.27524 50.27515 131.96248 99.62769 139.47876 c 
@@ -168,7 +197,7 @@ If that doesn't work, type X <return> to quit.
 S 
 ============================================================
 ============================================================
-TEST 13: every wire styles the stroke of an edge, not of a to path
+TEST 15: every wire styles the stroke of an edge, not of a to path
 ============================================================
 0.0 59.77661 m 
 0.0 109.70135 99.62769 89.554 99.62769 139.47876 c 
@@ -184,7 +213,7 @@ Q
 Q 
 ============================================================
 ============================================================
-TEST 14: a wire leaves the anchor written, of two in the same place
+TEST 16: a wire leaves the anchor written, of two in the same place
 ============================================================
 59.77661 0.0 m 
 5.38396 0.0 59.77661 85.0861 59.77661 139.47876 c 
@@ -195,14 +224,14 @@ S
 S 
 ============================================================
 ============================================================
-TEST 15: a wire between nodes with spaces in their names
+TEST 17: a wire between nodes with spaces in their names
 ============================================================
 0.0 59.77661 m 
 0.0 109.70135 99.62769 89.554 99.62769 139.47876 c 
 S 
 ============================================================
 ============================================================
-TEST 16: a wire from a point is an error
+TEST 18: a wire from a point is an error
 ============================================================
 ! Package string-diagrams Error: Wire end `(0.0pt,0.0pt)' is not an anchor of a node, so the wire is not drawn: wires go between anchors, as in (f.north) to[wire] (g.south).
 Type <return> to continue.
@@ -216,7 +245,7 @@ If that doesn't work, type X <return> to quit.
 S 
 ============================================================
 ============================================================
-TEST 17: a wire to a computed point is an error
+TEST 19: a wire to a computed point is an error
 ============================================================
 ! Package string-diagrams Error: Wire end `(0.0pt,160.0pt)' is not an anchor of a node, so the wire is not drawn: wires go between anchors, as in (f.north) to[wire] (g.south).
 Type <return> to continue.
@@ -240,7 +269,7 @@ If that doesn't work, type X <return> to quit.
 S 
 ============================================================
 ============================================================
-TEST 18: a wire to a coordinate is an error
+TEST 20: a wire to a coordinate is an error
 ============================================================
 ! Package string-diagrams Error: Wire end `(1,2)' is not an anchor of a node, so the wire is not drawn: wires go between anchors, as in (f.north) to[wire] (g.south).
 Type <return> to continue.
@@ -264,7 +293,7 @@ If that doesn't work, type X <return> to quit.
 S 
 ============================================================
 ============================================================
-TEST 19: a wire to a node that doesn't exist raises one error
+TEST 21: a wire to a node that doesn't exist raises one error
 ============================================================
 ! Package string-diagrams Error: Wire end `nowhere.south' is on a node that doesn't exist, so the wire is not drawn.
 Type <return> to continue.
@@ -288,7 +317,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 20: a wire from a node that doesn't exist raises one error
+TEST 22: a wire from a node that doesn't exist raises one error
 ============================================================
 ! Package pgf Error: No shape named `nowhere' is known.
 See the pgf package documentation for explanation.
@@ -312,7 +341,7 @@ l. ...}
 S 
 ============================================================
 ============================================================
-TEST 21: a wire from an anchor that isn't on the border is an error
+TEST 23: a wire from an anchor that isn't on the border is an error
 ============================================================
 ! Package string-diagrams Error: Wire end `a.center' is not on the border of its node, so the wire is not drawn: wires end on the border, as at north, north east, a port or an angle.
 Type <return> to continue.
@@ -326,7 +355,7 @@ If that doesn't work, type X <return> to quit.
 S 
 ============================================================
 ============================================================
-TEST 22: a wire from or to a node without anchor takes the side it faces
+TEST 24: a wire from or to a node without anchor takes the side it faces
 ============================================================
 0.0 59.77661 m 
 0.0 109.70135 99.62769 89.554 99.62769 139.47876 c 
@@ -336,7 +365,7 @@ S
 S 
 ============================================================
 ============================================================
-TEST 23: a wire with two wrong ends raises an error for each
+TEST 25: a wire with two wrong ends raises an error for each
 ============================================================
 ! Package string-diagrams Error: Wire end `a.center' is not on the border of its node, so the wire is not drawn: wires end on the border, as at north, north east, a port or an angle.
 Type <return> to continue.
@@ -356,7 +385,7 @@ If that doesn't work, type X <return> to quit.
 S 
 ============================================================
 ============================================================
-TEST 24: a wire that isn't drawn has no labels
+TEST 26: a wire that isn't drawn has no labels
 ============================================================
 ! Package string-diagrams Error: Wire end `a.center' is not on the border of its node, so the wire is not drawn: wires end on the border, as at north, north east, a port or an angle.
 Type <return> to continue.
@@ -416,7 +445,7 @@ Q
 S 
 ============================================================
 ============================================================
-TEST 25: outside wires @ is no node
+TEST 27: outside wires @ is no node
 ============================================================
 ! Package string-diagrams Error: Wire end `@.north' is on a node that doesn't exist, so the wire is not drawn.
 Type <return> to continue.
@@ -438,7 +467,7 @@ l. ...}
 S 
 ============================================================
 ============================================================
-TEST 26: anchors of earlier pictures are forgotten
+TEST 28: anchors of earlier pictures are forgotten
 ============================================================
 ! Package string-diagrams Error: Wire end `(0.0pt,60.0pt)' is not an anchor of a node, so the wire is not drawn: wires go between anchors, as in (f.north) to[wire] (g.south).
 Type <return> to continue.
@@ -452,7 +481,7 @@ If that doesn't work, type X <return> to quit.
 S 
 ============================================================
 ============================================================
-TEST 27: a picture nested between the start of a wire and its key
+TEST 29: a picture nested between the start of a wire and its key
 ============================================================
 q 
 0 G 
@@ -469,7 +498,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 28: a wire to an anchor its node doesn't have is an error
+TEST 30: a wire to an anchor its node doesn't have is an error
 ============================================================
 ! Package string-diagrams Error: Node `b' has no anchor `northh', so the wire is not drawn.
 Type <return> to continue.
@@ -491,7 +520,7 @@ If that doesn't work, type X <return> to quit.
 S 
 ============================================================
 ============================================================
-TEST 29: a wire from an anchor its node doesn't have is an error
+TEST 31: a wire from an anchor its node doesn't have is an error
 ============================================================
 ! Package PGF Math Error: Unknown function `northh' (in 'northh').
 See the PGF Math package documentation for explanation.
