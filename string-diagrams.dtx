@@ -825,10 +825,13 @@
 %
 % The package works in documents with the tagging of \LaTeX\ on, as with \cs{DocumentMetadata}\texttt{\{tagging=on\}}: it is tested with \LaTeX\ 2025-11-01.
 % The math that a box puts its label in has no tags of its own.
-% \LaTeX\ marks a picture as decoration unless you describe it, with the \texttt{alt} key that it adds to \TikZ\ in such documents:
+% In such documents, \LaTeX\ adds keys to \TikZ\ that say how to tag a picture.
+% Without them, it marks the drawing as decoration, but tags the texts of the nodes, as the labels of boxes and wires, as text of the paragraph.
+% To tag the picture as a figure, describe it with the \texttt{alt} key:
 % \begin{verbatim}
 % \begin{tikzpicture}[alt={f, then g, as a string diagram}]
 % \end{verbatim}
+% To mark all of the picture as decoration, use the \texttt{artifact} key.
 %
 % \subsection{Long names of the keys}
 %
