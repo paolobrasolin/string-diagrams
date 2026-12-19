@@ -1250,16 +1250,7 @@
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_onto_border:nn {
   \pgfpointanchor { #1 } { #2 }
-  \fp_set:Nn \l_@@_theta_fp
-    {
-      atand ( \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } ,
-              \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } )
-    }
-  \fp_set:Nn \l_@@_radius_fp
-    {
-      sqrt ( ( \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } ) ^ 2
-           + ( \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } ) ^ 2 )
-    }
+  \@@_polar:nn { \pgf@x } { \pgf@y }
   \fp_set:Nn \l_@@_ux_fp { - sind ( \l_@@_theta_fp ) }
   \fp_set:Nn \l_@@_uy_fp { cosd ( \l_@@_theta_fp ) }
   \pgf@x = \l_@@_x_dim
@@ -1441,7 +1432,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_outline_angle:Nnn,\@@_outline_angle_compute:Nnn,\@@_outline_angle_border:Nnn,\@@_border_point:nn,\@@_outline_normal:Nn}
+% \begin{macro}{\@@_outline_angle:Nnn,\@@_outline_angle_compute:Nnn,\@@_outline_angle_border:Nnn,\@@_border_point:nn,\@@_polar:nn,\@@_outline_normal:Nn}
 %   Calculates the angle at which a wire leaves an anchor of a node outwards: square to the border of the node at the anchor, as drawn on the page.
 %   An end that faces inwards turns this angle round (see \cmd{\@@_wire:}).
 %   \begin{itemize}
@@ -1465,6 +1456,7 @@
 %   \end{itemize}
 %   The angle is rounded to a degree, as the angles of names are whole degrees.
 %   Each end of a wire is checked before its angle is used, so the angles of the current wire are kept in \cs{l_@@_angles_prop}, which \cmd{\@@_wire:} empties.
+%   \cmd{\@@_polar:nn} sets \cs{l_@@_theta_fp} and \cs{l_@@_radius_fp} to the direction and the distance of a point, given by its two coordinates, from the center of the node in \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim}; \cmd{\@@_border_point:nn} then finds the border along that direction, turned by an angle.
 %   \begin{arguments}
 %     \item token list variable
 %     \item node
@@ -1502,16 +1494,7 @@
     < { 0.1pt }
     { \@@_anchor_to_angle:Nn #1 { #3 } }
     {
-      \fp_set:Nn \l_@@_theta_fp
-        {
-          atand ( \dim_to_fp:n { \l_@@_py_dim - \l_@@_cy_dim } ,
-                  \dim_to_fp:n { \l_@@_px_dim - \l_@@_cx_dim } )
-        }
-      \fp_set:Nn \l_@@_radius_fp
-        {
-          sqrt ( ( \dim_to_fp:n { \l_@@_py_dim - \l_@@_cy_dim } ) ^ 2
-               + ( \dim_to_fp:n { \l_@@_px_dim - \l_@@_cx_dim } ) ^ 2 )
-        }
+      \@@_polar:nn { \l_@@_px_dim } { \l_@@_py_dim }
       \@@_border_point:nn { #2 } { 0 }
       \dim_compare:nNnTF
         { \dim_abs:n { \pgf@x - \l_@@_px_dim } + \dim_abs:n { \pgf@y - \l_@@_py_dim } }
@@ -1530,6 +1513,18 @@
             { \fp_eval:n { \l_@@_theta_fp + #2 } }
             { \fp_eval:n { \l_@@_radius_fp } pt }
         }
+    }
+}
+\cs_new_protected:Nn \@@_polar:nn {
+  \fp_set:Nn \l_@@_theta_fp
+    {
+      atand ( \dim_to_fp:n { #2 - \l_@@_cy_dim } ,
+              \dim_to_fp:n { #1 - \l_@@_cx_dim } )
+    }
+  \fp_set:Nn \l_@@_radius_fp
+    {
+      sqrt ( ( \dim_to_fp:n { #2 - \l_@@_cy_dim } ) ^ 2
+           + ( \dim_to_fp:n { #1 - \l_@@_cx_dim } ) ^ 2 )
     }
 }
 \cs_new_protected:Nn \@@_outline_normal:Nn {
