@@ -1392,6 +1392,7 @@
 %     \item \emph{The node.} Its \texttt{east} anchor lies right of its center, at the same height, and its \texttt{north} anchor above it, in line; on a circle, both at the same distance.
 %   \end{itemize}
 %   It reads the center of the node from \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim}.
+%   A wire asks it several times under the same transformation, so the test of the picture keeps its answer, in \cs{g_@@_plain_bool}, for the four entries that turn, mirror and scale that it saw last, in \cs{g_@@_plain_entries_tl}.
 %   \begin{arguments}
 %     \item node
 %   \end{arguments}
@@ -1399,6 +1400,8 @@
 \tl_new:N \l_@@_shape_tl
 \dim_new:N \l_@@_ex_dim
 \dim_new:N \l_@@_ey_dim
+\tl_new:N \g_@@_plain_entries_tl
+\bool_new:N \g_@@_plain_bool
 \prg_new_protected_conditional:Nnn \@@_if_plain:n { TF , F }
   {
     \tl_set:Ne \l_@@_shape_tl { \cs_if_exist_use:c { pgf@sh@ns@ #1 } }
@@ -1411,11 +1414,22 @@
       {
         \pgfgettransformentries
           \l_@@_ma_tl \l_@@_mb_tl \l_@@_mc_tl \l_@@_md_tl \l_@@_mx_tl \l_@@_my_tl
-        \fp_compare:nTF
+        \str_if_eq:eeF
+          { \l_@@_ma_tl / \l_@@_mb_tl / \l_@@_mc_tl / \l_@@_md_tl }
+          { \g_@@_plain_entries_tl }
           {
-            abs ( \l_@@_mb_tl ) < 0.00001 && abs ( \l_@@_mc_tl ) < 0.00001
-            && abs ( \l_@@_ma_tl - \l_@@_md_tl ) < 0.00001 && \l_@@_ma_tl > 0
+            \tl_gset:Ne \g_@@_plain_entries_tl
+              { \l_@@_ma_tl / \l_@@_mb_tl / \l_@@_mc_tl / \l_@@_md_tl }
+            \bool_gset:Nn \g_@@_plain_bool
+              {
+                \fp_compare_p:n
+                  {
+                    abs ( \l_@@_mb_tl ) < 0.00001 && abs ( \l_@@_mc_tl ) < 0.00001
+                    && abs ( \l_@@_ma_tl - \l_@@_md_tl ) < 0.00001 && \l_@@_ma_tl > 0
+                  }
+              }
           }
+        \bool_if:NTF \g_@@_plain_bool
           {
             \pgfpointanchor { #1 } { east }
             \dim_set:Nn \l_@@_ex_dim { \pgf@x }
