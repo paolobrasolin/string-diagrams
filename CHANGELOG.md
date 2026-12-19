@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Report a port of a box that no box before it had, such as the first `north.1` of a document asked of a box without ports, with the error of the package, in place of the error of pgf about an unknown function `north`.
 - Place the ports of boxes exactly: at -40pt, not -40.00122pt.
+- Read the value of `same boundary`: `same boundary=false` leaves the call its own boundary, in place of sharing the one of the call before, and a value other than `true` or `false` is an error, "same boundary is true or false, not `<value>', so it is left as it was" (#36).
 
 ## [0.5.0] - 2026-11-26
 

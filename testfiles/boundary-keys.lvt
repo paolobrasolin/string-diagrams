@@ -191,6 +191,22 @@
   }
 }
 
+% NOTE: b40 is outside the boundary of the first call, so a call on it that shares that boundary warns that it is not inside.
+\TEST{same boundary takes true or false: false leaves the call its own boundary, and another value is an error}{
+  \PICTURE{
+    \node[box, ports={north=1, south=1}, square] (a40) at (0pt,0pt) {};
+    \node[box, ports={north=1, south=1}, square] (b40) at (200pt,50pt) {};
+    \LOG{\wires{a40.north.1 = @}}
+    \LOG{\wires[same boundary=true]{b40.north.1 = @}}
+    \TYPE{-- false, and a value that is neither, give the call its own boundary:}
+    \LOG{\wires[same boundary=false]{b40.north.1 = @}}
+    \LOG{\wires[same boundary=banana]{b40.south.1 = @}}
+    \TYPE{-- the last value counts, and false is no second boundary key:}
+    \LOG{\wires[same boundary, same boundary=false]{b40.north.1 = @}}
+    \LOG{\wires[same boundary=false, boundary={draw}]{b40.south.1 = @}}
+  }
+}
+
 \TEST{same boundary after a call whose boundary failed is an error}{
   \PICTURE{
     \node[box, ports={north=1, south=1}, square] (a21) at (0pt,0pt) {};

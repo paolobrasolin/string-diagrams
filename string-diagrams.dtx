@@ -590,12 +590,14 @@
 %
 % \end{function}
 %
-% \begin{function}[added=2026-11-25]{same boundary}
+% \begin{function}[added=2026-11-25,updated=2026-12-18]{same boundary}
 %   \begin{syntax}
 %     \cs{wires}[same boundary]\marg{wires}
+%     \cs{wires}[same boundary=\meta{boolean}]\marg{wires}
 %   \end{syntax}
 %
 %   This key gives a call the boundary of the call before it in the picture, whatever that was.
+%   It takes \texttt{true} or \texttt{false}, and is \texttt{true} without a value: \texttt{false} leaves the call its own boundary.
 %   Use it to style the wires of one diagram in several calls, so that their loose ends line up.
 %   The boundary doesn't grow: it holds the nodes of the first call, so it must hold the nodes of the later calls too.
 %   On the first call of a picture, the key is an error.
@@ -4473,7 +4475,8 @@
 % \end{variable}
 %
 % \begin{macro}{\@@_call_keys:n,\@@_call_key:n,\@@_call_key:nn}
-%   Reads the keys of a call: \texttt{boundary}, alone, with keys, or \texttt{none}, \texttt{use boundary} and \texttt{same boundary} choose its boundary, and the others go to its wires.
+%   Reads the keys of a call: \texttt{boundary}, alone, with keys, or \texttt{none}, \texttt{use boundary} and \texttt{same boundary}, alone, \texttt{true} or \texttt{false}, choose its boundary, and the others go to its wires.
+%   Another value of \texttt{same boundary} is an error, and leaves it as it was.
 %   More than one of these keys is an error, and the call then has no boundary to draw its loose ends to.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { boundary-twice }
@@ -4518,6 +4521,8 @@
       \tl_put_right:Nn \l_@@_call_keys_tl { #1 }
     }
 }
+\msg_new:nnn { string-diagrams } { same-boundary-value }
+  { same~boundary~is~true~or~false,~not~`#1',~so~it~is~left~as~it~was. }
 \cs_new_protected:Nn \@@_call_key:nn {
   \str_case:nnF { #1 }
     {
@@ -4537,7 +4542,15 @@
           \tl_set:Nn \l_@@_call_mode_tl { use }
           \tl_set:Nn \l_@@_boundary_name_tl { #2 }
         }
-      { same~boundary } { \bool_set_true:N \l_@@_given_same_bool }
+      { same~boundary }
+        {
+          \str_case:nnF { #2 }
+            {
+              { true } { \bool_set_true:N \l_@@_given_same_bool }
+              { false } { \bool_set_false:N \l_@@_given_same_bool }
+            }
+            { \msg_error:nnn { string-diagrams } { same-boundary-value } { #2 } }
+        }
     }
     {
       \tl_if_empty:NF \l_@@_call_keys_tl { \tl_put_right:Nn \l_@@_call_keys_tl { , } }
