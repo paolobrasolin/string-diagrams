@@ -1,12 +1,7 @@
 This is a generated file for the l3build validation system.
 Don't change this file in any respect.
 ============================================================
-TEST 1: intersection of a vertical and a horizontal line
-============================================================
-(1pt, 2pt) |- (4pt, 8pt) = (1.0pt, 8.0pt)
-============================================================
-============================================================
-TEST 2: a box without ports has only the anchors of a rectangle
+TEST 1: a box without ports has only the anchors of a rectangle
 ============================================================
 a.north west = (-60.0pt, 60.0pt)
 a.north = (0.0pt, 60.0pt)
@@ -35,7 +30,7 @@ If that doesn't work, type X <return> to quit.
 a.north.1 = (0.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 3: ports are spread evenly along each side
+TEST 2: ports are spread evenly along each side
 ============================================================
 a.north.1 = (0.0pt, 60.0pt)
 a.east.1 = (60.0pt, 30.0pt)
@@ -49,14 +44,14 @@ a.west.3 = (-60.0pt, -15.0pt)
 a.west.4 = (-60.0pt, -45.0pt)
 ============================================================
 ============================================================
-TEST 4: port counts are truncated to integers
+TEST 3: port counts are truncated to integers
 ============================================================
 a.north.1 = (-30.0pt, 60.0pt)
 a.east.1 = (60.0pt, 0.0pt)
 a.south.1 = (-40.0pt, -60.0pt)
 ============================================================
 ============================================================
-TEST 5: port counts set on a picture are an error, and reach no node
+TEST 4: port counts set on a picture are an error, and reach no node
 ============================================================
 ! Package string-diagrams Error: Ports opens ports on a node, so it does nothing here: write it on a node, or in every box for all the boxes of a picture, as in every box/.style={ports={north=1}}.
 Type <return> to continue.
@@ -83,7 +78,7 @@ If that doesn't work, type X <return> to quit.
 b.north.1 = (0.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 6: the box shape alone has no ports
+TEST 5: the box shape alone has no ports
 ============================================================
 ! Package string-diagrams Error: Node `a' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
 Type <return> to continue.
@@ -119,19 +114,19 @@ If that doesn't work, type X <return> to quit.
 a.west.1 = (-60.0pt, 0.0pt)
 ============================================================
 ============================================================
-TEST 7: ports work in TikZ coordinates
+TEST 6: ports work in TikZ coordinates
 ============================================================
 a.north.1 = (-30.0pt, 60.0pt)
 (a.north.1) = (-30.0pt, 60.0pt)
 (my node.north.2) = (30.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 8: ports turn with the box
+TEST 7: ports turn with the box
 ============================================================
 a.north.1 = (-60.0pt, 0.0pt)
 ============================================================
 ============================================================
-TEST 9: a box has only its own ports
+TEST 8: a box has only its own ports
 ============================================================
 ! Package string-diagrams Error: Node `a' has no port north.5, since its ports gave that side 1: give it more, as in ports={north=5}.
 Type <return> to continue.
@@ -159,14 +154,14 @@ If that doesn't work, type X <return> to quit.
 a.east.1 = (60.0pt, 0.0pt)
 ============================================================
 ============================================================
-TEST 10: ports can be numbered past 9
+TEST 9: ports can be numbered past 9
 ============================================================
 a.north.1 = (-54.0pt, 60.0pt)
 a.north.10 = (54.0pt, 60.0pt)
 (a.north.10) = (54.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 11: a box placed by a port it doesn't have
+TEST 10: a box placed by a port it doesn't have
 ============================================================
 ! Package string-diagrams Error: This node has no port north.5, since its ports gave that side 1: give it more, as in ports={north=5}.
 Type <return> to continue.
@@ -185,7 +180,7 @@ If that doesn't work, type X <return> to quit.
 a.center = (0.0pt, -60.0pt)
 ============================================================
 ============================================================
-TEST 12: box takes no port counts: a value is an error, and gives no ports
+TEST 11: box takes no port counts: a value is an error, and gives no ports
 ============================================================
 ! Package string-diagrams Error: Box takes no port counts, not `1/0/1/0': name the sides that have ports, as in box, ports={north=1, south=1} for box=1/0/1/0.
 Type <return> to continue.
@@ -227,7 +222,7 @@ If that doesn't work, type X <return> to quit.
 B.north.1 = (0.0pt, 73.73299pt)
 ============================================================
 ============================================================
-TEST 13: the box ports keys are gone: each is an error with a hint, and gives no ports
+TEST 12: the box ports keys are gone: each is an error with a hint, and gives no ports
 ============================================================
 ! Package string-diagrams Error: Box ports is gone, so it opens no ports, not `2/2/2/2': name the sides that have ports, as in ports={north=1, south=1} for box ports=1/0/1/0.
 Type <return> to continue.
@@ -260,7 +255,7 @@ If that doesn't work, type X <return> to quit.
 a.north.1 = (0.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 14: a port count that isn't a number
+TEST 13: a port count that isn't a number
 ============================================================
 ! Package PGF Math Error: Unknown function `x' (in 'x').
 See the PGF Math package documentation for explanation.
@@ -279,6 +274,6 @@ l. ...}
 (That was another \errmessage.)
 ============================================================
 ============================================================
-TEST 15: a negative port count gives no error
+TEST 14: a negative port count gives no error
 ============================================================
 ============================================================

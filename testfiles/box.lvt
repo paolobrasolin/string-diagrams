@@ -4,18 +4,6 @@
 
 \START
 
-\ExplSyntaxOn
-\TEST { intersection~of~a~vertical~and~a~horizontal~line }
-  {
-    \SHOWPOINT { (1pt,~2pt)~|-~(4pt,~8pt) }
-      {
-        \__stridi_intersect_hv_lines_through:NN
-          { \pgfpoint { 1pt } { 2pt } }
-          { \pgfpoint { 4pt } { 8pt } }
-      }
-  }
-\ExplSyntaxOff
-
 % NOTE: port anchors are defined globally, by the first box with enough ports on their side, so the order of these tests matters.
 
 \TEST{a box without ports has only the anchors of a rectangle}{

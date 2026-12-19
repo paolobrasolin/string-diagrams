@@ -973,21 +973,6 @@
   {Draw string diagrams using TikZ}
 %    \end{macrocode}
 %
-%  \begin{macro}{\@@_intersect_hv_lines_through:NN}
-%    Calculates the intersection of two lines parallel to axes passing through given points on the plane.
-%    \begin{arguments}
-%      \item Point through which the vertical line passes
-%      \item Point through which the horizontal line passes
-%    \end{arguments}
-%    \begin{macrocode}
-\cs_new_protected:Nn \@@_intersect_hv_lines_through:NN {
-  \pgfextractx { \pgf@xa } { #1 }
-  \pgfextracty { \pgf@ya } { #2 }
-  \pgfpoint { \pgf@xa } { \pgf@ya }
-}
-%    \end{macrocode}
-%  \end{macro}
-%
 % \begin{macro}[no-user-doc]{box}
 %   Define a rectangular shape: its ports are those of any node (see \cmd{\@@_port:nnn}).
 %    \begin{macrocode}
