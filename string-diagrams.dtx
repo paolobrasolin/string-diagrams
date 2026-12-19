@@ -246,6 +246,7 @@
 % \end{function}
 %
 % Name a side by an anchor of the shape that lies on it, as \texttt{north} on a box, or \texttt{side 1} on a regular polygon.
+% The directions \texttt{up}, \texttt{right}, \texttt{down} and \texttt{left}, which \texttt{wire flow} takes, are no anchors, so they name no side.
 % An anchor at a corner, or at the height of the text, as \texttt{mid east}, names no side.
 % Each anchor of a side gives the same ports: below, \texttt{H.side 4.1} is \texttt{H.south.1}.
 %
@@ -665,6 +666,7 @@
 %   \end{syntax}
 %
 %   The \texttt{wire} key draws a \texttt{to} path or an edge of \TikZ\ as a wire, as \cmd\wires\ does.
+%   It doesn't count ports, as a call does: a port needs a count from \texttt{ports}, or from a call before it.
 %   The \texttt{every wire} style applies right after it.
 %
 %   \begin{tcblisting}{example=wire-key}

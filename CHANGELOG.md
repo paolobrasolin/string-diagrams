@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Place the ports of boxes exactly: at -40pt, not -40.00122pt.
 - Read the value of `same boundary`: `same boundary=false` leaves the call its own boundary, in place of sharing the one of the call before, and a value other than `true` or `false` is an error, "same boundary is true or false, not `<value>', so it is left as it was" (#36).
 - Report `boundary` on a picture, a scope or a path, as in `\begin{tikzpicture}[boundary=none]`, with an error that says where to write it, in place of making every node in it a boundary. A value of `boundary` on a node, which it dropped, is an error too, and the node is still a boundary (#31).
+- Say in the manual that the `wire` key counts no ports, and that `ports` takes anchors only, not the directions `up`, `right`, `down` and `left` of `wire flow` (#29).
 - Correct the manual on `beside`: on a wire, it puts the label of a port to the left of the wire as the wire runs, as `auto` does, and in the label of a box, to the left of a wire leaving the port. The manual said the second for both, which isn't so for a wire that enters the box (#32).
 
 ## [0.5.0] - 2026-11-26
