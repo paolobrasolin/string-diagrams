@@ -171,3 +171,10 @@ $=$
   \node[box] (f) {f};
   \wires{ f.north = @ }
 \end{tikzpicture}
+
+%% CASE: ports on a picture, an error
+%% ERROR: Ports opens ports on a node, so it does nothing here
+\begin{tikzpicture}[ports={north=1}]
+  \node[box] (f) {f};
+  \wires{ f.north.1 = @ }
+\end{tikzpicture}

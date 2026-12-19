@@ -168,7 +168,49 @@ t3.side 4.2 = (10.05772pt, -34.84108pt)
 t4.center = (40.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 12: a node placed by a port it lacks is an error
+TEST 12: ports on a picture, a scope or a path is an error, and does nothing
+============================================================
+! Package string-diagrams Error: Ports opens ports on a node, so it does nothing here: write it on a node, or in every box for all the boxes of a picture, as in every box/.style={ports={north=1}}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Node `u1' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+u1.north.1 = (0.0pt, 60.0pt)
+! Package string-diagrams Error: Ports opens ports on a node, so it does nothing here: write it on a node, or in every box for all the boxes of a picture, as in every box/.style={ports={north=1}}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Ports opens ports on a node, so it does nothing here: write it on a node, or in every box for all the boxes of a picture, as in every box/.style={ports={north=1}}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+0.0 0.0 m 
+9.96277 0.0 l 
+S 
+============================================================
+============================================================
+TEST 13: ports in every box and every node is on each node
+============================================================
+u3.north.1 = (0.0pt, 60.0pt)
+u3.south.1 = (0.0pt, -60.0pt)
+============================================================
+============================================================
+TEST 14: a node placed by a port it lacks is an error
 ============================================================
 ! Package string-diagrams Error: This node has no port north.3, since that side has 2: give it more, as in ports={north=3}.
 Type <return> to continue.
@@ -186,7 +228,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 13: wires between ports of shapes leave square to their sides
+TEST 15: wires between ports of shapes leave square to their sides
 ============================================================
 q 
 0 G 
@@ -202,7 +244,7 @@ Q
 S 
 ============================================================
 ============================================================
-TEST 14: a boundary of any known shape has ports
+TEST 16: a boundary of any known shape has ports
 ============================================================
 q 
 0 G 
@@ -220,7 +262,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 15: a call gives a side without a count the highest number it uses, and the count stays
+TEST 17: a call gives a side without a count the highest number it uses, and the count stays
 ============================================================
 q 
 -39.85107 59.77661 m 
@@ -243,19 +285,19 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 16: the ports key fixes a count before any call, and a call counts only the sides without one
+TEST 18: the ports key fixes a count before any call, and a call counts only the sides without one
 ============================================================
 n1.north.1 = (-30.0pt, 60.0pt)
 n2.south.1 = (0.0pt, 140.0pt)
 ============================================================
 ============================================================
-TEST 17: a call counts the ports of a side by any of its names
+TEST 19: a call counts the ports of a side by any of its names
 ============================================================
 o1.south.1 = (-15.0pt, -51.96167pt)
 o1.side 4.2 = (15.0pt, -51.96167pt)
 ============================================================
 ============================================================
-TEST 18: a bare end finds the count that its call gives
+TEST 20: a bare end finds the count that its call gives
 ============================================================
 q 
 0.0 59.77661 m 
@@ -284,7 +326,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 19: outside a call, a port needs a count: none before the first call, the one it gives after
+TEST 21: outside a call, a port needs a count: none before the first call, the one it gives after
 ============================================================
 ! Package string-diagrams Error: Node `q1' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
 Type <return> to continue.
@@ -297,12 +339,12 @@ q1.north.1 = (0.0pt, 60.0pt)
 q1.north.1 = (0.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 20: an alias has the counts that a call gives its node
+TEST 22: an alias has the counts that a call gives its node
 ============================================================
 r2.north.2 = (30.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 21: a port without a target is reported as such, also on a side without a count
+TEST 23: a port without a target is reported as such, also on a side without a count
 ============================================================
 ! Package string-diagrams Error: Wire end `s1.north.1' has no target: give it one as in north.1 = b.south.
 Type <return> to continue.
@@ -313,7 +355,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 22: ports given on a side that is no anchor, or off the border, are an error
+TEST 24: ports given on a side that is no anchor, or off the border, are an error
 ============================================================
 ! Package string-diagrams Error: Node `k5' gets no ports on `nowhere', since it has no anchor `nowhere'.
 Type <return> to continue.
@@ -331,7 +373,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 23: a port on a side that is no anchor is an error, and gives the center
+TEST 25: a port on a side that is no anchor is an error, and gives the center
 ============================================================
 ! Package string-diagrams Error: Node `k7' has no port nowhere.1, since it has no anchor `nowhere'.
 Type <return> to continue.
@@ -343,7 +385,7 @@ If that doesn't work, type X <return> to quit.
 (k7.nowhere.1) = (40.0pt, 0.0pt)
 ============================================================
 ============================================================
-TEST 24: in a call, a port on a corner is an error
+TEST 26: in a call, a port on a corner is an error
 ============================================================
 q 
 0 G 
@@ -358,7 +400,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 25: TBC: a node placed by a port of a shape without corners is an error
+TEST 27: TBC: a node placed by a port of a shape without corners is an error
 ============================================================
 ! Package string-diagrams Error: This node has no port north.1, since it has no corners, so no sides: use an angle, as in this node.30.
 Type <return> to continue.
@@ -376,7 +418,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 26: a port of a coordinate that pgf makes is an error
+TEST 28: a port of a coordinate that pgf makes is an error
 ============================================================
 ! Package string-diagrams Error: Node `k11' has no port north.1, since it has no corners, so no sides: use an angle, as in k11.30.
 Type <return> to continue.

@@ -56,10 +56,31 @@ a.east.1 = (60.0pt, 0.0pt)
 a.south.1 = (-40.0pt, -60.0pt)
 ============================================================
 ============================================================
-TEST 5: port counts set outside a box reach it
+TEST 5: port counts set on a picture are an error, and reach no node
 ============================================================
-a.north.1 = (-30.0pt, 60.0pt)
-b.north.1 = (-30.0pt, 60.0pt)
+! Package string-diagrams Error: Ports opens ports on a node, so it does nothing here: write it on a node, or in every box for all the boxes of a picture, as in every box/.style={ports={north=1}}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Node `a' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+a.north.1 = (0.0pt, 60.0pt)
+! Package string-diagrams Error: Node `b' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+b.north.1 = (0.0pt, 60.0pt)
 ============================================================
 ============================================================
 TEST 6: the box shape alone has no ports

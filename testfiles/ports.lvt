@@ -60,9 +60,7 @@
   \PICTURE{
     \node[draw, ports={north=2}, square] (d1) at (0pt,0pt) {};
     \node[draw, ports={north=1}, anchor=center] (d2) at (d1.north.2) {};
-    \begin{scope}[ports={north=5}]
-      \SHOWCOORD{d1.north.2}
-    \end{scope}
+    \SHOWCOORD{d1.north.2}
     \SHOWANCHOR{d2}{center}
   }
 }
@@ -126,6 +124,27 @@
     \SHOWANCHOR{t3}{side 4.2}
     \node[draw, ports={south=1}, ports={south=3}, square, anchor=south.1] (t4) at (0pt,0pt) {};
     \SHOWANCHOR{t4}{center}
+  }
+}
+
+\TEST{ports on a picture, a scope or a path is an error, and does nothing}{
+  \PICTURE[ports={north=1}]{
+    \node[box, square] (u1) at (0pt,0pt) {};
+    \SHOWANCHOR{u1}{north.1}
+  }
+  \PICTURE{
+    \begin{scope}[ports={north=1}]
+      \node[dot] (u2) at (0pt,0pt) {};
+    \end{scope}
+    \LOG{\draw[ports={north=1}] (0pt,0pt) -- (10pt,0pt);}
+  }
+}
+
+\TEST{ports in every box and every node is on each node}{
+  \PICTURE[every box/.style={ports={north=1}}, every node/.append style={ports={south=1}}]{
+    \node[box, square] (u3) at (0pt,0pt) {};
+    \SHOWANCHOR{u3}{north.1}
+    \SHOWANCHOR{u3}{south.1}
   }
 }
 

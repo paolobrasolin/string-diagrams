@@ -220,7 +220,8 @@
 %   A port that a node doesn't have is an error.
 %   Ports run in reading order along each side: on a box, from left to right on the north and south sides, and from top to bottom on the east and west sides.
 %   The \texttt{port order} key, below, says how the sides of other shapes run, and can run them counterclockwise instead.
-%   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it.
+%   Set the key on a node: on a picture or a scope, it does nothing, and is an error.
+%   For all the boxes of a picture, set it in \texttt{every box}.
 %   Given twice, as in \texttt{every box} and on the box, its values add up, as those of \texttt{label} do: a side named again takes the later count, and a count of 0 closes a side.
 %
 %   \begin{tcblisting}{example=box-ports,lefthand ratio=0.8}
@@ -914,7 +915,7 @@
 % Version 0.6.0 changes some behaviors of 0.5.0:
 % \begin{itemize}
 %   \item The \texttt{box} key takes no counts of ports, and the \texttt{box ports} keys are gone: open ports with the \texttt{ports} key, on the sides that have them. Write \texttt{box, ports=\{north=1, south=1\}} for \texttt{box=1/0/1/0}, and \texttt{ports=\{north=1, south=1\}} on a boundary, or leave the counts out where calls of \cmd\wires\ give them. A value of \texttt{box}, or a \texttt{box ports} key, is an error that says what to write.
-%   \item On a picture or a scope, \texttt{box ports} reached its boxes only, but \texttt{ports} reaches all its nodes, dots and boundaries included. For all the boxes of a picture, set \texttt{ports} in \texttt{every box}.
+%   \item On a picture or a scope, \texttt{box ports} reached its boxes, but \texttt{ports} works on a node only. For all the boxes of a picture, set \texttt{ports} in \texttt{every box}.
 % \end{itemize}
 %
 % Version 0.5.0 changes some behaviors of 0.4.0:
@@ -2291,17 +2292,28 @@
 %   Sets the ports of the node at hand, and defines their anchors (see \cmd{\@@_port_ensure:n}), so that the node can be placed by one of its own ports while pgf makes it.
 %   A count is read as pgf reads a number, and truncated.
 %   Given twice, the key adds its value to the ones before, as \texttt{label} does: \cmd{\@@_ports_keep:nnn} reads them in order.
+%   It works on a node only, as \texttt{boundary} does (see \cs{l_@@_in_node_bool}): on a picture or a scope it would reach every node, dots and boundaries included.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { ports-item }
   { Ports~take~<side>=<count>~items,~as~in~ports=\{north=2\},~not~`#1'. }
+\msg_new:nnn { string-diagrams } { ports-where }
+  {
+    Ports~opens~ports~on~a~node,~so~it~does~nothing~here:~
+    write~it~on~a~node,~or~in~every~box~for~all~the~boxes~of~a~picture,~
+    as~in~every~box/.style=\{ports=\{north=1\}\}.
+  }
 \tikzset{
   ports/.style = { /tikz/string~diagrams/ports = {#1} },
   string~diagrams/ports/.code = {
-    \tl_put_right:Nn \l_@@_ports_tl { { #1 } }
-    \keyval_parse:nnn
-      { \msg_error:nnn { string-diagrams } { ports-item } }
-      { \@@_ports_define:nn }
-      { #1 }
+    \bool_if:NTF \l_@@_in_node_bool
+      {
+        \tl_put_right:Nn \l_@@_ports_tl { { #1 } }
+        \keyval_parse:nnn
+          { \msg_error:nnn { string-diagrams } { ports-item } }
+          { \@@_ports_define:nn }
+          { #1 }
+      }
+      { \msg_error:nn { string-diagrams } { ports-where } }
   },
 }
 \cs_new_protected:Nn \@@_ports_define:nn {

@@ -69,7 +69,7 @@
   }
 }
 
-\TEST{port counts set outside a box reach it}{
+\TEST{port counts set on a picture are an error, and reach no node}{
   \PICTURE[ports={north=2, east=2, south=2, west=2}]{
     \node[box, square] (a) at (0pt,0pt) {};
     \node[shape=string diagrams box, square] (b) at (0pt,0pt) {};
