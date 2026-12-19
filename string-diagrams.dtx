@@ -723,7 +723,9 @@
 %     On a boundary with ports, you can label the ports instead, with \texttt{label} in its keys, as in \texttt{label=north.1:\$A\$}.
 %   \item The type of a port, at its box.
 %     Use \texttt{beside start} or \texttt{beside end} on the wire, or \texttt{beside} in the label of the box, as in \texttt{label=\{[beside]north.1:\$A\$\}}.
-%     The label goes beside the port, clear of the box, to the left of a wire leaving it; \texttt{swap} puts it to the right.
+%     The label goes beside the port, clear of the box.
+%     On the wire, it goes to the left of the wire as the wire runs, as with \texttt{auto}; in the label of the box, to the left of a wire leaving the port.
+%     So at an input, where the wire enters the box, the two go on opposite sides; \texttt{swap} puts a label on the other side.
 %     In the label of the box, it belongs to the port, so it shows once, however many wires the port has.
 % \end{itemize}
 %
