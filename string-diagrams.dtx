@@ -220,7 +220,8 @@
 %   A port that a node doesn't have is an error.
 %   Ports run in reading order along each side: on a box, from left to right on the north and south sides, and from top to bottom on the east and west sides.
 %   The \texttt{port order} key, below, says how the sides of other shapes run, and can run them counterclockwise instead.
-%   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it; given twice, it keeps its last value.
+%   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it.
+%   Given twice, as in \texttt{every box} and on the box, its values add up, as those of \texttt{label} do: a side named again takes the later count, and a count of 0 closes a side.
 %
 %   \begin{tcblisting}{example=box-ports,lefthand ratio=0.8}
 %     \begin{tikzpicture}[
@@ -2251,10 +2252,10 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_target_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\g_@@_port_side_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
+% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_target_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\g_@@_port_side_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_port_keys_prop,\l_@@_ports_key_int,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
 %   The ports of nodes, and scratch variables for them.
 %   \begin{itemize}
-%     \item \cs{l_@@_ports_tl} holds the value of the \texttt{ports} key.
+%     \item \cs{l_@@_ports_tl} holds the values of the \texttt{ports} key given to the node at hand, each in braces, in their order.
 %     \item \cs{l_@@_port_ccw_bool} is true if ports run counterclockwise, as the \texttt{port order} key sets it; a node keeps it in its record.
 %     \item \cs{l_@@_port_flip_bool} is true if a side runs its ports the other way from counterclockwise.
 %     \item \cs{l_@@_port_seq} holds the name of a side and the number of a port, split from an anchor.
@@ -2279,6 +2280,8 @@
 \tl_new:N \l_@@_port_who_tl
 \tl_new:N \l_@@_port_shape_tl
 \prop_new:N \l_@@_port_sides_prop
+\prop_new:N \l_@@_port_keys_prop
+\int_new:N \l_@@_ports_key_int
 \bool_new:N \l_@@_port_ccw_bool
 \bool_new:N \l_@@_port_flip_bool
 %    \end{macrocode}
@@ -2287,14 +2290,14 @@
 % \begin{macro}{/tikz/ports,/tikz/string diagrams/ports,\@@_ports_define:nn}
 %   Sets the ports of the node at hand, and defines their anchors (see \cmd{\@@_port_ensure:n}), so that the node can be placed by one of its own ports while pgf makes it.
 %   A count is read as pgf reads a number, and truncated.
-%   Given twice, the key replaces its value, as \TikZ\ keys do.
+%   Given twice, the key adds its value to the ones before, as \texttt{label} does: \cmd{\@@_ports_keep:nnn} reads them in order.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { ports-item }
   { Ports~take~<side>=<count>~items,~as~in~ports=\{north=2\},~not~`#1'. }
 \tikzset{
   ports/.style = { /tikz/string~diagrams/ports = {#1} },
   string~diagrams/ports/.code = {
-    \tl_set:Nn \l_@@_ports_tl { #1 }
+    \tl_put_right:Nn \l_@@_ports_tl { { #1 } }
     \keyval_parse:nnn
       { \msg_error:nnn { string-diagrams } { ports-item } }
       { \@@_ports_define:nn }
@@ -2392,7 +2395,8 @@
 % \end{macro}
 %
 % \begin{macro}{\@@_ports_keep:nnn,\@@_ports_keep_item:nn,\@@_side_reason:nnn}
-%   \cmd{\@@_ports_keep:nnn} checks the ports given to a node that pgf has just made, and keeps their counts under its number, side by side: a name of a side that names none, or a second name of a side, is an error.
+%   \cmd{\@@_ports_keep:nnn} checks the ports given to a node that pgf has just made, and keeps their counts under its number, side by side: a name of a side that names none, or a second name of a side in one value of \texttt{ports}, is an error.
+%   A side that a later value names again takes the later count, as when \texttt{every box} and the box both give it.
 %   \cmd{\@@_side_reason:nnn} expands to why an anchor of a node names no side.
 %   \begin{arguments}
 %     \item record of the node: its name, or the name pgf gives it until it places it
@@ -2413,7 +2417,13 @@
       \@@_if_rectangle_shape:VF \l_@@_port_shape_tl { \@@_geometry:V \l_@@_port_shape_tl }
       \prop_gclear_new:c { g_@@_node \l_@@_node_tl _ports_prop }
       \prop_clear:N \l_@@_port_sides_prop
-      \keyval_parse:nnn { \use_none:n } { \@@_ports_keep_item:nn } { #2 }
+      \prop_clear:N \l_@@_port_keys_prop
+      \int_zero:N \l_@@_ports_key_int
+      \tl_map_inline:nn { #2 }
+        {
+          \int_incr:N \l_@@_ports_key_int
+          \keyval_parse:nnn { \use_none:n } { \@@_ports_keep_item:nn } { ##1 }
+        }
     }
 }
 \cs_generate_variant:Nn \@@_ports_keep:nnn { VVn }
@@ -2421,13 +2431,19 @@
   \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_side_int
   \int_compare:nNnTF { \l_@@_port_side_int } > { 0 }
     {
-      \prop_get:NVNTF \l_@@_port_sides_prop \l_@@_port_side_int \l_@@_port_anchor_tl
+      \bool_lazy_and:nnTF
+        { \prop_if_in_p:NV \l_@@_port_keys_prop \l_@@_port_side_int }
         {
-          \msg_error:nneee { string-diagrams } { ports-twice }
-            { \l_@@_port_who_tl } { \l_@@_port_anchor_tl } { #1 }
+          \int_compare_p:nNn
+            { \prop_item:NV \l_@@_port_keys_prop \l_@@_port_side_int } = { \l_@@_ports_key_int }
+        }
+        {
+          \msg_error:nneee { string-diagrams } { ports-twice } { \l_@@_port_who_tl }
+            { \prop_item:NV \l_@@_port_sides_prop \l_@@_port_side_int } { #1 }
         }
         {
           \prop_put:NVn \l_@@_port_sides_prop \l_@@_port_side_int { #1 }
+          \prop_put:NVV \l_@@_port_keys_prop \l_@@_port_side_int \l_@@_ports_key_int
           \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
           \prop_gput:cVV { g_@@_node \l_@@_node_tl _ports_prop }
             \l_@@_port_side_int \l_@@_port_count_tl
@@ -2440,7 +2456,9 @@
 }
 \cs_generate_variant:Nn \@@_side_index:nnN { VnN }
 \cs_generate_variant:Nn \prop_get:NnNTF { NV }
-\cs_generate_variant:Nn \prop_put:Nnn { NVn }
+\cs_generate_variant:Nn \prop_if_in_p:Nn { NV }
+\cs_generate_variant:Nn \prop_item:Nn { NV }
+\cs_generate_variant:Nn \prop_put:Nnn { NVn , NVV }
 \cs_generate_variant:Nn \prop_gput:Nnn { cVV }
 \cs_generate_variant:Nn \msg_error:nnnnn { nneee }
 \cs_new:Nn \@@_side_reason:nnn
@@ -2460,7 +2478,7 @@
 % \end{macro}
 %
 % \begin{macro}{\@@_port_count:nN,\@@_port_count_item:nn}
-%   Sets an integer variable to the count of ports of side \cs{l_@@_port_side_int} of the node at hand, or to $-1$ if it has none: from the counts kept under its number, or while pgf makes it, from the ports given to it.
+%   Sets an integer variable to the count of ports of side \cs{l_@@_port_side_int} of the node at hand, or to $-1$ if it has none: from the counts kept under its number, or while pgf makes it, from the last value of the ports given to it that names the side.
 %   \begin{arguments}
 %     \item shape
 %     \item integer variable
@@ -2486,23 +2504,20 @@
       \int_gset:Nn \g_@@_port_count_int { -1 }
       \tl_set:Nn \l_@@_port_shape_tl { #1 }
       \int_set_eq:NN \l_@@_port_target_int \l_@@_port_side_int
-      \keyval_parse:nnV { \use_none:n } { \@@_port_count_item:nn } \l_@@_ports_tl
+      \tl_map_inline:Nn \l_@@_ports_tl
+        { \keyval_parse:nnn { \use_none:n } { \@@_port_count_item:nn } { ##1 } }
       \int_set_eq:NN \l_@@_port_side_int \l_@@_port_target_int
       \int_set_eq:NN #2 \g_@@_port_count_int
     }
 }
 \cs_new_protected:Nn \@@_port_count_item:nn {
-  \int_compare:nNnT { \g_@@_port_count_int } < { 0 }
+  \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_item_int
+  \int_compare:nNnT { \l_@@_port_item_int } = { \l_@@_port_target_int }
     {
-      \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_item_int
-      \int_compare:nNnT { \l_@@_port_item_int } = { \l_@@_port_target_int }
-        {
-          \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
-          \int_gset:Nn \g_@@_port_count_int { \l_@@_port_count_tl }
-        }
+      \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
+      \int_gset:Nn \g_@@_port_count_int { \l_@@_port_count_tl }
     }
 }
-\cs_generate_variant:Nn \keyval_parse:nnn { nnV }
 \cs_generate_variant:Nn \prop_item:Nn { cV }
 %    \end{macrocode}
 % \end{macro}

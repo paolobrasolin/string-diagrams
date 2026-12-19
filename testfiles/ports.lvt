@@ -107,6 +107,28 @@
   }
 }
 
+\TEST{ports given twice add up: a side named again takes the later count, and 0 closes it}{
+  \PICTURE[every box/.style={ports={north=1, south=2}}]{
+    \node[box, ports={east=1}, square] (t1) at (0pt,0pt) {};
+    \SHOWANCHOR{t1}{north.1}
+    \SHOWANCHOR{t1}{south.2}
+    \SHOWANCHOR{t1}{east.1}
+    \node[box, ports={north=3}, ports={south=0}, square] (t2) at (0pt,0pt) {};
+    \SHOWANCHOR{t2}{north.3}
+    \SHOWANCHOR{t2}{south.1}
+  }
+}
+
+% NOTE: side 4 of a hexagon with a side at the top is its south side; two names of it in one value are an error (see above), in two values the later wins.
+\TEST{two names of one side in two values of ports: the later wins, also while pgf makes the node}{
+  \PICTURE{
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=80pt, ports={side 4=1}, ports={south=2}] (t3) at (0pt,0pt) {};
+    \SHOWANCHOR{t3}{side 4.2}
+    \node[draw, ports={south=1}, ports={south=3}, square, anchor=south.1] (t4) at (0pt,0pt) {};
+    \SHOWANCHOR{t4}{center}
+  }
+}
+
 \TEST{a node placed by a port it lacks is an error}{
   \PICTURE{
     \node[draw, ports={north=2}, anchor=north.3] (i1) at (0pt,0pt) {};
