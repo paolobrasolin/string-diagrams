@@ -459,7 +459,22 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 25: a node outside the boundary of the call before gets a warning
+TEST 25: a call in a picture inside a node is no call of the picture around it, for same boundary
+============================================================
+F52.north = (0.0pt, 73.53299pt)
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 26: a call in a picture inside the label of a wire doesn't repeat the warnings of the call around it
+============================================================
+Package string-diagrams Warning: Node `b55' is not inside the boundary of this call, so its wires to @ face out.
+============================================================
+============================================================
+TEST 27: a node outside the boundary of the call before gets a warning
 ============================================================
 q 
 0 G 
@@ -478,7 +493,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 26: with boundary=none, a loose start and a port of @ are errors too
+TEST 28: with boundary=none, a loose start and a port of @ are errors too
 ============================================================
 ! Package string-diagrams Error: Wire end `@' is a loose end, but the call has boundary=none, so the wire is not drawn.
 Type <return> to continue.
@@ -496,7 +511,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 27: a port of @ beyond the count of its side is an error, under use boundary and same boundary
+TEST 29: a port of @ beyond the count of its side is an error, under use boundary and same boundary
 ============================================================
 q 
 ! Package string-diagrams Error: Node `@' (boundary `B31') has no port north.2, since its ports gave that side 1: give it more, as in ports={north=2}.
@@ -522,7 +537,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 28: a port of @ that is missing names @ alone when its boundary has no name
+TEST 30: a port of @ that is missing names @ alone when its boundary has no name
 ============================================================
 q 
 0 G 

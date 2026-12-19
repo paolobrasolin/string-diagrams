@@ -4684,6 +4684,32 @@
 %    \end{macrocode}
 % \end{variable}
 %
+% \begin{variable}{\l_@@_outer_picture_tl,\l_@@_outer_mode_tl,\l_@@_outer_name_tl,\l_@@_outer_warned_seq}
+%   The last call, and the nodes that the call at hand has warned about (see \cs{g_@@_warned_seq}), are state of the current picture, kept globally.
+%   \TikZ\ typesets the text of a node in \cs{pgfinterruptpicture}, which keeps the bounding box of the picture and starts a new one, and puts it back at \cs{endpgfinterruptpicture}, so that a picture in the text, as a \cs{tikz} in a label, doesn't change it.
+%   The package keeps its own state there in the same way, in these variables: a call in such a picture is then no call of the picture around it, for \texttt{same boundary}, and doesn't make the call that draws the label warn again.
+%    \begin{macrocode}
+\tl_new:N \l_@@_outer_picture_tl
+\tl_new:N \l_@@_outer_mode_tl
+\tl_new:N \l_@@_outer_name_tl
+\seq_new:N \l_@@_outer_warned_seq
+\AddToHook { cmd/pgfinterruptpicture/before }
+  {
+    \tl_set_eq:NN \l_@@_outer_picture_tl \g_@@_last_picture_tl
+    \tl_set_eq:NN \l_@@_outer_mode_tl \g_@@_last_mode_tl
+    \tl_set_eq:NN \l_@@_outer_name_tl \g_@@_last_name_tl
+    \seq_set_eq:NN \l_@@_outer_warned_seq \g_@@_warned_seq
+  }
+\AddToHook { cmd/endpgfinterruptpicture/after }
+  {
+    \tl_gset_eq:NN \g_@@_last_picture_tl \l_@@_outer_picture_tl
+    \tl_gset_eq:NN \g_@@_last_mode_tl \l_@@_outer_mode_tl
+    \tl_gset_eq:NN \g_@@_last_name_tl \l_@@_outer_name_tl
+    \seq_gset_eq:NN \g_@@_warned_seq \l_@@_outer_warned_seq
+  }
+%    \end{macrocode}
+% \end{variable}
+%
 % \begin{macro}{\@@_same_boundary:,\@@_record_call:}
 %   \cmd{\@@_same_boundary:} gives a call with \texttt{same boundary} the boundary of the call before it in the picture, whatever that was: a boundary, which it then uses, none, or the failure of the call before.
 %   With no call before it in the picture, or after a call whose boundary failed, it is an error, and the call has no boundary to draw its loose ends to.

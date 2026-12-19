@@ -240,6 +240,27 @@
   }
 }
 
+% NOTE: TikZ typesets the text of a node in an interrupted picture, so the call in the picture in the text of a53 is no call of the picture around it: the last call there is still the one of a52, whose boundary F52 the loose end reaches.
+\TEST{a call in a picture inside a node is no call of the picture around it, for same boundary}{
+  \PICTURE{
+    \node[box, ports={north=1, south=1}, square] (a52) at (0pt,0pt) {};
+    \wires[boundary={name=F52}]{ a52.south.1 = @ }
+    \node[box, box math=false] (a53) at (300pt,0pt) {\tikz{\node[box] (a54) {}; \wires{ a54.north.1 = @ }}};
+    \SHOWANCHOR{F52}{north}
+    \LOG{\wires[same boundary]{ a52.north.1 = @ }}
+  }
+}
+
+% NOTE: the label of the first wire holds a picture with a call of its own, which doesn't make the call around it warn about b55 again.
+\TEST{a call in a picture inside the label of a wire doesn't repeat the warnings of the call around it}{
+  \PICTURE{
+    \node[box, ports={north=1, south=1}, square] (a55) at (0pt,0pt) {};
+    \node[boundary, fit=(a55)] (B55) {};
+    \node[box, ports={north=1, south=1}, square] (b55) at (300pt,0pt) {};
+    \wires[use boundary=B55]{ b55 = { north.1 = ["{\tikz{\node[box] (c55) {}; \wires{ c55.north.1 = @ }}}"] @.north, south.1 = @.south } }
+  }
+}
+
 \TEST{a node outside the boundary of the call before gets a warning}{
   \PICTURE{
     \node[box, ports={north=1, south=1}, square] (a23) at (0pt,0pt) {};
