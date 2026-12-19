@@ -2446,7 +2446,6 @@
         { \@@_side_reason:VnV \l_@@_port_who_tl { #1 } \l_@@_port_side_int }
     }
 }
-\cs_generate_variant:Nn \@@_side_index:nnN { VnN }
 \cs_generate_variant:Nn \prop_get:NnNTF { NV }
 \cs_generate_variant:Nn \prop_if_in_p:Nn { NV }
 \cs_generate_variant:Nn \prop_item:Nn { NV }
@@ -3131,7 +3130,7 @@
       { \prg_return_true: }
       { \prg_return_false: }
   }
-\prg_generate_conditional_variant:Nnn \@@_if_anchor:nn { nV , VV , eV } { TF }
+\prg_generate_conditional_variant:Nnn \@@_if_anchor:nn { VV } { TF }
 \prg_generate_conditional_variant:Nnn \@@_if_anchor_name:nn { eV } { TF }
 %    \end{macrocode}
 % \end{macro}
@@ -3643,7 +3642,6 @@
       \bool_set_false:N #2
     }
 }
-\cs_generate_variant:Nn \@@_side_anchor:NNnn { NNVe }
 \cs_generate_variant:Nn \msg_error:nnnnn { nnnnV }
 %    \end{macrocode}
 % \end{macro}
@@ -4843,7 +4841,6 @@
   \prop_if_exist:cF { g_@@_node #1 _origins_prop } { \prop_new:c { g_@@_node #1 _origins_prop } }
   \prop_gput:cne { g_@@_node #1 _origins_prop } { #2 } { the~call~on~line~\int_use:N \inputlineno }
 }
-\cs_generate_variant:Nn \prop_gput:Nnn { cne }
 \cs_generate_variant:Nn \@@_with_node:nn { V }
 \cs_generate_variant:Nn \@@_port_status:nnn { VVV }
 \cs_generate_variant:Nn \prop_gput:Nnn { NVV }
