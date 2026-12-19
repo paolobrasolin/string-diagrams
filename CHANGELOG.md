@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Correct the manual on sides at 45 degrees: only a side that rises to the right, as the north west side of a diamond, has no reading order, so two ports on it are an error; a side that falls to the right reads from top left to bottom right.
 - Start every `edge[wire]` of a path at the coordinate before it, as in `\path (B.north.1) edge[wire] (c.north.1) edge[wire] (d.north.1);`: when `B` held the targets, the second edge could start on the north side of `B` right above `d`, since the `wire` key took `B.north`, an anchor that it had resolved for itself, for the start. A wire right after one that reaches a side straight across now always starts at a point, which is an error, as it was unless the point lay at the anchor of the side.
 - Keep the `ports` of a node away from the nodes inside it: the nodes in the cells of a `\matrix[ports={north=2}]`, or in a picture in the text of a node with ports, took those ports, so a box there got ports it wasn't given, and a dot gave the error "Node … gets no ports on `north'".
 

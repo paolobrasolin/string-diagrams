@@ -287,9 +287,10 @@
 %     \item \texttt{counterclockwise} runs the ports of each side counterclockwise: on a box, from right to left on the north side, and from bottom to top on the east side.
 %   \end{itemize}
 %   The order follows the frame of the node: \texttt{rotate} turns the numbers with the node, as it turns the names of the sides.
-%   A side at 45 degrees, as a side of a diamond, faces as much one way as the other, so its ports have no reading order.
+%   A side that rises to the right at 45 degrees, as the north west and south east sides of a diamond, has no reading order: left to right runs up it, and top to bottom runs down it.
 %   In reading order, two ports or more on such a side are an error, and run counterclockwise.
 %   One port needs no order.
+%   A side that falls to the right at 45 degrees reads the same both ways, from top left to bottom right.
 %   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it.
 %   A node keeps the order in force when it is made.
 %
@@ -2517,7 +2518,7 @@
 %   Computes port $k$ of the side that an anchor names, in the frame of the node at hand: the generic anchor of each port calls \cmd{\@@_port:nnn}.
 %   A side with $n$ ports has port $k$ at $(2k-1)/2n$ of its length, counterclockwise from its first corner, or from its last corner if \cmd{\@@_port_flip:nn} flips it.
 %   In reading order, \cmd{\@@_port_flip:nn} flips a side whose corners, counterclockwise, run more to the left than down: (\textit{dx}$-$\textit{dy}) is below $-0.001$ times (|\textit{dx}|$+$|\textit{dy}|), about 0.06 degrees from 45 degrees.
-%   A side within that of 45 degrees has no reading order: if it has two ports or more, \cmd{\@@_port_tie:n} reports it, once for each side of a node, and the side runs counterclockwise: it keeps the sides it reported where \cmd{\@@_geometry:n} keeps the corners, which is never nothing here, since a side has a count only under the number of its node, or while pgf makes it.
+%   A side within that of 45 degrees, where \textit{dx} and \textit{dy} are nearly equal, rises to the right, so left to right and top to bottom disagree on it: it has no reading order, and if it has two ports or more, \cmd{\@@_port_tie:n} reports it, once for each side of a node, and the side runs counterclockwise: it keeps the sides it reported where \cmd{\@@_geometry:n} keeps the corners, which is never nothing here, since a side has a count only under the number of its node, or while pgf makes it.
 %   On a rectangle or a box, the point lies between the corner anchors at the ends of the side, so the corners aren't looked for.
 %   \cmd{\@@_port_status:nnn} sets the status, side and count of a port (see \cs{l_@@_port_status_int}); on a rectangle or a box, the names of the sides are enough, so it doesn't look for the corners, which only the point of a port needs.
 %   A port the node lacks is an error, and gives the middle of its side, or the anchor of its name, or the center.
