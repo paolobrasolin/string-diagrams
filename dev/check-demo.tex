@@ -140,7 +140,8 @@ $=$
 \end{tikzpicture}
 
 %% CASE: a port beyond the count that a call gave, an error
-%% ERROR: gave that side 1: give it more
+%% The check puts a comment of one line before the code, so the first call is on line 4 of what the demo compiles.
+%% ERROR: since the call on line 4 gave that side 1: give it more
 \begin{tikzpicture}
   \node[box] (f) at (0,0) {f};
   \wires{ f.north.1 = @ }

@@ -80,7 +80,13 @@ const render = (script) =>
 
 // Picks TeX's error out of its output: a one-line summary, and the full message down to the code TeX stopped at.
 // Line numbers are counted in the example, as given by toExampleLine, rather than in TeX's whole input.
+// NOTE: a message of the package can name a line too, as in "the call on line 12", which a wrapped message may split.
 const texError = (lines, toExampleLine) => {
+  const inExample = (text) =>
+    text.replace(/(on line\s+(?:\([\w-]+\)\s+)?)(\d+)/g, (match, before, number) => {
+      const line = toExampleLine(Number(number));
+      return line ? before + line : match;
+    });
   const output = lines.join('\n').split('\n');
   const start = output.findIndex((line) => line.startsWith('!'));
   if (start === -1) return { summary: 'TeX stopped without an error message.', details: output.slice(-12).join('\n') };
@@ -90,11 +96,12 @@ const texError = (lines, toExampleLine) => {
     // NOTE: LaTeX starts the continuation lines of a package's message with the package's name.
     message.push(line.trim().replace(/^\([\w-]+\)\s*/, ''));
   }
+  const summary = inExample(message.join(' '));
   const end = output.findIndex((line, i) => i > start && /^l\.\d+/.test(line));
-  if (end === -1) return { summary: message.join(' '), details: output.slice(start).join('\n') };
+  if (end === -1) return { summary, details: inExample(output.slice(start).join('\n')) };
   const line = toExampleLine(Number(output[end].match(/^l\.(\d+)/)[1]));
-  const details = output.slice(start, end + 2).join('\n').replace(/^l\.\d+/m, line ? `line ${line}:` : '');
-  return { summary: (line ? `Line ${line}: ` : '') + message.join(' '), details };
+  const details = inExample(output.slice(start, end + 2).join('\n')).replace(/^l\.\d+/m, line ? `line ${line}:` : '');
+  return { summary: (line ? `Line ${line}: ` : '') + summary, details };
 };
 
 // TikZJax keeps only the first picture it draws, so code with several pictures, as in an equation, is compiled one picture at a time.
