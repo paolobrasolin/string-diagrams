@@ -206,7 +206,7 @@
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
-% \begin{function}[added=2026-11-30]{
+% \begin{function}[added=2026-11-30,updated=2026-12-19]{
 %   /tikz/ports,
 %   /tikz/string diagrams/ports,
 % }
@@ -2273,6 +2273,7 @@
 %   A count is read as pgf reads a number, and truncated.
 %   Given twice, the key adds its value to the ones before, as \texttt{label} does: \cmd{\@@_ports_keep:nnn} reads them in order.
 %   It works on a node only, as \texttt{boundary} does (see \cs{l_@@_in_node_bool}): on a picture or a scope it would reach every node, dots and boundaries included.
+%   Each node starts without ports, in \cs{tikz@node@reset@hook}, so that a node inside another, as in a cell of a matrix or in a picture in the text of a node, doesn't take the ports of that node.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { ports-item }
   { Ports~take~<side>=<count>~items,~as~in~ports=\{north=2\},~not~`#1'. }
@@ -2296,6 +2297,7 @@
       { \msg_error:nn { string-diagrams } { ports-where } }
   },
 }
+\pgfutil@g@addto@macro \tikz@node@reset@hook { \tl_clear:N \l_@@_ports_tl }
 \cs_new_protected:Nn \@@_ports_define:nn {
   \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
   \int_step_inline:nn { \l_@@_port_count_tl } { \@@_port_ensure:n { #1 . ##1 } }

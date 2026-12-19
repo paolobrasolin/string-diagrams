@@ -148,6 +148,17 @@
   }
 }
 
+% NOTE: v2 gets no ports from the matrix around it, so its port is an error; v4 gets none from v3, so a dot takes no ports and gives no error.
+\TEST{a node inside a node with ports, in a matrix or in a picture in its text, has none of them}{
+  \PICTURE{
+    \matrix[draw, ports={north=2}] (v1) at (0pt,0pt) { \node[box, square] (v2) {}; \\ };
+    \SHOWANCHOR{v1}{north.2}
+    \SHOWANCHOR{v2}{north.1}
+    \node[box, ports={north=1}, square] (v3) at (200pt,0pt) {\tikz\node[dot] (v4) {};};
+    \SHOWANCHOR{v3}{north.1}
+  }
+}
+
 \TEST{a node placed by a port it lacks is an error}{
   \PICTURE{
     \node[draw, ports={north=2}, anchor=north.3] (i1) at (0pt,0pt) {};

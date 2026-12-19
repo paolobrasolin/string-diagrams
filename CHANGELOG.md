@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the `ports` of a node away from the nodes inside it: the nodes in the cells of a `\matrix[ports={north=2}]`, or in a picture in the text of a node with ports, took those ports, so a box there got ports it wasn't given, and a dot gave the error "Node … gets no ports on `north'".
+
 ## [0.6.0] - 2026-12-19
 
 Wires now attach to nodes of any shape of TikZ, at any anchor on their border, and leave it square, on rotated nodes too. The new `ports` key opens ports on the sides of boxes and of many other shapes, and calls of `\wires` count the ports they use. So boxes need no counts, and the counts of `box`, as in `box=1/0/1/0`, are gone: an error says what to write instead. Boundaries of any shape now hold their nodes.

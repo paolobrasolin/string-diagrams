@@ -210,7 +210,21 @@ u3.north.1 = (0.0pt, 60.0pt)
 u3.south.1 = (0.0pt, -60.0pt)
 ============================================================
 ============================================================
-TEST 14: a node placed by a port it lacks is an error
+TEST 14: a node inside a node with ports, in a matrix or in a picture in its text, has none of them
+============================================================
+v1.north.2 = (31.86649pt, 63.73297pt)
+! Package string-diagrams Error: Node `v2' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+v2.north.1 = (0.0pt, 60.0pt)
+v3.north.1 = (200.0pt, 60.0pt)
+============================================================
+============================================================
+TEST 15: a node placed by a port it lacks is an error
 ============================================================
 ! Package string-diagrams Error: This node has no port north.3, since its ports gave that side 2: give it more, as in ports={north=3}.
 Type <return> to continue.
@@ -228,7 +242,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 15: wires between ports of shapes leave square to their sides
+TEST 16: wires between ports of shapes leave square to their sides
 ============================================================
 q 
 0 G 
@@ -244,7 +258,7 @@ Q
 S 
 ============================================================
 ============================================================
-TEST 16: a boundary of any known shape has ports
+TEST 17: a boundary of any known shape has ports
 ============================================================
 q 
 0 G 
@@ -262,7 +276,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 17: a call gives a side without a count the highest number it uses, and the count stays
+TEST 18: a call gives a side without a count the highest number it uses, and the count stays
 ============================================================
 q 
 -39.85107 59.77661 m 
@@ -285,19 +299,19 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 18: the ports key fixes a count before any call, and a call counts only the sides without one
+TEST 19: the ports key fixes a count before any call, and a call counts only the sides without one
 ============================================================
 n1.north.1 = (-30.0pt, 60.0pt)
 n2.south.1 = (0.0pt, 140.0pt)
 ============================================================
 ============================================================
-TEST 19: a call counts the ports of a side by any of its names
+TEST 20: a call counts the ports of a side by any of its names
 ============================================================
 o1.south.1 = (-15.0pt, -51.96167pt)
 o1.side 4.2 = (15.0pt, -51.96167pt)
 ============================================================
 ============================================================
-TEST 20: a bare end finds the count that its call gives
+TEST 21: a bare end finds the count that its call gives
 ============================================================
 q 
 0.0 59.77661 m 
@@ -326,7 +340,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 21: outside a call, a port needs a count: none before the first call, the one it gives after
+TEST 22: outside a call, a port needs a count: none before the first call, the one it gives after
 ============================================================
 ! Package string-diagrams Error: Node `q1' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
 Type <return> to continue.
@@ -339,12 +353,12 @@ q1.north.1 = (0.0pt, 60.0pt)
 q1.north.1 = (0.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 22: an alias has the counts that a call gives its node
+TEST 23: an alias has the counts that a call gives its node
 ============================================================
 r2.north.2 = (30.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 23: a port without a target is reported as such, also on a side without a count
+TEST 24: a port without a target is reported as such, also on a side without a count
 ============================================================
 ! Package string-diagrams Error: Wire end `s1.north.1' has no target: give it one as in north.1 = b.south.
 Type <return> to continue.
@@ -355,7 +369,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 24: ports given on a side that is no anchor, or off the border, are an error
+TEST 25: ports given on a side that is no anchor, or off the border, are an error
 ============================================================
 ! Package string-diagrams Error: Node `k5' gets no ports on `nowhere', since it has no anchor `nowhere'.
 Type <return> to continue.
@@ -373,7 +387,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 25: a port on a side that is no anchor is an error, and gives the center
+TEST 26: a port on a side that is no anchor is an error, and gives the center
 ============================================================
 ! Package string-diagrams Error: Node `k7' has no port nowhere.1, since it has no anchor `nowhere'.
 Type <return> to continue.
@@ -385,7 +399,7 @@ If that doesn't work, type X <return> to quit.
 (k7.nowhere.1) = (40.0pt, 0.0pt)
 ============================================================
 ============================================================
-TEST 26: in a call, a port on a corner is an error
+TEST 27: in a call, a port on a corner is an error
 ============================================================
 q 
 0 G 
@@ -400,7 +414,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 27: TBC: a node placed by a port of a shape without corners is an error
+TEST 28: TBC: a node placed by a port of a shape without corners is an error
 ============================================================
 ! Package string-diagrams Error: This node has no port north.1, since it has no corners, so no sides: use an angle, as in this node.30.
 Type <return> to continue.
@@ -418,7 +432,7 @@ Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
 ============================================================
-TEST 28: a port of a coordinate that pgf makes is an error
+TEST 29: a port of a coordinate that pgf makes is an error
 ============================================================
 ! Package string-diagrams Error: Node `k11' has no port north.1, since it has no corners, so no sides: use an angle, as in k11.30.
 Type <return> to continue.
