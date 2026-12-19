@@ -410,14 +410,16 @@
 % A wire across the boundary runs through its middle.
 % To place it elsewhere, for example beside a box:
 % \begin{enumerate}
-%   \item Place a coordinate there, with a path as below: \cs{coordinate} doesn't count towards the size of the picture, so the boundary might miss it.
+%   \item Place a coordinate there: the boundary of the call goes around it, as around its nodes.
 %   \item Wire the coordinate to both sides of the boundary.
 % \end{enumerate}
+% A boundary around the picture so far, as one made by hand, can miss a \cs{coordinate}, which doesn't count towards the size of the picture.
+% For such a boundary, place the coordinate with a path, as in \texttt{\textbackslash path (0.8,0) coordinate (i);}.
 %
 % \begin{tcblisting}{example=identity}
 %     \begin{tikzpicture}
 %       \node[box] (f) at (0,0) {f};
-%       \path (0.8,0) coordinate (i);
+%       \coordinate (i) at (0.8,0);
 %       \wires{
 %         f = { north.1 = @.north
 %             , south.1 = @.south },

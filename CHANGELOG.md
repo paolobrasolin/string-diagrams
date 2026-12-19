@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Correct the manual on wires across the boundary beside a box: the boundary of a call goes around a `\coordinate` that the call wires, so the example uses one. Only a boundary around the picture so far, as one made by hand, can miss it.
 - Correct the pitfall of nodes on a path in the manual: after a node, the next edge starts at that node, but a `to` starts at the coordinate before it.
 - Say in the manual that a label at a port of a boundary, as in `boundary={ports={north=1}, label=north.1:$A$}`, needs `ports` in the keys of the boundary too: the call counts the ports of its boundary only after it makes it.
 - Correct the manual on tagged PDF: without `alt`, LaTeX marks the drawing of a picture as decoration, but tags the texts of its nodes, as the labels of boxes and wires. The manual now also gives the `artifact` key, which marks all of the picture as decoration.
