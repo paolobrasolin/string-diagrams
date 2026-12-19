@@ -1236,7 +1236,7 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_onto_border:nn,\@@_onto_border_search:n,\@@_along:NN}
+% \begin{macro}{\@@_onto_border:nn,\@@_onto_border_search:n,\@@_along:N}
 %   Moves the point in \cs{l_@@_x_dim} and \cs{l_@@_y_dim} along a side of a node onto its border, and stores it in the internal \texttt{pgf} variables.
 %   The side runs square to the line from the center of the node to the anchor of the side: so on a node that isn't turned, along $x$ for the north and south sides and along $y$ for the others.
 %   The point keeps its coordinate along the side, and goes to the point of the border with that coordinate, on the half of the border around the anchor of the side.
@@ -1255,7 +1255,7 @@
   \fp_set:Nn \l_@@_uy_fp { cosd ( \l_@@_theta_fp ) }
   \pgf@x = \l_@@_x_dim
   \pgf@y = \l_@@_y_dim
-  \@@_along:NN \l_@@_target_fp \c_true_bool
+  \@@_along:N \l_@@_target_fp
   \fp_compare:nNnTF { abs ( \l_@@_target_fp ) } < { 0.01 }
     { \pgfpointanchor { #1 } { #2 } }
     { \@@_onto_border_search:n { #1 } }
@@ -1264,9 +1264,9 @@
   \fp_set:Nn \l_@@_lo_fp { -90 }
   \fp_set:Nn \l_@@_hi_fp { 90 }
   \@@_border_point:nn { #1 } { \l_@@_lo_fp }
-  \@@_along:NN \l_@@_glo_fp \c_true_bool
+  \@@_along:N \l_@@_glo_fp
   \@@_border_point:nn { #1 } { \l_@@_hi_fp }
-  \@@_along:NN \l_@@_ghi_fp \c_true_bool
+  \@@_along:N \l_@@_ghi_fp
   \fp_compare:nTF
     { ( \l_@@_glo_fp - \l_@@_target_fp ) * ( \l_@@_ghi_fp - \l_@@_target_fp ) > 0 }
     {
@@ -1280,7 +1280,7 @@
         {
           \fp_set:Nn \l_@@_mid_fp { ( \l_@@_lo_fp + \l_@@_hi_fp ) / 2 }
           \@@_border_point:nn { #1 } { \l_@@_mid_fp }
-          \@@_along:NN \l_@@_gmid_fp \c_true_bool
+          \@@_along:N \l_@@_gmid_fp
           \fp_compare:nTF
             { ( \l_@@_gmid_fp - \l_@@_target_fp ) * ( \l_@@_glo_fp - \l_@@_target_fp ) > 0 }
             {
@@ -1293,7 +1293,7 @@
     }
   \@@_border_point:nn { #1 } { \l_@@_mid_fp }
 }
-\cs_new_protected:Npn \@@_along:NN #1#2 {
+\cs_new_protected:Npn \@@_along:N #1 {
   \fp_set:Nn #1
     {
         \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } * \l_@@_ux_fp
@@ -2157,7 +2157,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_side_point:nnn,\@@_side_point_aux:nnnn,\@@_along_chord:nnnnnnn,\@@_points_length:nnw,\@@_points_length_aux:nnnn,\@@_points_at:nnw,\@@_points_at_aux:nnnn}
+% \begin{macro}{\@@_side_point:nnn,\@@_side_point_aux:nnnn,\@@_along_chord:nnnnnn,\@@_points_length:nnw,\@@_points_length_aux:nnnn,\@@_points_at:nnw,\@@_points_at_aux:nnnn}
 %   Gives the point at a fraction of the length of a side of the node at hand, counterclockwise from its first corner, in the internal \texttt{pgf} variables, in the frame of the node.
 %   On a straight side the point lies on the chord.
 %   On a curved side it lies at that fraction of the length of the samples, moved onto the border along the ray from the center.
@@ -2176,13 +2176,12 @@
 \cs_new_protected:Nn \@@_side_point_aux:nnnn {
   \int_compare:nNnTF { #1 } = { 1 }
     {
-      \exp_last_unbraced:Ne \@@_along_chord:nnnnnnn
+      \exp_last_unbraced:Ne \@@_along_chord:nnnnnn
         {
           \seq_item:Nn \l_@@_corners_seq { #4 }
           \seq_item:Nn \l_@@_corners_seq
             { \int_mod:nn { #4 } { \seq_count:N \l_@@_corners_seq } + 1 }
         }
-        { }
     }
     {
       \fp_zero:N \l_@@_geo_len_fp
@@ -2201,7 +2200,7 @@
       \pgf@y = \fp_to_dim:n { \l_@@_geo_by_fp } \scan_stop:
     }
 }
-\cs_new_protected:Nn \@@_along_chord:nnnnnnn {
+\cs_new_protected:Nn \@@_along_chord:nnnnnn {
   \pgf@x = \fp_to_dim:n { #1 + \l_@@_geo_t_fp * ( #4 - #1 ) } \scan_stop:
   \pgf@y = \fp_to_dim:n { #2 + \l_@@_geo_t_fp * ( #5 - #2 ) } \scan_stop:
 }
