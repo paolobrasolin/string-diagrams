@@ -1,0 +1,71 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: ports, port order and box math take values from the variable of a foreach
+============================================================
+v1.north.1 = (30.0pt, 60.0pt)
+v1.north.2 = (-30.0pt, 60.0pt)
+============================================================
+============================================================
+TEST 2: the ports of a boundary take a side from the variable of a foreach
+============================================================
+V2.north.1 = (0.0pt, 73.53299pt)
+============================================================
+============================================================
+TEST 3: wire flow takes a direction from the variable of a foreach, on a call and on a path
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+59.77661 0.0 m 
+109.70135 0.0 89.554 99.62769 139.47876 99.62769 c 
+S 
+Q 
+59.77661 0.0 m 
+109.70135 0.0 89.554 99.62769 139.47876 99.62769 c 
+S 
+============================================================
+============================================================
+TEST 4: same boundary takes true or false from the variable of a foreach
+============================================================
+q 
+0.0 -59.77661 m 
+0.0 -142.73824 0.0 -189.55295 0.0 -272.51457 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 5: beside reads the anchor of a label or a pin from the variable of a foreach
+============================================================
+v7.center = (-7.28297pt, 66.94963pt)
+v8.center = (-7.57637pt, 79.86626pt)
+v9.center = (-7.28297pt, 66.94963pt)
+v10.center = (-7.57637pt, 79.86626pt)
+============================================================
+============================================================
+TEST 6: a wrong value from a variable is an error that shows the value
+============================================================
+! Package string-diagrams Error: Wire flow `sideways' is not a direction: use north, east, south, west, up, right, down, left or none.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Port order `sideways' is not an order: use reading or counterclockwise.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: box math is true or false, not `sideways', so it is left as it was.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================

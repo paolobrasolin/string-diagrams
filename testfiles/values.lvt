@@ -1,0 +1,73 @@
+\input stridi-test.tex\relax
+
+\begin{document}
+
+\START
+
+% NOTE: as TikZ expands a name before it uses it, the keys of the package expand their values when they are given, so the variable of a \foreach gives the value it has then. Before, ports={\s=2} named no side, and defined a port anchor with \s in it for the whole document.
+\TEST{ports, port order and box math take values from the variable of a foreach}{
+  \PICTURE{
+    \foreach \s/\n/\o/\m in {north/2/counterclockwise/false} {
+      \node[box, ports={\s=\n}, port order=\o, box math=\m, square] (v1) at (0pt,0pt) {x};
+    }
+    \SHOWANCHOR{v1}{north.1}
+    \SHOWANCHOR{v1}{north.2}
+  }
+}
+
+\TEST{the ports of a boundary take a side from the variable of a foreach}{
+  \PICTURE{
+    \node[box, square] (v2) at (0pt,0pt) {};
+    \foreach \s in {north} {
+      \wires[boundary={name=V2, ports={\s=1}}]{ v2.north.1 = @.north.1 }
+    }
+    \SHOWANCHOR{V2}{north.1}
+  }
+}
+
+\TEST{wire flow takes a direction from the variable of a foreach, on a call and on a path}{
+  \PICTURE{
+    \node[box, square] (v3) at (0pt,0pt) {};
+    \node[box, square] (v4) at (200pt,100pt) {};
+    \foreach \f in {east} {
+      \LOG{\wires[wire flow=\f]{ v3 = v4 }}
+      \LOG{\draw (v3) to[wire, wire flow=\f] (v4);}
+    }
+  }
+}
+
+% NOTE: the boundary of the first call goes around v12 too, below v5, so the loose end of the second call runs down to it.
+\TEST{same boundary takes true or false from the variable of a foreach}{
+  \PICTURE{
+    \node[box, square] (v5) at (0pt,0pt) {};
+    \node[box, square] (v12) at (200pt,-200pt) {};
+    \wires{ v5.north.1 = @, v12.north.1 = @ }
+    \foreach \v in {true} {
+      \LOG{\wires[same boundary=\v]{ v5.south.1 = @ }}
+    }
+  }
+}
+
+% NOTE: v7 and v8 sit where the labels of v6 without the variable, v9 and v10, do.
+\TEST{beside reads the anchor of a label or a pin from the variable of a foreach}{
+  \PICTURE{
+    \foreach \s in {north} {
+      \node[box, ports={north=1}, square, label={[beside, name=v7]\s.1:$A$}, pin={[beside, name=v8]\s.1:$B$}] (v6) at (0pt,0pt) {};
+    }
+    \SHOWANCHOR{v7}{center}
+    \SHOWANCHOR{v8}{center}
+    \node[box, ports={north=1}, square, label={[beside, name=v9]north.1:$A$}, pin={[beside, name=v10]north.1:$B$}] (v11) at (0pt,0pt) {};
+    \SHOWANCHOR{v9}{center}
+    \SHOWANCHOR{v10}{center}
+  }
+}
+
+\TEST{a wrong value from a variable is an error that shows the value}{
+  \PICTURE{
+    \foreach \x in {sideways} {
+      \tikzset{wire flow=\x, port order=\x, box math=\x}
+    }
+  }
+}
+
+\END

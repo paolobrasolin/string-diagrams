@@ -161,7 +161,7 @@
 %
 % \end{function}
 %
-% \begin{function}[added=2026-11-13]{/tikz/box math}
+% \begin{function}[added=2026-11-13,updated=2026-12-19]{/tikz/box math}
 %   \begin{syntax}
 %     /tikz/box math=\meta{boolean}
 %   \end{syntax}
@@ -271,7 +271,7 @@
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
-% \begin{function}[added=2026-12-18]{
+% \begin{function}[added=2026-12-18,updated=2026-12-19]{
 %   /tikz/port order,
 %   /tikz/string diagrams/port order,
 % }
@@ -452,7 +452,7 @@
 %
 % \subsection{Anchors left out}
 %
-% \begin{function}[added=2026-11-11]{/tikz/wire flow}
+% \begin{function}[added=2026-11-11,updated=2026-12-19]{/tikz/wire flow}
 %   \begin{syntax}
 %     /tikz/wire flow=\meta{direction}
 %   \end{syntax}
@@ -598,7 +598,7 @@
 %
 % \end{function}
 %
-% \begin{function}[added=2026-11-25,updated=2026-12-18]{same boundary}
+% \begin{function}[added=2026-11-25,updated=2026-12-19]{same boundary}
 %   \begin{syntax}
 %     \cs{wires}[same boundary]\marg{wires}
 %     \cs{wires}[same boundary=\meta{boolean}]\marg{wires}
@@ -698,7 +698,7 @@
 %
 % \subsection{Labels}
 %
-% \begin{function}[added=2026-11-11]{
+% \begin{function}[added=2026-11-11,updated=2026-12-19]{
 %   /tikz/beyond,
 %   /tikz/beside,
 %   /tikz/beyond end,
@@ -1078,6 +1078,8 @@
 %
 % \begin{macro}{/tikz/box math,\@@_box_math_begin:,\@@_box_math_end:}
 %   Sets whether the labels of boxes are in math mode.
+%   The key is a choice of pgfkeys, as the choice keys of \TikZ\ are, such as \texttt{align}: pgfkeys looks the value up as the name of a key, so it expands a macro in it, as the variable of a \cs{foreach}.
+%   Its \texttt{.unknown} code reports another value, expanded, with the values that the key takes; so do those of \texttt{port order} and \texttt{wire flow}.
 %   The key sets a switch, which a box reads when its label starts and ends: so the key works on a picture, a scope or the box itself, before or after \texttt{box}.
 %   In a tagged PDF, \LaTeX\ collects each formula from its opening delimiter to its closing one, and fails on a formula opened here and closed elsewhere: so the opening turns the collecting off with \cs{MathCollectFalse}, where \LaTeX\ defines it.
 %   A label that is in math mode already, as in a \texttt{matrix of math nodes}, stays in it: the box opens math only outside it, and closes only the math that it opened.
@@ -1111,14 +1113,11 @@
   box~math/.default = true,
   box~math/.style = { /tikz/string~diagrams/box~math = {#1} },
   string~diagrams/box~math/.default = true,
-  string~diagrams/box~math/.code = {
-    \str_case:nnF { #1 }
-      {
-        { true } { \bool_set_true:N \l_@@_box_math_bool }
-        { false } { \bool_set_false:N \l_@@_box_math_bool }
-      }
-      { \msg_error:nnn { string-diagrams } { box-math } { #1 } }
-  },
+  string~diagrams/box~math/.is~choice,
+  string~diagrams/box~math/true/.code = { \bool_set_true:N \l_@@_box_math_bool },
+  string~diagrams/box~math/false/.code = { \bool_set_false:N \l_@@_box_math_bool },
+  string~diagrams/box~math/.unknown/.code =
+    { \msg_error:nne { string-diagrams } { box-math } { \pgfkeyscurrentname } },
 }
 %    \end{macrocode}
 % \end{macro}
@@ -2264,7 +2263,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
+% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_ports_value_tl,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
 %   The ports of nodes, and scratch variables for them.
 %   \begin{itemize}
 %     \item \cs{l_@@_ports_tl} holds the values of the \texttt{ports} key given to the node at hand, each in braces, in their order.
@@ -2290,6 +2289,7 @@
 \tl_new:N \l_@@_port_who_tl
 \tl_new:N \l_@@_port_shape_tl
 \prop_new:N \l_@@_port_sides_prop
+\tl_new:N \l_@@_ports_value_tl
 \bool_new:N \l_@@_port_ccw_bool
 \bool_new:N \l_@@_port_flip_bool
 %    \end{macrocode}
@@ -2300,6 +2300,7 @@
 %   A count is read as pgf reads a number, and truncated.
 %   Given twice, the key adds its value to the ones before, as \texttt{label} does: \cmd{\@@_ports_keep:nnn} reads them in order.
 %   It works on a node only, as \texttt{boundary} does (see \cs{l_@@_in_node_bool}): on a picture or a scope it would reach every node, dots and boundaries included.
+%   It expands its value when it keeps it, in \cs{l_@@_ports_value_tl}, as the \texttt{name} key of \TikZ\ expands a name, so that the variable of a \cs{foreach} names a side.
 %   Each node starts without ports, in \cs{tikz@node@reset@hook}, so that a node inside another, as in a cell of a matrix or in a picture in the text of a node, doesn't take the ports of that node.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { ports-item }
@@ -2315,11 +2316,12 @@
   string~diagrams/ports/.code = {
     \bool_if:NTF \l_@@_in_node_bool
       {
-        \tl_put_right:Nn \l_@@_ports_tl { { #1 } }
-        \keyval_parse:nnn
+        \tl_set:Ne \l_@@_ports_value_tl { #1 }
+        \tl_put_right:Ne \l_@@_ports_tl { { \exp_not:V \l_@@_ports_value_tl } }
+        \keyval_parse:nnV
           { \msg_error:nnn { string-diagrams } { ports-item } }
           { \@@_ports_define:nn }
-          { #1 }
+          \l_@@_ports_value_tl
       }
       { \msg_error:nn { string-diagrams } { ports-where } }
   },
@@ -2333,21 +2335,18 @@
 % \end{macro}
 %
 % \begin{macro}{/tikz/port order,/tikz/string diagrams/port order}
-%   Sets the order of the ports of the node at hand: \texttt{reading} or \texttt{counterclockwise}.
+%   Sets the order of the ports of the node at hand: \texttt{reading} or \texttt{counterclockwise}, a choice of pgfkeys, as \texttt{box math} is.
 %   A node keeps the order in force when pgf makes it (see \cmd{\@@_node_made:n}).
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { port-order-value }
   { Port~order~`#1'~is~not~an~order:~use~reading~or~counterclockwise. }
 \tikzset{
   port~order/.style = { /tikz/string~diagrams/port~order = {#1} },
-  string~diagrams/port~order/.code = {
-    \str_case:nnF { #1 }
-      {
-        { reading } { \bool_set_false:N \l_@@_port_ccw_bool }
-        { counterclockwise } { \bool_set_true:N \l_@@_port_ccw_bool }
-      }
-      { \msg_error:nnn { string-diagrams } { port-order-value } { #1 } }
-  },
+  string~diagrams/port~order/.is~choice,
+  string~diagrams/port~order/reading/.code = { \bool_set_false:N \l_@@_port_ccw_bool },
+  string~diagrams/port~order/counterclockwise/.code = { \bool_set_true:N \l_@@_port_ccw_bool },
+  string~diagrams/port~order/.unknown/.code =
+    { \msg_error:nne { string-diagrams } { port-order-value } { \pgfkeyscurrentname } },
 }
 %    \end{macrocode}
 % \end{macro}
@@ -3361,7 +3360,7 @@
     { \bool_set_true:N #3 }
 }
 \cs_generate_variant:Nn \@@_wire_end:nNNNN { V }
-\cs_generate_variant:Nn \@@_anchor_to_angle:Nn { NV }
+\cs_generate_variant:Nn \@@_anchor_to_angle:Nn { NV , Ne }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -3626,28 +3625,27 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_set_flow:n}
-%   Sets the flow of the wires: \texttt{north}, \texttt{east}, \texttt{south} or \texttt{west}, or \texttt{up}, \texttt{right}, \texttt{down} or \texttt{left}, as \TikZ's \texttt{grow} takes, or \texttt{none} to have none.
+% \begin{macro}{/tikz/string diagrams/wire flow}
+%   Sets the flow of the wires: \texttt{north}, \texttt{east}, \texttt{south} or \texttt{west}, or \texttt{up}, \texttt{right}, \texttt{down} or \texttt{left}, as \TikZ's \texttt{grow} takes, or \texttt{none} to have none, a choice of pgfkeys, as \texttt{box math} is.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { flow-value }
   {
     Wire~flow~`#1'~is~not~a~direction:~
     use~north,~east,~south,~west,~up,~right,~down,~left~or~none.
   }
-\cs_new_protected:Nn \@@_set_flow:n {
-  \str_case:nnF { #1 }
-    {
-      { north } { \tl_set:Nn \l_@@_flow_tl { north } }
-      { east } { \tl_set:Nn \l_@@_flow_tl { east } }
-      { south } { \tl_set:Nn \l_@@_flow_tl { south } }
-      { west } { \tl_set:Nn \l_@@_flow_tl { west } }
-      { up } { \tl_set:Nn \l_@@_flow_tl { north } }
-      { right } { \tl_set:Nn \l_@@_flow_tl { east } }
-      { down } { \tl_set:Nn \l_@@_flow_tl { south } }
-      { left } { \tl_set:Nn \l_@@_flow_tl { west } }
-      { none } { \tl_clear:N \l_@@_flow_tl }
-    }
-    { \msg_error:nnn { string-diagrams } { flow-value } { #1 } }
+\tikzset{
+  string~diagrams/wire~flow/.is~choice,
+  string~diagrams/wire~flow/north/.code = { \tl_set:Nn \l_@@_flow_tl { north } },
+  string~diagrams/wire~flow/east/.code = { \tl_set:Nn \l_@@_flow_tl { east } },
+  string~diagrams/wire~flow/south/.code = { \tl_set:Nn \l_@@_flow_tl { south } },
+  string~diagrams/wire~flow/west/.code = { \tl_set:Nn \l_@@_flow_tl { west } },
+  string~diagrams/wire~flow/up/.code = { \tl_set:Nn \l_@@_flow_tl { north } },
+  string~diagrams/wire~flow/right/.code = { \tl_set:Nn \l_@@_flow_tl { east } },
+  string~diagrams/wire~flow/down/.code = { \tl_set:Nn \l_@@_flow_tl { south } },
+  string~diagrams/wire~flow/left/.code = { \tl_set:Nn \l_@@_flow_tl { west } },
+  string~diagrams/wire~flow/none/.code = { \tl_clear:N \l_@@_flow_tl },
+  string~diagrams/wire~flow/.unknown/.code =
+    { \msg_error:nne { string-diagrams } { flow-value } { \pgfkeyscurrentname } },
 }
 %    \end{macrocode}
 % \end{macro}
@@ -3993,7 +3991,6 @@
   string~diagrams/wire/.code =
     { \@@_wire_key: \pgfkeysalso { /tikz/string~diagrams/every~wire } },
   wire~flow/.style = { /tikz/string~diagrams/wire~flow = {#1} },
-  string~diagrams/wire~flow/.code = { \@@_set_flow:n { #1 } },
 }
 %    \end{macrocode}
 % \end{macro}
@@ -4026,7 +4023,7 @@
 % \begin{macro}{\@@_label_key:nnnnnn,\@@_label_on_path:nnnn}
 %   Choose the anchor of a label, as \TikZ's \texttt{auto} does, but turned from the direction of travel by the given angles, the first of each pair to the left and the second to the right.
 %   For a label on a path, the direction is the tangent of the path at the label, which \TikZ\ reads when it places the label, as for \texttt{auto}, and the turn depends on which end of the path the label is nearer.
-%   For a label of a node, given with \texttt{label}, the direction is that of a wire leaving the anchor the label belongs to, from the anchor's name; an anchor without an angle, such as \texttt{center}, leaves the placement to \TikZ.
+%   For a label of a node, given with \texttt{label}, the direction is that of a wire leaving the anchor the label belongs to, from the anchor's name, expanded as pgf expands it; an anchor without an angle, such as \texttt{center}, leaves the placement to \TikZ.
 %   The label is then placed at the anchor itself, and its own anchor is a macro, expanded when the node is made.
 %   In both cases the side is read once all the keys of the label are set, so a \texttt{swap} after the key counts.
 %   \begin{arguments}
@@ -4043,7 +4040,7 @@
     { \@@_label_on_path:nnnn { #1 } { #2 } { #3 } { #4 } }
   \str_if_eq:VnT \tikz@anchor { @auto }
     {
-      \@@_anchor_to_angle:NV \l_@@_label_angle_tl \tikz@label@angle
+      \@@_anchor_to_angle:Ne \l_@@_label_angle_tl { \tikz@label@angle }
       \tl_if_empty:NF \l_@@_label_angle_tl
         {
           \pgfkeysalso { label~distance = 0pt }
@@ -4591,7 +4588,7 @@
 %
 % \begin{macro}{\@@_call_keys:n,\@@_call_key:n,\@@_call_key:nn}
 %   Reads the keys of a call: \texttt{boundary}, alone, with keys, or \texttt{none}, \texttt{use boundary} and \texttt{same boundary}, alone, \texttt{true} or \texttt{false}, choose its boundary, and the others go to its wires.
-%   Another value of \texttt{same boundary} is an error, and leaves it as it was.
+%   Another value of \texttt{same boundary} is an error, and leaves it as it was; the value is expanded before it is compared, as pgfkeys expands the value of a choice.
 %   More than one of these keys is an error, and the call then has no boundary to draw its loose ends to.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { boundary-twice }
@@ -4659,12 +4656,12 @@
         }
       { same~boundary }
         {
-          \str_case:nnF { #2 }
+          \str_case_e:nnF { #2 }
             {
               { true } { \bool_set_true:N \l_@@_given_same_bool }
               { false } { \bool_set_false:N \l_@@_given_same_bool }
             }
-            { \msg_error:nnn { string-diagrams } { same-boundary-value } { #2 } }
+            { \msg_error:nne { string-diagrams } { same-boundary-value } { #2 } }
         }
     }
     {
