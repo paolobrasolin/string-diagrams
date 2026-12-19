@@ -573,7 +573,7 @@
 %
 %   These keys choose the boundary of a call of \cmd\wires, which is \texttt{@} inside the call:
 %   \begin{itemize}
-%     \item \texttt{boundary=\{\meta{keys}\}} makes a boundary around the nodes of the call and their labels, with these keys. Name it with \texttt{name} to reach it elsewhere. Without a name, it stays with its call.
+%     \item \texttt{boundary=\{\meta{keys}\}} makes a boundary around the nodes of the call and their labels, with these keys. Name it with \texttt{name} to reach it elsewhere. Without a name, only its call and the calls with \texttt{same boundary} after it use it.
 %     \item \texttt{use boundary=\meta{name}} uses a boundary made before, by hand or by another call.
 %     \item \texttt{boundary=none} uses no boundary: the picture gets no margins, and a loose end is an error.
 %   \end{itemize}

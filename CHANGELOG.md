@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Say in the manual that a boundary without a name, from `boundary={…}` on a call, also goes to the calls with `same boundary` after it, not to its call only.
 - Correct the manual on wires across the boundary beside a box: the boundary of a call goes around a `\coordinate` that the call wires, so the example uses one. Only a boundary around the picture so far, as one made by hand, can miss it.
 - Correct the pitfall of nodes on a path in the manual: after a node, the next edge starts at that node, but a `to` starts at the coordinate before it.
 - Say in the manual that a label at a port of a boundary, as in `boundary={ports={north=1}, label=north.1:$A$}`, needs `ports` in the keys of the boundary too: the call counts the ports of its boundary only after it makes it.
