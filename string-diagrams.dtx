@@ -2241,7 +2241,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_target_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\g_@@_port_side_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_port_keys_prop,\l_@@_ports_key_int,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
+% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_port_keys_prop,\l_@@_ports_key_int,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
 %   The ports of nodes, and scratch variables for them.
 %   \begin{itemize}
 %     \item \cs{l_@@_ports_tl} holds the values of the \texttt{ports} key given to the node at hand, each in braces, in their order.
@@ -2261,11 +2261,9 @@
 \int_new:N \l_@@_port_side_int
 \int_new:N \l_@@_port_count_int
 \int_new:N \l_@@_port_status_int
-\int_new:N \l_@@_port_target_int
 \int_new:N \l_@@_port_item_int
 \int_new:N \g_@@_port_status_int
 \int_new:N \g_@@_port_count_int
-\int_new:N \g_@@_port_side_int
 \tl_new:N \l_@@_port_who_tl
 \tl_new:N \l_@@_port_shape_tl
 \prop_new:N \l_@@_port_sides_prop
@@ -2503,16 +2501,14 @@
     {
       \int_gset:Nn \g_@@_port_count_int { -1 }
       \tl_set:Nn \l_@@_port_shape_tl { #1 }
-      \int_set_eq:NN \l_@@_port_target_int \l_@@_port_side_int
       \tl_map_inline:Nn \l_@@_ports_tl
         { \keyval_parse:nnn { \use_none:n } { \@@_port_count_item:nn } { ##1 } }
-      \int_set_eq:NN \l_@@_port_side_int \l_@@_port_target_int
       \int_set_eq:NN #2 \g_@@_port_count_int
     }
 }
 \cs_new_protected:Nn \@@_port_count_item:nn {
   \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_item_int
-  \int_compare:nNnT { \l_@@_port_item_int } = { \l_@@_port_target_int }
+  \int_compare:nNnT { \l_@@_port_item_int } = { \l_@@_port_side_int }
     {
       \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
       \int_gset:Nn \g_@@_port_count_int { \l_@@_port_count_tl }
@@ -3148,7 +3144,7 @@
 % \end{macro}
 %
 % \begin{macro}{\@@_node_port_status:nnn,\@@_side_ports:nnN,\@@_no_anchor:nn,\@@_port_status_report:nnn}
-%   \cmd{\@@_node_port_status:nnn} sets the status of a port of a node, from outside pgf: the record of the node is put in force, as \cs{pgfpointanchor} does; the results are global (see \cs{l_@@_port_status_int}).
+%   \cmd{\@@_node_port_status:nnn} sets the status of a port of a node, from outside pgf: the record of the node is put in force, as \cs{pgfpointanchor} does; the status is global (see \cs{l_@@_port_status_int}).
 %   \cmd{\@@_side_ports:nnN} counts the ports of the side of a node that an anchor names: none if the node has no counts, or the anchor names no side.
 %   \cmd{\@@_no_anchor:nn} reports an anchor that a node doesn't have, and why a port is missing, since pgf would otherwise fail to read it, with an error about a mathematical function.
 %    \begin{macrocode}
@@ -3159,8 +3155,6 @@
       \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ #1 } }
       \@@_port_status:Vnn \l_@@_port_shape_tl { #2 } { #3 }
       \int_gset_eq:NN \g_@@_port_status_int \l_@@_port_status_int
-      \int_gset_eq:NN \g_@@_port_count_int \l_@@_port_count_int
-      \int_gset_eq:NN \g_@@_port_side_int \l_@@_port_side_int
     }
 }
 \cs_generate_variant:Nn \@@_node_port_status:nnn { nee }
