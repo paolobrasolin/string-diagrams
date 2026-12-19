@@ -889,6 +889,9 @@
 %     \cs{draw}\texttt{[->]} with edges adds a stray tip to the path itself: write \cs{path}\texttt{[->]} instead.
 %   \item \emph{Nodes on a path.}
 %     After a node on a path, the next edge starts at that node, not at the coordinate before it, while a \texttt{to} starts at the coordinate.
+%   \item \emph{Pictures in nodes.}
+%     A picture inside a node, as a \cs{tikz} in a label, takes the keys of the path around the node, as it takes \texttt{in} and \texttt{out}: on a wire, its \texttt{to} paths become wires.
+%     Draw it in a box first, with \cs{savebox}, and put the box in the label with \cs{usebox}.
 %   \item \emph{Markings.}
 %     The markings of the \texttt{decorations.markings} library fail on wires of no length, with \enquote{Dimension too large}.
 % \end{itemize}

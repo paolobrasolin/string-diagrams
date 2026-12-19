@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Draw the wires and ports of nodes other than plain boxes faster: a page of 40 shaped nodes with ports and 144 wires takes about 37% less time, since the package squares numbers by products, not by powers, which l3fp computes through exponentials and logarithms.
 - Read the list of wires of `\wires` faster: the package tests a name for a group with a regular expression only when its string holds a comma, an equals sign or a brace, which a name nearly never does.
 - Draw wires faster: the test of whether the picture turns, mirrors or scales unevenly, which a wire runs several times, keeps its answer for the transformation it saw last.
+- Add a pitfall of TikZ to the manual: a picture inside a node on a wire, as a `\tikz` in its label, takes the keys of the wire, so its `to` paths become wires; draw it in a box first, with `\savebox`.
 
 ### Fixed
 
