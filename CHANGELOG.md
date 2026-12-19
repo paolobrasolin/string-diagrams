@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Keep a shading or a pattern from the styles for all the nodes of a picture, such as `every node/.style={top color=red}`, off a boundary, as their strokes and fills already are: the boundary of each call was shaded over its diagram, and hid its boxes.
 - Keep the calls of a picture inside a node, as a `\tikz` in a label, apart from those of the picture around it, as TikZ keeps its bounding box apart: such a call made the next `same boundary` of the picture around it an error, "no call comes before it in this picture", and made the call that drew the label warn again about a node outside its boundary.
 - Expand the values of the keys of the package when they are given, as TikZ expands names, so that the variable of a `\foreach` works there: `ports={\s=2}` named no side, and then broke every later port `north.2` of the document with "Undefined control sequence"; `port order=\o`, `wire flow=\f`, `box math=\v` and `same boundary=\v` were errors that quoted the variable; and `beside` or `beyond` in `label={[beside]\s.1:…}` or a `pin` did nothing.
 - Keep the labels and pins of a node, and whether it is a boundary, with the node, not with its name: in a pic or a `\foreach` that names its box `f` each time, the boundary of each call went around the labels of every earlier `f` too, a call that named a node by its `alias` left its labels out, and a box made after a boundary of the same name was taken for a boundary.

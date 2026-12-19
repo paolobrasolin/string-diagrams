@@ -519,8 +519,8 @@
 %
 %   To make a boundary by hand, use this key on a node.
 %   The node goes around the picture so far, unless \texttt{fit} says otherwise.
-%   The key sets how the node looks, as \texttt{box} does: a rectangle without stroke or fill.
-%   So styles for all the nodes of a picture, such as \texttt{every node}, don't draw, fill or resize a boundary.
+%   The key sets how the node looks, as \texttt{box} does: a rectangle without stroke, fill or shading.
+%   So styles for all the nodes of a picture, such as \texttt{every node}, don't draw, fill, shade or resize a boundary.
 %   Keys after \texttt{boundary} style it as any node: draw it, fill it, or label it.
 %   It needs a name, so that wires can reach it.
 %   The key takes no value, and works on a node only: on a picture, a scope or a path, it does nothing, and is an error.
@@ -2944,7 +2944,7 @@
 % \begin{macro}{/tikz/boundary,/tikz/every boundary,\@@_boundary_key:,\@@_boundary_made:n,\l_@@_in_node_bool}
 %   Defines the style of a boundary: around the picture so far, or around the origin if nothing has been drawn yet (as pgf does, it tells an empty picture by its untouched bounds), with the margins that give the loose ends of 0.3.0.
 %   Its keys come after these, so \texttt{fit}, \texttt{inner xsep} and \texttt{inner ysep} change them.
-%   It sets how a boundary looks, as \texttt{box} sets how a box looks: a rectangle without stroke or fill, with the size that \texttt{fit} and the margins give it.
+%   It sets how a boundary looks, as \texttt{box} sets how a box looks: a rectangle that is only a path, with the size that \texttt{fit} and the margins give it; \TikZ's \texttt{path only} clears all that styles before it set the path to do, as a stroke, a fill, a shading or a pattern.
 %   So it replaces what styles before it set, \texttt{every node} included, which \TikZ\ applies first: a boundary that nobody asked to draw stays invisible, and a fill or a size meant for the nodes of the picture doesn't reach it.
 %   It also empties \texttt{every fit} and \texttt{every rectangle node}, which \TikZ\ would apply after it.
 %   Then it applies \texttt{every boundary}, through its long name, which calls the short one that users set, as for \texttt{every box}.
@@ -2974,8 +2974,7 @@
       /tikz/append~after~command =
         { \pgfextra { \@@_boundary_made:e { \tikzlastnode } } } ,
       /tikz/shape = rectangle ,
-      /tikz/draw = none ,
-      /tikz/fill = none ,
+      /tikz/path~only ,
       /tikz/minimum~width = 1pt ,
       /tikz/minimum~height = 1pt ,
       /tikz/outer~sep = .5\pgflinewidth ,

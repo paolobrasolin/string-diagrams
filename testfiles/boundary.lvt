@@ -201,6 +201,17 @@
   }
 }
 
+% NOTE: boundary clears all that the styles before it set the path of the node to do, with path only, so a shading doesn't reach it either.
+\TEST{a shading of the styles for all nodes doesn't reach a boundary}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \begin{scope}[every node/.style={top color=red, bottom color=blue}]
+      \LOG{\wires{a.north = @.north}}
+      \LOG{\node[boundary, fit=(a)] (shaded) {};}
+    \end{scope}
+  }
+}
+
 \TEST{keys after boundary style it, and keys before it don't}{
   \PICTURE{
     \node[box, square] (a) at (0pt,0pt) {};
