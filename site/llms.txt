@@ -121,7 +121,7 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 - "Node `<node>' has <count> ports on `<side>', a side at 45 degrees, so they have no reading order: give it port order=counterclockwise.": in reading order, a side at 45 degrees has no order. Set `port order=counterclockwise` on the node, or give the side one port. While TikZ makes a node, the message starts with "This node".
 - "Port order `<value>' is not an order: use reading or counterclockwise.": write `port order=reading` or `port order=counterclockwise`.
 - "box math is true or false, not `<value>', so it is left as it was.": write `box math=true` or `box math=false`. `box math` without a value is `box math=true`.
-- "Node `<node>' has no anchor `<anchor>', so the wire is not drawn.": the node does not have this anchor. A boundary has ports only with `ports`.
+- "Node `<node>' has no anchor `<anchor>', so the wire is not drawn.": the node does not have this anchor.
 - "Wire end `<node>.<anchor>' is not on the border of its node, so the wire is not drawn: wires end on the border, as at north, north east, a port or an angle.": use an anchor on the edge of the node, such as a side, a corner, a port or an angle.
 - "Wire end `(<end>)' is not an anchor of a node, so the wire is not drawn: wires go between anchors, as in (f.north) to[wire] (g.south).": a `wire` path goes from a node to a node, not to a coordinate or a calculated point.
 - "Wire end `<end>' is on a node that doesn't exist, so the wire is not drawn.": write the name of a node that exists. Outside `\wires`, `@` is not a node.
