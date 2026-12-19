@@ -726,7 +726,8 @@
 %     The label goes to the left of the wire, and \texttt{"\$A\$"'} puts it to the right.
 %   \item The interface of the diagram, at its loose ends.
 %     Use \texttt{beyond end}, or \texttt{beyond start} on a wire from the boundary: the label goes past the end.
-%     On a boundary with ports, you can label the ports instead, with \texttt{label} in its keys, as in \texttt{label=north.1:\$A\$}.
+%     On a boundary with ports, you can label the ports instead, with \texttt{label} in its keys, as in \texttt{boundary=\{ports=\{north=1\}, label=north.1:\$A\$\}}.
+%     The label needs \texttt{ports} there too: the call counts the ports of a boundary only after it makes it.
 %   \item The type of a port, at its box.
 %     Use \texttt{beside start} or \texttt{beside end} on the wire, or \texttt{beside} in the label of the box, as in \texttt{label=\{[beside]north.1:\$A\$\}}.
 %     The label goes beside the port, clear of the box.

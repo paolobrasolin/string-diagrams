@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Say in the manual that a label at a port of a boundary, as in `boundary={ports={north=1}, label=north.1:$A$}`, needs `ports` in the keys of the boundary too: the call counts the ports of its boundary only after it makes it.
 - Correct the manual on tagged PDF: without `alt`, LaTeX marks the drawing of a picture as decoration, but tags the texts of its nodes, as the labels of boxes and wires. The manual now also gives the `artifact` key, which marks all of the picture as decoration.
 - Correct the manual on sides at 45 degrees: only a side that rises to the right, as the north west side of a diamond, has no reading order, so two ports on it are an error; a side that falls to the right reads from top left to bottom right.
 - Start every `edge[wire]` of a path at the coordinate before it, as in `\path (B.north.1) edge[wire] (c.north.1) edge[wire] (d.north.1);`: when `B` held the targets, the second edge could start on the north side of `B` right above `d`, since the `wire` key took `B.north`, an anchor that it had resolved for itself, for the start. A wire right after one that reaches a side straight across now always starts at a point, which is an error, as it was unless the point lay at the anchor of the side.
