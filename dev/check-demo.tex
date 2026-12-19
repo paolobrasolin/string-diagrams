@@ -113,7 +113,7 @@ $=$
 \end{tikzpicture}
 
 %% CASE: a port beyond the count of its side, an error
-%% ERROR: has no port north.3, since that side has 2
+%% ERROR: has no port north.3, since its ports gave that side 2
 \begin{tikzpicture}
   \node[draw, rectangle, ports={north=2}] (r) {r};
   \draw (r.north.3) -- ++(0,1);
@@ -140,7 +140,7 @@ $=$
 \end{tikzpicture}
 
 %% CASE: a port beyond the count that a call gave, an error
-%% ERROR: since that side has 1: give it more
+%% ERROR: gave that side 1: give it more
 \begin{tikzpicture}
   \node[box] (f) at (0,0) {f};
   \wires{ f.north.1 = @ }

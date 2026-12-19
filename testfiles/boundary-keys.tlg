@@ -492,7 +492,7 @@ If that doesn't work, type X <return> to quit.
 TEST 26: a port of @ beyond the count of its side is an error, under use boundary and same boundary
 ============================================================
 q 
-! Package string-diagrams Error: Node `@' (boundary `B31') has no port north.2, since that side has 1: give it more, as in ports={north=2}.
+! Package string-diagrams Error: Node `@' (boundary `B31') has no port north.2, since its ports gave that side 1: give it more, as in ports={north=2}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -503,7 +503,7 @@ If that doesn't work, type X <return> to quit.
 S 
 Q 
 q 
-! Package string-diagrams Error: Node `@' (boundary `B31') has no port north.2, since that side has 1: give it more, as in ports={north=2}.
+! Package string-diagrams Error: Node `@' (boundary `B31') has no port north.2, since its ports gave that side 1: give it more, as in ports={north=2}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -527,7 +527,7 @@ q
 S 
 Q 
 q 
-! Package string-diagrams Error: Node `@' has no port north.2, since that side has 1: give it more, as in ports={north=2}.
+! Package string-diagrams Error: Node `@' has no port north.2, since the call on line ... gave that side 1: give it more, as in ports={north=2}.
 Type <return> to continue.
  ...                                              
 l. ...}

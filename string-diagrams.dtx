@@ -348,7 +348,7 @@
 %
 % Each call of \cmd\wires\ gives counts to the sides whose ports it uses.
 % A side without a count gets the highest number of a port of it in the call, so boxes need no \texttt{ports} key for \cmd\wires.
-% A count never changes: a port beyond it, in a later call, is an error.
+% A count never changes: a port beyond it, in a later call, is an error that says where the count came from: \texttt{ports}, or the call that gave it, by its line.
 % To give a side more ports, set its count with \texttt{ports}.
 % Outside \cmd\wires, a port needs a count already, from \texttt{ports} or from an earlier call: in a label of a port, in a \texttt{to[wire]}, or for a node placed by one of its ports.
 %
@@ -604,6 +604,7 @@
 %   It takes \texttt{true} or \texttt{false}, and is \texttt{true} without a value: \texttt{false} leaves the call its own boundary.
 %   Use it to style the wires of one diagram in several calls, so that their loose ends line up.
 %   The boundary doesn't grow: it holds the nodes of the first call, so it must hold the nodes of the later calls too.
+%   Counts of ports don't grow either: the first call that uses a side gives it its count, so give the nodes \texttt{ports} for the ports of the later calls.
 %   On the first call of a picture, the key is an error.
 %
 %   \begin{tcblisting}{example=same-boundary}
@@ -2534,7 +2535,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_port:nnn,\@@_port_compute:nnn,\@@_port_flip:nn,\@@_port_flip_aux:nnnnnnn,\@@_port_tie:n,\@@_port_status:nnn,\@@_port_who:,\@@_port_report:nnn,\@@_port_point:nn}
+% \begin{macro}{\@@_port:nnn,\@@_port_compute:nnn,\@@_port_origin:,\@@_port_flip:nn,\@@_port_flip_aux:nnnnnnn,\@@_port_tie:n,\@@_port_status:nnn,\@@_port_who:,\@@_port_report:nnn,\@@_port_point:nn}
 %   Computes port $k$ of the side that an anchor names, in the frame of the node at hand: the generic anchor of each port calls \cmd{\@@_port:nnn}.
 %   A side with $n$ ports has port $k$ at $(2k-1)/2n$ of its length, counterclockwise from its first corner, or from its last corner if \cmd{\@@_port_flip:nn} flips it.
 %   In reading order, \cmd{\@@_port_flip:nn} flips a side whose corners, counterclockwise, run more to the left than down: (\textit{dx}$-$\textit{dy}) is below $-0.001$ times (|\textit{dx}|$+$|\textit{dy}|), about 0.06 degrees from 45 degrees.
@@ -2542,6 +2543,7 @@
 %   On a rectangle or a box, the point lies between the corner anchors at the ends of the side, so the corners aren't looked for.
 %   \cmd{\@@_port_status:nnn} sets the status, side and count of a port (see \cs{l_@@_port_status_int}); on a rectangle or a box, the names of the sides are enough, so it doesn't look for the corners, which only the point of a port needs.
 %   A port the node lacks is an error, and gives the middle of its side, or the anchor of its name, or the center.
+%   For a port beyond the count of its side, the error says where the count came from, as \cmd{\@@_port_origin:} expands it: the call that gave it, which \cmd{\@@_count_ports:} keeps under the number of the node, or else \texttt{its ports}, as while pgf makes the node.
 %   The node is named in the error, except while pgf makes it: pgf doesn't define \cs{pgfreferencednodename} then.
 %   For \texttt{@}, the error also names the boundary of the call, unless the boundary has no name.
 %   \begin{arguments}
@@ -2650,6 +2652,19 @@
         { \l_@@_port_who_tl } { #1 } { \int_use:N \l_@@_port_count_int }
     }
 }
+\cs_new:Nn \@@_port_origin:
+  {
+    \bool_lazy_and:nnTF
+      { \cs_if_exist_p:N \pgfreferencednodename }
+      {
+        \bool_lazy_and_p:nn
+          { \prop_if_exist_p:c { g_@@_node \l_@@_node_tl _origins_prop } }
+          { \prop_if_in_p:cV { g_@@_node \l_@@_node_tl _origins_prop } \l_@@_port_side_int }
+      }
+      { \prop_item:cV { g_@@_node \l_@@_node_tl _origins_prop } \l_@@_port_side_int }
+      { its~ports }
+  }
+\cs_generate_variant:Nn \prop_if_in_p:Nn { cV }
 \cs_new_protected:Nn \@@_port_status:nnn {
   \@@_if_rectangle_shape:nF { #1 } { \@@_geometry:n { #1 } }
   \@@_side_index:nnN { #1 } { #2 } \l_@@_port_side_int
@@ -2689,7 +2704,7 @@
         {
           { 1 }
             {
-              that~side~has~\int_use:N \l_@@_port_count_int \c_colon_str \c_space_tl
+              \@@_port_origin: \c_space_tl gave~that~side~\int_use:N \l_@@_port_count_int \c_colon_str \c_space_tl
               give~it~more,~as~in~ports=\iow_char:N\{#2=#3\iow_char:N\}
             }
           { 2 } { that~side~has~no~count~of~ports:~give~it~one,~as~in~ports=\iow_char:N\{#2=#3\iow_char:N\} }
@@ -4789,7 +4804,7 @@
 % \begin{macro}{\@@_count_ports:,\@@_count_ports_wire:nnnnn,\@@_count_ports_end:nn,\@@_count_ports_keep:nn,\@@_count_ports_keep:w}
 %   Gives a count to each side that the ports of a call use, if it has none yet: the highest number of a port of that side in the call.
 %   It runs once the call has its boundary, so that the ports of \texttt{@} count too, and before the call draws, so that its wires and its bare ends find the counts.
-%   Counts never change once given, by the \texttt{ports} key or by a call: a port beyond the count, in this call or a later one, is an error.
+%   Counts never change once given, by the \texttt{ports} key or by a call: a port beyond the count, in this call or a later one, is an error, which names the call that gave the count, by its line, as \cs{inputlineno} gives it once \TeX\ has read the call.
 %   The status of a port is found inside the group of \cmd{\@@_with_node:nn}, so the highest numbers are kept globally, in \cs{g_@@_call_ports_prop}, under \meta{number of the node}\texttt{/}\meta{side}; a node without a name has no number, and gets no counts.
 %    \begin{macrocode}
 \prop_new:N \g_@@_call_ports_prop
@@ -4850,7 +4865,10 @@
 \cs_new_protected:Npn \@@_count_ports_keep:w #1 / #2 \q_stop #3 {
   \prop_if_exist:cF { g_@@_node #1 _ports_prop } { \prop_new:c { g_@@_node #1 _ports_prop } }
   \prop_gput:cnn { g_@@_node #1 _ports_prop } { #2 } { #3 }
+  \prop_if_exist:cF { g_@@_node #1 _origins_prop } { \prop_new:c { g_@@_node #1 _origins_prop } }
+  \prop_gput:cne { g_@@_node #1 _origins_prop } { #2 } { the~call~on~line~\int_use:N \inputlineno }
 }
+\cs_generate_variant:Nn \prop_gput:Nnn { cne }
 \cs_generate_variant:Nn \@@_with_node:nn { V }
 \cs_generate_variant:Nn \@@_port_status:nnn { VVV }
 \cs_generate_variant:Nn \prop_gput:Nnn { NVV }

@@ -57,7 +57,7 @@ f1.30.5 = (60.0pt, 34.64264pt)
 ============================================================
 TEST 8: a port that a node lacks is an error: beyond the count, no count, no side
 ============================================================
-! Package string-diagrams Error: Node `g1' has no port north.3, since that side has 2: give it more, as in ports={north=3}.
+! Package string-diagrams Error: Node `g1' has no port north.3, since its ports gave that side 2: give it more, as in ports={north=3}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -152,7 +152,7 @@ t1.north.1 = (0.0pt, 60.0pt)
 t1.south.2 = (30.0pt, -60.0pt)
 t1.east.1 = (60.0pt, 0.0pt)
 t2.north.3 = (40.0pt, 60.0pt)
-! Package string-diagrams Error: Node `t2' has no port south.1, since that side has 0: give it more, as in ports={south=1}.
+! Package string-diagrams Error: Node `t2' has no port south.1, since its ports gave that side 0: give it more, as in ports={south=1}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -212,14 +212,14 @@ u3.south.1 = (0.0pt, -60.0pt)
 ============================================================
 TEST 14: a node placed by a port it lacks is an error
 ============================================================
-! Package string-diagrams Error: This node has no port north.3, since that side has 2: give it more, as in ports={north=3}.
+! Package string-diagrams Error: This node has no port north.3, since its ports gave that side 2: give it more, as in ports={north=3}.
 Type <return> to continue.
  ...                                              
 l. ...}
 LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
-! Package string-diagrams Error: This node has no port north.3, since that side has 2: give it more, as in ports={north=3}.
+! Package string-diagrams Error: This node has no port north.3, since its ports gave that side 2: give it more, as in ports={north=3}.
 Type <return> to continue.
  ...                                              
 l. ...}
@@ -276,7 +276,7 @@ S
 Q 
 m1.north.1 = (-40.0pt, 60.0pt)
 m1.north.3 = (40.0pt, 60.0pt)
-! Package string-diagrams Error: Node `m1' has no port north.4, since that side has 3: give it more, as in ports={north=4}.
+! Package string-diagrams Error: Node `m1' has no port north.4, since the call on line ... gave that side 3: give it more, as in ports={north=4}.
 Type <return> to continue.
  ...                                              
 l. ...}
