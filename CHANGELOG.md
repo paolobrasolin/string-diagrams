@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Stop a loose end that leaves its node slanted, as from `f.north east`, at the corner of the side of the boundary that it reaches, as `north east` for `@.north`, on a boundary of any shape, as on a rectangle: on a disk, an ellipse or a polygon, such a loose end from a node in the outer half drifted past the shape to its east or west point, beside the node, and its wire looped (#39). Ends that drifted past such a corner without a loop, as on a rounded rectangle or a diamond, stop there too.
 - Say in the manual that "the call on line N" in the error for a port beyond a count that a call gave is the line where that call ends.
 - Say in the manual that only a wire to `@` warns about a node outside the boundary of its call, not a wire to the boundary by its name.
 - Keep a shading or a pattern from the styles for all the nodes of a picture, such as `every node/.style={top color=red}`, off a boundary, as their strokes and fills already are: the boundary of each call was shaded over its diagram, and hid its boxes.

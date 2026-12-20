@@ -95,12 +95,39 @@
   }
 }
 
-% BUG: the loose ends from north east and south east must reach the top and the bottom of the disk, to the right of the one from north, as they reach the corners of a rectangle (issue 39). They drift past the right of the disk, so both meet at its east point.
-\TEST{BUG: loose ends that drift past a disk meet at its east point}{
+% NOTE: the loose ends from north east and south east drift past the corners north east and south east of the disk, so they stop there, right of the one from north, as at the corners of a rectangle.
+\TEST{loose ends that drift past the corners of a disk stop there}{
   \PICTURE{
     \node[box, small] (f) at (30pt,0pt) {};
     \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
     \LOG{\wires[use boundary=B]{ f.north east = @.north, f.north = @.north, f.south east = @.south }}
+  }
+}
+
+% NOTE: the corner north east of f lies right of the corner north east of the disk already, so its loose end goes straight up, as the one from north does.
+\TEST{a loose end that starts past the corner of a disk goes straight}{
+  \PICTURE{
+    \node[box, small] (f) at (45pt,0pt) {};
+    \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ f.north east = @.north, f.north = @.north }}
+  }
+}
+
+% NOTE: the east side of the turned square has the same coordinate along its north side as its corner north east, so the loose end must stop at the corner itself.
+\TEST{a loose end that drifts past the corner of a turned square stops there}{
+  \PICTURE{
+    \node[box, small] (f) at (30pt,0pt) {};
+    \node[boundary, rotate=20, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ f.north east = @.north }}
+  }
+}
+
+% NOTE: f counts as inside the disk by the square between its anchors south west and north east, but its point at 0 degrees lies right of the disk, past the corners of both sides, so both loose ends reach the nearest point of the border: the east point.
+\TEST{loose ends from a point right of a disk reach its east point}{
+  \PICTURE{
+    \node[circle, minimum size=30pt, inner sep=0pt] (f) at (57pt,0pt) {};
+    \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ f.0 = @.north, f.0 = @.south }}
   }
 }
 
