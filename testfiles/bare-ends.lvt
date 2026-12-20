@@ -1,4 +1,5 @@
 \input stridi-test.tex\relax
+\usetikzlibrary{shapes.geometric}
 
 \begin{document}
 
@@ -80,15 +81,72 @@
   }
 }
 
-% NOTE: a corner points diagonally; the end it leads to is snapped to an axis: the flow's, else the one that separates the ends more.
-\TEST{a wire from a corner snaps to an axis}{
+% NOTE: without a flow, a corner aims at the opposite corner, wherever the target lies; a flow gives the axis instead, as for a wire without anchors.
+\TEST{a wire from a corner reaches the opposite corner, unless a flow is set}{
   \PICTURE{
     \node[dot] (a) at (0pt,0pt) {};
     \node[box, square] (b) at (300pt,100pt) {};
     \node[box, square] (c) at (100pt,300pt) {};
+    \node[box, square] (d) at (-300pt,100pt) {};
+    \node[box, square] (e) at (-300pt,-100pt) {};
+    \node[box, square] (h) at (300pt,-100pt) {};
     \LOG{\wires{a = {north east = b, north east = c}}}
     \TYPE{-- with a flow:}
     \LOG{\wires[wire flow=north]{a = {north east = b}}}
+    \TYPE{-- the other corners:}
+    \LOG{\wires{a = {north west = d, south west = e, south east = h}}}
+    \TYPE{-- from the target:}
+    \LOG{\wires{b = a.north east}}
+    \TYPE{-- from a port on the north east side of a diamond:}
+    \node[draw, diamond, ports={north east=1}, minimum width=90pt, minimum height=50pt, inner sep=0pt] (k) at (0pt,-300pt) {};
+    \LOG{\wires{k.north east.1 = h}}
+  }
+}
+
+% NOTE: the apex of a triangle has no opposite name, so the wire travels as it leaves the apex, turned to an axis: the flow's, else the one that separates the ends more.
+\TEST{an anchor without an opposite turns to an axis}{
+  \PICTURE{
+    \node[draw, isosceles triangle, rotate=60, minimum size=40pt, inner sep=0pt] (t) at (0pt,0pt) {};
+    \node[box, square] (b) at (100pt,300pt) {};
+    \node[box, square] (c) at (300pt,100pt) {};
+    \LOG{\wires{t.apex = b}}
+    \LOG{\wires{c = t.apex}}
+    \TYPE{-- with a flow:}
+    \LOG{\wires[wire flow=east]{t.apex = b}}
+  }
+}
+
+% NOTE: without a flow, a wire at a slant to a node that holds it has no opposite to aim at, since a corner of the boundary would join the loose ends that reach it, and the positions of a node and its holder give no direction.
+\TEST{a wire at a slant to a node that holds it needs a flow}{
+  \PICTURE{
+    \node[draw, diamond, ports={north west=2}, minimum width=90pt, minimum height=50pt, inner sep=0pt] (d) at (0pt,0pt) {};
+    \LOG{\wires{d = {north west.1 = @, north west.2 = @}}}
+    \LOG{\wires{@.north east = d}}
+    \TYPE{-- with a flow:}
+    \LOG{\wires[wire flow=north]{d = {north west.1 = @, north west.2 = @}}}
+  }
+}
+
+% NOTE: the frame holds f, so the wire from its corner runs inwards, turned to the axis of the flow.
+\TEST{an anchor without an opposite on a node that holds the other}{
+  \PICTURE[wire flow=north]{
+    \node[box, square] (f) at (0pt,0pt) {};
+    \node[draw, regular polygon, regular polygon sides=6, minimum size=400pt, inner sep=0pt] (P) at (0pt,0pt) {};
+    \LOG{\wires[boundary=none]{P.corner 2 = f}}
+  }
+}
+
+% NOTE: an angle has an opposite too, 180 degrees round: without a flow, the bare end takes it as it is, since an angle is never a port.
+\TEST{a wire from an angle reaches the opposite angle, unless a flow is set}{
+  \PICTURE{
+    \node[dot] (s) at (0pt,0pt) {};
+    \node[box, square] (b) at (200pt,300pt) {};
+    \node[box, square] (c) at (-200pt,-300pt) {};
+    \LOG{\wires{s.60 = b, s.240 = c}}
+    \TYPE{-- from the target:}
+    \LOG{\wires{b = s.60}}
+    \TYPE{-- with a flow, from the target:}
+    \LOG{\wires[wire flow=east]{b = s.60}}
   }
 }
 

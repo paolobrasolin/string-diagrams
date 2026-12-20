@@ -88,11 +88,27 @@ $=$
   \wires{ f.center = g.south.1 }
 \end{tikzpicture}
 
+%% CASE: a corner and angles that aim at their opposites
+\begin{tikzpicture}
+  \node[box] (f) at (0,0) {f};
+  \node[dot] (d) at (1,1) {};
+  \node[box] (g) at (.2,2.1) {g};
+  \node[box] (h) at (1.9,2.1) {h};
+  \wires{ f.north east = d, d = { 120 = g, 60 = h } }
+\end{tikzpicture}
+
 %% CASE: a bare loose end without a flow, an error
 %% ERROR: holds
 \begin{tikzpicture}
   \node[box] (f) at (0,0) {f};
   \wires{ @ = f, f = @ }
+\end{tikzpicture}
+
+%% CASE: a loose end at a slant without a flow, an error
+%% ERROR: leaves at a slant
+\begin{tikzpicture}
+  \node[dot] (d) at (0,0) {};
+  \wires{ d.north east = @ }
 \end{tikzpicture}
 
 %% CASE: same boundary on the first call, an error

@@ -198,7 +198,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 7: a wire from a corner snaps to an axis
+TEST 7: a wire from a corner reaches the opposite corner, unless a flow is set
 ============================================================
 q 
 0 G 
@@ -206,12 +206,12 @@ q
 Q 
 q 
 1.5498 1.5498 m 
-72.5844 72.5844 138.64845 99.62769 239.10645 99.62769 c 
+68.0921 68.0921 172.56413 -26.69122 239.10645 39.85107 c 
 S 
 Q 
 q 
 1.5498 1.5498 m 
-72.5844 72.5844 99.62769 138.64845 99.62769 239.10645 c 
+68.0921 68.0921 -26.69122 172.56413 39.85107 239.10645 c 
 S 
 Q 
 -- with a flow:
@@ -224,9 +224,188 @@ q
 84.50829 84.50829 298.88306 -77.46982 298.88306 39.85107 c 
 S 
 Q 
+-- the other corners:
+q 
+0 G 
+0 g 
+Q 
+q 
+-1.5498 1.5498 m 
+-68.0921 68.0921 -172.56413 -26.69122 -239.10645 39.85107 c 
+S 
+Q 
+q 
+-1.5498 -1.5498 m 
+-68.0921 -68.0921 -172.56413 26.69122 -239.10645 -39.85107 c 
+S 
+Q 
+q 
+1.5498 -1.5498 m 
+68.0921 -68.0921 172.56413 26.69122 239.10645 -39.85107 c 
+S 
+Q 
+-- from the target:
+q 
+0 G 
+0 g 
+Q 
+q 
+239.10645 39.85107 m 
+172.56413 -26.69122 68.0921 68.0921 1.5498 1.5498 c 
+S 
+Q 
+-- from a port on the north east side of a diamond:
+q 
+0 G 
+0 g 
+Q 
+q 
+22.51584 -286.32996 m 
+70.13605 -200.42232 169.65224 -228.85849 239.10645 -159.4043 c 
+S 
+Q 
 ============================================================
 ============================================================
-TEST 8: bare ends on the boundary, with a flow
+TEST 8: an anchor without an opposite turns to an axis
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+17.6568 30.58255 m 
+61.37814 106.31036 99.62769 151.66374 99.62769 239.10645 c 
+S 
+Q 
+q 
+0 G 
+0 g 
+Q 
+q 
+239.10645 99.62769 m 
+148.51765 99.62769 62.95119 109.03497 17.6568 30.58255 c 
+S 
+Q 
+-- with a flow:
+q 
+0 G 
+0 g 
+Q 
+q 
+17.6568 30.58255 m 
+70.17589 121.54852 -65.18707 298.88306 39.85107 298.88306 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 9: a wire at a slant to a node that holds it needs a flow
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+! Package string-diagrams Error: Wire from `d' to `@' leaves at a slant, and `@' holds `d', so it is not drawn: give the other end an anchor, or set a wire flow.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+-33.77377 6.27654 m 
+S 
+Q 
+q 
+! Package string-diagrams Error: Wire from `d' to `@' leaves at a slant, and `@' holds `d', so it is not drawn: give the other end an anchor, or set a wire flow.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+-11.25792 18.82962 m 
+S 
+Q 
+q 
+0 G 
+0 g 
+Q 
+q 
+! Package string-diagrams Error: Wire from `@' to `d' leaves at a slant, and `@' holds `d', so it is not drawn: give the other end an anchor, or set a wire flow.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+68.4771 38.58878 m 
+S 
+Q 
+-- with a flow:
+q 
+0 G 
+0 g 
+Q 
+q 
+-33.77377 6.27654 m 
+-40.97578 19.26909 -53.7426 23.73366 -53.7426 38.58878 c 
+S 
+Q 
+q 
+-11.25792 18.82962 m 
+-15.66199 26.77463 -23.46901 29.50479 -23.46901 38.58878 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 10: an anchor without an opposite on a node that holds the other
+============================================================
+q 
+-99.74269 172.75992 m 
+-70.25447 121.68466 0.0 118.75305 0.0 59.77661 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 11: a wire from an angle reaches the opposite angle, unless a flow is set
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+1.09581 1.89813 m 
+57.43141 99.47452 164.7417 126.43523 164.7417 239.10645 c 
+S 
+Q 
+q 
+-1.09581 -1.89813 m 
+-57.43141 -99.47452 -164.7417 -126.43523 -164.7417 -239.10645 c 
+S 
+Q 
+-- from the target:
+q 
+0 G 
+0 g 
+Q 
+q 
+164.7417 239.10645 m 
+164.7417 126.43523 57.43141 99.47452 1.09581 1.89813 c 
+S 
+Q 
+-- with a flow, from the target:
+q 
+0 G 
+0 g 
+Q 
+q 
+139.47876 298.88306 m 
+11.18301 298.88306 65.24368 113.0058 1.09581 1.89813 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 12: bare ends on the boundary, with a flow
 ============================================================
 q 
 0 G 
@@ -260,7 +439,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 9: an end faces inwards when its node holds the other
+TEST 13: an end faces inwards when its node holds the other
 ============================================================
 -199.25537 0.0 m 
 -199.25537 9.96277 m 
@@ -298,7 +477,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 10: a node holds another that touches its border
+TEST 14: a node holds another that touches its border
 ============================================================
 q 
 0 G 
@@ -316,7 +495,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 11: a box holds a dot
+TEST 15: a box holds a dot
 ============================================================
 q 
 0 G 
@@ -329,7 +508,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 12: ends on nodes apart face out
+TEST 16: ends on nodes apart face out
 ============================================================
 q 
 0 G 
@@ -361,7 +540,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 13: a bare end on nodes that overlap is an error, anchored ends face out
+TEST 17: a bare end on nodes that overlap is an error, anchored ends face out
 ============================================================
 q 
 0 G 
@@ -404,7 +583,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 14: a bare end on nodes with the same box is an error
+TEST 18: a bare end on nodes with the same box is an error
 ============================================================
 q 
 0 G 
@@ -422,7 +601,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 15: a node that sticks out of the boundary overlaps it
+TEST 19: a node that sticks out of the boundary overlaps it
 ============================================================
 q 
 Package string-diagrams Warning: Node `b' is not inside the boundary of this call, so its wires to @ face out.
@@ -444,7 +623,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 16: bare self-wires follow the flow
+TEST 20: bare self-wires follow the flow
 ============================================================
 q 
 0 G 
@@ -506,7 +685,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 17: a bare self-wire without a flow is an error
+TEST 21: a bare self-wire without a flow is an error
 ============================================================
 q 
 0 G 
@@ -538,7 +717,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 18: a bare end on a side with more than one port is an error
+TEST 22: a bare end on a side with more than one port is an error
 ============================================================
 q 
 0 G 
@@ -557,7 +736,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 19: a bare wire between a node and one that holds it needs a flow
+TEST 23: a bare wire between a node and one that holds it needs a flow
 ============================================================
 q 
 0 G 
@@ -614,7 +793,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 20: a flow can be up, right, down or left
+TEST 24: a flow can be up, right, down or left
 ============================================================
 q 
 0 G 
@@ -654,7 +833,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 21: a flow that is not a direction is an error
+TEST 25: a flow that is not a direction is an error
 ============================================================
 q 
 0 G 
@@ -674,7 +853,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 22: with both ends bare, a wire runs to the left when its target is there
+TEST 26: with both ends bare, a wire runs to the left when its target is there
 ============================================================
 q 
 0 G 
@@ -687,7 +866,7 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 23: a flow can be north, east, south or west
+TEST 27: a flow can be north, east, south or west
 ============================================================
 q 
 0 G 
