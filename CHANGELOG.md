@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Correct the manual on wires that turn back: a wire to a target behind the flow, and a wire between opposite sides of one node, as the feedback loop `f.north.1 = f.south.1` or the bare `f = f` with a flow, go back through their nodes, not round them. The manual's way to send such a wire round, `f = [out=60, in=120, looseness=2.5] f`, was an error without a flow: the manual now gives angles to a wire with anchors, as in `f.north.1 = [out=30, in=-30, looseness=2.5] f.south.1`, or anchors on one side of two nodes, as in `f.east = g.east` (#28).
 - Stop a loose end that leaves its node slanted, as from `f.north east`, at the corner of the side of the boundary that it reaches, as `north east` for `@.north`, on a boundary of any shape, as on a rectangle: on a disk, an ellipse or a polygon, such a loose end from a node in the outer half drifted past the shape to its east or west point, beside the node, and its wire looped (#39). Ends that drifted past such a corner without a loop, as on a rounded rectangle or a diamond, stop there too.
 - Say in the manual that "the call on line N" in the error for a port beyond a count that a call gave is the line where that call ends.
 - Say in the manual that only a wire to `@` warns about a node outside the boundary of its call, not a wire to the boundary by its name.

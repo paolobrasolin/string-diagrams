@@ -494,7 +494,8 @@
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
-% The flow decides even when the target lies behind: then the wire leaves along the flow, and loops round.
+% The flow decides even when the target lies behind: then the wire leaves its start along the flow, and enters its target along the flow too.
+% \TikZ\ draws such a wire as a line back through both nodes (see the known limitations).
 % A wire goes from its first end to its second: to turn the wire round, write its ends in the other order.
 % Without a flow, the axis changes when two nodes are near a diagonal: a small move of a node can change the sides that their wire uses.
 % To keep the sides the same, set a flow.
@@ -657,7 +658,10 @@
 % Nodes that overlap otherwise, or have the same box, face out too.
 % But then the package can't tell which way a bare end goes, so give both ends anchors.
 %
-% A wire from a node to itself loops round the node, and a wire from a boundary to itself crosses it.
+% A wire from a node to itself leaves and enters the node outwards.
+% Between two sides that meet at a corner, as \texttt{f.east = f.north}, it goes round the corner.
+% Between opposite sides, as \texttt{f.east = f.west}, \TikZ\ draws it as a line through the node (see the known limitations).
+% A wire from a boundary to itself crosses the boundary.
 % With both ends bare, such a wire needs a flow: with \texttt{wire flow=east}, \texttt{f = f} is \texttt{f.east = f.west}, and \texttt{@ = @} is \texttt{@.west = @.east}.
 %
 % \subsection{The wire key}
@@ -912,9 +916,12 @@
 %     A node held counts by the rectangle between its \texttt{south west} and \texttt{north east} anchors, which is smaller than a circle: a circle that sticks out of a node can count as inside it.
 %   \item \emph{Wires in a row.}
 %     In \texttt{(f.north.1) to[wire] (g.west.1) to[wire] (h.west.1)}, the second wire leaves \texttt{g.west.1} westwards, back the way the first came.
-%   \item \emph{Feedback loops.}
-%     A wire between two level ends of a node, as \texttt{f.east.1 = f.west.1}, leaves and enters straight, so \TikZ\ draws it as a line through the node.
-%     Give it angles, as in \texttt{f = [out=60, in=120, looseness=2.5] f}.
+%   \item \emph{Wires that turn back.}
+%     A wire between opposite sides of one node, as the feedback loop \texttt{f.north.1 = f.south.1}, leaves and enters in the same direction.
+%     So does a wire to a target behind the flow, as \texttt{f = g} with \texttt{wire flow=north} and \texttt{g} below \texttt{f}.
+%     \TikZ\ draws such a wire as a line back through its nodes.
+%     To send it round, give it angles, as in \texttt{f.north.1 = [out=30, in=-30, looseness=2.5] f.south.1}.
+%     Between two nodes, anchors on one side work too, as in \texttt{f.east = g.east}.
 %   \item \emph{Nodes drawn late.}
 %     A boundary doesn't grow, so a node drawn after it can stick out of it.
 %     A call that wires such a node to \texttt{@} gets a warning, and those wires face out.
