@@ -88,6 +88,13 @@ $=$
   \wires{ f.center = g.south.1 }
 \end{tikzpicture}
 
+%% CASE: a bare loose end without a flow, an error
+%% ERROR: holds
+\begin{tikzpicture}
+  \node[box] (f) at (0,0) {f};
+  \wires{ @ = f, f = @ }
+\end{tikzpicture}
+
 %% CASE: same boundary on the first call, an error
 %% ERROR: This call has same boundary
 \begin{tikzpicture}

@@ -318,7 +318,7 @@
 %
 % \subsection{Wires}
 %
-% \begin{function}[added=2023-05-31,updated=2026-11-30]{\wires}
+% \begin{function}[added=2023-05-31,updated=2026-12-20]{\wires}
 %   \begin{syntax}
 %     \cs{wires}\oarg{\TikZ\ keys}\marg{wires}
 %   \end{syntax}
@@ -482,7 +482,8 @@
 %   \item the anchored end, if there is one. A wire that leaves at a slant, as from a corner, turns to the axis of the flow, if set, or else to the axis that separates its ends more.
 %   \item the flow, if both ends are bare.
 %   \item else, the axis that separates the centers of the two nodes more.
-%     Two bare ends on nodes with the same center need a flow.
+%     A wire between a node and one that holds it, as the loose end \texttt{@ = f}, has no such axis: it runs from the inner node out to the border, not between the centers.
+%     So without a flow it is an error, as is a wire from a node to itself.
 % \end{itemize}
 %
 % \begin{tcblisting}{example=bare}
@@ -666,7 +667,7 @@
 %
 % \subsection{The wire key}
 %
-% \begin{function}[added=2026-11-11,updated=2026-12-19]{/tikz/wire,/tikz/every wire}
+% \begin{function}[added=2026-11-11,updated=2026-12-20]{/tikz/wire,/tikz/every wire}
 %   \begin{syntax}
 %     \cs{draw} (\meta{node}.\meta{anchor}) to[wire] (\meta{node}.\meta{anchor});
 %     \cs{path} (\meta{node}.\meta{anchor}) edge[wire] (\meta{node}.\meta{anchor});
@@ -3759,12 +3760,13 @@
 % \begin{macro}{\@@_snap:,\@@_both_bare_direction:,\@@_infer_anchors:}
 %   Infer the anchors of bare ends from the direction a wire travels in.
 %   With one end anchored, the wire travels as it leaves that end, or as it enters it; a diagonal, from a corner, is snapped to the axis of the flow, if set, else to the axis that separates the two ends more.
-%   With both ends bare, it travels along the flow, if set, else along the axis that separates the centers of the two nodes more, and nodes with the same center are an error, as is a wire from a node to itself.
+%   With both ends bare, it travels along the flow, if set, else along the axis that separates the centers of the two nodes more.
+%   Without a flow, a wire from a node to itself is an error, and so is a wire between a node and one that holds it: such a wire runs from the inner node out to the border, not between the centers, so they give it no direction.
 %   Then a bare start is the side the wire leaves through, and a bare target the side it enters through; an end that faces inwards uses the opposite side, so that a wire from a node around the other starts behind it, and a wire to that node ends ahead of it.
 %    \begin{macrocode}
-\msg_new:nnn { string-diagrams } { bare-no-direction }
+\msg_new:nnn { string-diagrams } { bare-holder }
   {
-    Wire~from~`#1'~to~`#2'~has~no~anchors,~and~their~centers~coincide,~so~it~is~not~drawn:~
+    Wire~from~`#1'~to~`#2'~has~no~anchors,~and~`#3'~holds~`#4',~so~it~is~not~drawn:~
     give~an~end~an~anchor,~or~set~a~wire~flow.
   }
 \msg_new:nnn { string-diagrams } { bare-self-no-direction }
@@ -3793,34 +3795,42 @@
 \cs_new_protected:Nn \@@_both_bare_direction: {
   \tl_if_empty:NTF \l_@@_flow_tl
     {
-      \bool_if:nTF
+      \str_if_eq:VVTF \l_@@_start_node_tl \l_@@_end_node_tl
         {
-          \dim_compare_p:n { \dim_abs:n { \l_@@_end_x_dim - \l_@@_start_x_dim } < 0.1pt }
-          && \dim_compare_p:n { \dim_abs:n { \l_@@_end_y_dim - \l_@@_start_y_dim } < 0.1pt }
-        }
-        {
-          \str_if_eq:VVTF \l_@@_start_node_tl \l_@@_end_node_tl
-            { \msg_error:nnV { string-diagrams } { bare-self-no-direction } \l_@@_start_node_tl }
-            {
-              \msg_error:nnVV { string-diagrams } { bare-no-direction }
-                \l_@@_start_node_tl \l_@@_end_node_tl
-            }
+          \msg_error:nnV { string-diagrams } { bare-self-no-direction } \l_@@_start_node_tl
           \bool_set_false:N \l_@@_start_ok_bool
         }
         {
-          \dim_compare:nNnTF
-            { \dim_abs:n { \l_@@_end_x_dim - \l_@@_start_x_dim } }
-            >
-            { \dim_abs:n { \l_@@_end_y_dim - \l_@@_start_y_dim } }
+          \bool_if:nTF { \l_@@_start_in_bool || \l_@@_end_in_bool }
             {
-              \dim_compare:nNnTF { \l_@@_end_x_dim } > { \l_@@_start_x_dim }
-                { \int_set:Nn \l_@@_dir_int { 0 } }
-                { \int_set:Nn \l_@@_dir_int { 180 } }
+              \bool_if:NTF \l_@@_start_in_bool
+                {
+                  \msg_error:nnVVVV { string-diagrams } { bare-holder }
+                    \l_@@_start_node_tl \l_@@_end_node_tl
+                    \l_@@_start_node_tl \l_@@_end_node_tl
+                }
+                {
+                  \msg_error:nnVVVV { string-diagrams } { bare-holder }
+                    \l_@@_start_node_tl \l_@@_end_node_tl
+                    \l_@@_end_node_tl \l_@@_start_node_tl
+                }
+              \bool_set_false:N \l_@@_start_ok_bool
             }
             {
-              \dim_compare:nNnTF { \l_@@_end_y_dim } > { \l_@@_start_y_dim }
-                { \int_set:Nn \l_@@_dir_int { 90 } }
-                { \int_set:Nn \l_@@_dir_int { 270 } }
+              \dim_compare:nNnTF
+                { \dim_abs:n { \l_@@_end_x_dim - \l_@@_start_x_dim } }
+                >
+                { \dim_abs:n { \l_@@_end_y_dim - \l_@@_start_y_dim } }
+                {
+                  \dim_compare:nNnTF { \l_@@_end_x_dim } > { \l_@@_start_x_dim }
+                    { \int_set:Nn \l_@@_dir_int { 0 } }
+                    { \int_set:Nn \l_@@_dir_int { 180 } }
+                }
+                {
+                  \dim_compare:nNnTF { \l_@@_end_y_dim } > { \l_@@_start_y_dim }
+                    { \int_set:Nn \l_@@_dir_int { 90 } }
+                    { \int_set:Nn \l_@@_dir_int { 270 } }
+                }
             }
         }
     }
@@ -3829,6 +3839,7 @@
         { \str_case:Vn \l_@@_flow_tl { { east } { 0 } { north } { 90 } { west } { 180 } { south } { 270 } } }
     }
 }
+\cs_generate_variant:Nn \msg_error:nnnnnn { nnVVVV }
 \cs_new_protected:Nn \@@_infer_anchors: {
   \tl_if_empty:NTF \l_@@_start_anchor_tl
     {

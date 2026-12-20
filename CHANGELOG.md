@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Make a wire between a node and one that holds it, with no anchors and no flow, as the loose end `@ = f`, an error that asks for an anchor or a flow. The package took its direction from the centers of the two nodes, but such a wire runs from the inner node out to the border, so `@ = f, f = @` put both loose ends of `f` on one side, and `@ = f, f = g, g = @` ran them through the other box (#27). The error replaces the one for two bare ends on nodes with the same center, which only such wires reached.
 - Draw the wires and ports of nodes other than plain boxes faster: a page of 40 shaped nodes with ports and 144 wires takes about 37% less time, since the package squares numbers by products, not by powers, which l3fp computes through exponentials and logarithms.
 - Read the list of wires of `\wires` faster: the package tests a name for a group with a regular expression only when its string holds a comma, an equals sign or a brace, which a name nearly never does.
 - Draw wires faster: the test of whether the picture turns, mirrors or scales unevenly, which a wire runs several times, keeps its answer for the transformation it saw last.

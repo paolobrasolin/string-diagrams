@@ -112,8 +112,8 @@
     \TYPE{-- with a bare end:}
     \LOG{\draw (f.west) to[wire] (a);}
     \LOG{\draw (a) to[wire] (f.east);}
-    \TYPE{-- with both ends bare, along the layout or the flow:}
-    \LOG{\wires{f = a}}
+    \TYPE{-- with both ends bare, along the flow:}
+    \LOG{\wires[wire flow=east]{f = a}}
     \LOG{\wires[wire flow=east]{a = f}}
   }
 }
@@ -130,7 +130,7 @@
   \PICTURE{
     \node[box, square, minimum width=400pt] (f) at (0pt,0pt) {};
     \node[dot] (d) at (100pt,20pt) {};
-    \LOG{\wires{f = d}}
+    \LOG{\wires[wire flow=east]{f = d}}
   }
 }
 
@@ -212,11 +212,15 @@
   }
 }
 
-\TEST{bare ends on nodes with the same center are an error, unless a flow is set}{
+% NOTE: a wire between a node and one that holds it runs from the inner node out to the border, so the centers give it no direction.
+\TEST{a bare wire between a node and one that holds it needs a flow}{
   \PICTURE{
     \node[box, square] (a) at (0pt,0pt) {};
     \node[dot] (b) at (0pt,0pt) {};
     \LOG{\wires{a = b}}
+    \LOG{\wires{b = a}}
+    \TYPE{-- loose ends:}
+    \LOG{\wires{@ = a}}
     \TYPE{-- with a flow:}
     \LOG{\wires[wire flow=north]{b = a}}
   }

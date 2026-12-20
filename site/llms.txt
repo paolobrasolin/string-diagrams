@@ -55,7 +55,7 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 
 - You can write a wire end without an anchor, as in `f = g` or `f.north.1 = g`. Then the end is the side of the node that the wire goes through. If this side has one port, the end is the port. If it has more ports, write the port.
 - The direction of the wire comes from the end that has an anchor. From a corner, the direction turns to the axis of the flow, or else to the axis with the larger distance between the two ends.
-- If the two ends have no anchor, the direction comes from the flow. Without a flow, it comes from the axis with the larger distance between the centers of the two nodes. Two nodes with the same center need a flow. Near a diagonal, a small movement of a node can change the axis: set a flow to keep it.
+- If the two ends have no anchor, the direction comes from the flow. Without a flow, it comes from the axis with the larger distance between the centers of the two nodes. A wire between a node and a node that it contains, such as the loose end `@ = f`, does not go between the centers: it goes from the inner node to the edge. Thus, without a flow, such a wire is an error. Near a diagonal, a small movement of a node can change the axis: set a flow to keep it.
 - `wire flow=<direction>` sets the flow: `north`, `east`, `south` or `west`. `up`, `right`, `down` and `left` are the same directions, as for the `grow` key of TikZ. `none` removes the flow. You can set it on a picture, a scope, a `\wires` command, a group, a wire or a path.
 - The flow applies also when the target is behind the start: then the wire goes out of its start in the direction of the flow, and it goes into its target in the direction of the flow too. TikZ draws this wire as a line back through the two nodes. A wire goes from its start to its target.
 - With a flow, loose ends do not need anchors: `@ = f` starts behind `f`, and `f = @` ends after `f`.
@@ -127,7 +127,7 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 - "Wire end `(<end>)' is not an anchor of a node, so the wire is not drawn: wires go between anchors, as in (f.north) to[wire] (g.south).": a `wire` path goes from a node to a node, not to a coordinate or a calculated point.
 - "Wire end `<end>' is on a node that doesn't exist, so the wire is not drawn.": write the name of a node that exists. Outside `\wires`, `@` is not a node.
 - "Wire end `<node>' has no anchor, and its <side> side has <count> ports, so the wire is not drawn: name one, as in <node>.<side>.1.": write the port.
-- "Wire from `<node>' to `<node>' has no anchors, and their centers coincide, so it is not drawn: give an end an anchor, or set a wire flow.": write an anchor, or set `wire flow`.
+- "Wire from `<node>' to `<node>' has no anchors, and `<node>' holds `<node>', so it is not drawn: give an end an anchor, or set a wire flow.": write an anchor, or set `wire flow`. For example, write `@ = f.south`, or set `wire flow=north`.
 - "Wire from `<node>' to itself has no anchors, so it is not drawn: give an end an anchor, or set a wire flow.": write an anchor, or set `wire flow`.
 - "Wire from `<node>' to `<node>' has an end without anchor, and the two nodes overlap, so it is not drawn: give both ends anchors.": write the two anchors.
 - "Wire flow `<value>' is not a direction: use north, east, south, west, up, right, down, left or none.": use one of these values.

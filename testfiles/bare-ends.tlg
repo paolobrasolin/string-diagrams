@@ -277,7 +277,7 @@ S
 79.70215 9.96277 m 
 126.32443 9.96277 152.63307 9.96277 199.25537 9.96277 c 
 S 
--- with both ends bare, along the layout or the flow:
+-- with both ends bare, along the flow:
 q 
 0 G 
 0 g 
@@ -557,14 +557,43 @@ S
 Q 
 ============================================================
 ============================================================
-TEST 19: bare ends on nodes with the same center are an error, unless a flow is set
+TEST 19: a bare wire between a node and one that holds it needs a flow
 ============================================================
 q 
 0 G 
 0 g 
 Q 
 q 
-! Package string-diagrams Error: Wire from `a' to `b' has no anchors, and their centers coincide, so it is not drawn: give an end an anchor, or set a wire flow.
+! Package string-diagrams Error: Wire from `a' to `b' has no anchors, and `a' holds `b', so it is not drawn: give an end an anchor, or set a wire flow.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+S 
+Q 
+q 
+0 G 
+0 g 
+Q 
+q 
+! Package string-diagrams Error: Wire from `b' to `a' has no anchors, and `a' holds `b', so it is not drawn: give an end an anchor, or set a wire flow.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+S 
+Q 
+-- loose ends:
+q 
+0 G 
+0 g 
+Q 
+q 
+! Package string-diagrams Error: Wire from `@' to `a' has no anchors, and `@' holds `a', so it is not drawn: give an end an anchor, or set a wire flow.
 Type <return> to continue.
  ...                                              
 l. ...}
