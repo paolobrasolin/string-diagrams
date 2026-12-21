@@ -679,6 +679,17 @@
 % A wire from a boundary to itself crosses the boundary.
 % With both ends bare, such a wire needs a flow: with \texttt{wire flow=east}, \texttt{f = f} is \texttt{f.east = f.west}, and \texttt{@ = @} is \texttt{@.west = @.east}.
 %
+% To send a wire between opposite sides round its node, give it angles:
+%
+% \begin{tcblisting}{example=feedback}
+%     \begin{tikzpicture}
+%       \node[box] (f) at (0,0) {f};
+%       \wires{ @ = f.south.1, f.north.1 = @,
+%               f.north.2 = [out=45, in=-45,
+%                 looseness=4] f.south.2 }
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
 % \subsection{The wire key}
 %
 % \begin{function}[added=2026-11-11,updated=2026-12-20]{/tikz/wire,/tikz/every wire}
@@ -935,7 +946,7 @@
 %     A wire between opposite sides of one node, as the feedback loop \texttt{f.north.1 = f.south.1}, leaves and enters in the same direction.
 %     So does a wire to a target behind the flow, as \texttt{f = g} with \texttt{wire flow=north} and \texttt{g} below \texttt{f}.
 %     \TikZ\ draws such a wire as a line back through its nodes.
-%     To send it round, give it angles, as in \texttt{f.north.1 = [out=30, in=-30, looseness=2.5] f.south.1}.
+%     To send it round, give it angles, as in \texttt{f.north.1 = [out=45, in=-45, looseness=4] f.south.1}.
 %     Between two nodes, anchors on one side work too, as in \texttt{f.east = g.east}.
 %   \item \emph{Nodes drawn late.}
 %     A boundary doesn't grow, so a node drawn after it can stick out of it.

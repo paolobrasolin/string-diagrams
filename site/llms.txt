@@ -90,7 +90,7 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 - A boundary does not grow. A node that you draw after a boundary can be partly outside it. If a `\wires` command uses that boundary and connects the node to `@`, you get a warning, and the wires to `@` face out.
 - If a `\wires` command makes or uses a boundary, and a wire connects `@` to a node that is not in the boundary, you get a warning. A wire to the boundary by its name, as in `B.north`, gives no warning.
 - With a flow, a wire from a node to itself without anchors goes between opposite sides of the node: with `wire flow=east`, `f = f` is `f.east = f.west`. `@ = @` is `@.west = @.east`, across the boundary. Without a flow, such a wire is an error.
-- A wire between opposite sides of a node, such as the feedback loop `f.north.1 = f.south.1`, goes out and goes in in the same direction. A wire to a target behind the flow does the same. TikZ draws these wires as a line back through their nodes. To make such a wire go around, give it angles, as in `f.north.1 = [out=30, in=-30, looseness=2.5] f.south.1`. Between two nodes, you can also use anchors on the same side, as in `f.east = g.east`.
+- A wire between opposite sides of a node, such as the feedback loop `f.north.1 = f.south.1`, goes out and goes in in the same direction. A wire to a target behind the flow does the same. TikZ draws these wires as a line back through their nodes. To make such a wire go around, give it angles, as in `f.north.1 = [out=45, in=-45, looseness=4] f.south.1`. Between two nodes, you can also use anchors on the same side, as in `f.east = g.east`.
 
 ### The wire key
 
