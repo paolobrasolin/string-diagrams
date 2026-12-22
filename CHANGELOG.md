@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
 ### Changed
 
 - Rotate, mirror and scale a boundary with its picture under `transform shape`, as TikZ does with every other node: the boundary fits its nodes in the frame of the picture, so its sides keep their names along the picture, and loose ends reach them straight. TikZ's `fit` makes every node upright on the page, so the boundary stayed upright while its nodes rotated, and loose ends went to its sides on the page, through the boxes. This holds for every boundary: of a call, made by hand, and with a `fit` of one's own; one around the picture so far goes around the four corners of the picture so far. Under `transform shape`, the margins of a boundary now scale with the picture, as the inner sep of every node does there (#24).
@@ -192,7 +194,8 @@ Loose ends are now ordinary wires to the boundary of the picture, a node called 
 
 - Initial version.
 
-[unreleased]: https://github.com/paolobrasolin/string-diagrams/compare/v0.6.0...HEAD
+[unreleased]: https://github.com/paolobrasolin/string-diagrams/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/paolobrasolin/string-diagrams/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/paolobrasolin/string-diagrams/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/paolobrasolin/string-diagrams/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/paolobrasolin/string-diagrams/compare/v0.3.0...v0.4.0
