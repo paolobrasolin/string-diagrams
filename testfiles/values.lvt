@@ -70,4 +70,49 @@
   }
 }
 
+% NOTE: pgf expands an anchor when it looks it up, so the anchor of the target of a wire can be the variable of a \foreach. The next three tests draw each wire twice, with the variable and with the anchor written out, and the two must log the same. Before, the wire of the first two reached the middle of the side, not the point straight across, and the third took the west side of v17, not its south west corner.
+\TEST{a loose end reaches a side of its boundary from the variable of a foreach}{
+  \PICTURE{
+    \node[box, square] (v13) at (0pt,0pt) {};
+    \node[box, square] (v14) at (200pt,0pt) {};
+    \foreach \s in {north} {
+      \LOG{\wires{ v13.north east = @.\s, v14.north = @.\s }}
+    }
+    \LOG{\wires{ v13.north east = @.north, v14.north = @.north }}
+  }
+}
+
+\TEST{an edge reaches a side of a boundary from the variable of a foreach}{
+  \PICTURE{
+    \node[box, square] (v15) at (0pt,0pt) {};
+    \node[box, square] (v16) at (200pt,0pt) {};
+    \node[boundary] (V15) {};
+    \foreach \s in {north} {
+      \LOG{\path (v15.north) edge[wire] (V15.\s);}
+    }
+    \LOG{\path (v15.north) edge[wire] (V15.north);}
+  }
+}
+
+\TEST{a bare start goes across from an anchor from the variable of a foreach}{
+  \PICTURE{
+    \node[box, square] (v17) at (300pt,100pt) {};
+    \node[box, square] (v18) at (0pt,0pt) {};
+    \foreach \s in {north east} {
+      \LOG{\wires[boundary=none]{ v17 = v18.\s }}
+    }
+    \LOG{\wires[boundary=none]{ v17 = v18.north east }}
+  }
+}
+
+\TEST{a wrong anchor of a target from a variable is an error that shows the anchor}{
+  \PICTURE{
+    \node[box, square] (v19) at (0pt,0pt) {};
+    \node[box, square] (v20) at (200pt,100pt) {};
+    \foreach \s in {nowhere, center} {
+      \wires[boundary=none]{ v19.north = v20.\s }
+    }
+  }
+}
+
 \END

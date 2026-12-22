@@ -69,3 +69,81 @@ LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
 ============================================================
+============================================================
+TEST 7: a loose end reaches a side of its boundary from the variable of a foreach
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+59.77661 59.77661 m 
+64.15953 64.15953 68.1088 67.0608 68.1088 73.2592 c 
+S 
+Q 
+q 
+199.25537 59.77661 m 
+199.25537 65.0344 199.25537 68.00142 199.25537 73.2592 c 
+S 
+Q 
+q 
+0 G 
+0 g 
+Q 
+q 
+59.77661 59.77661 m 
+64.15953 64.15953 68.1088 67.0608 68.1088 73.2592 c 
+S 
+Q 
+q 
+199.25537 59.77661 m 
+199.25537 65.0344 199.25537 68.00142 199.25537 73.2592 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 8: an edge reaches a side of a boundary from the variable of a foreach
+============================================================
+q 
+0.0 59.77661 m 
+0.0 65.11209 0.0 68.12297 0.0 73.45847 c 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.11209 0.0 68.12297 0.0 73.45847 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 9: a bare start goes across from an anchor from the variable of a foreach
+============================================================
+q 
+239.10645 39.85107 m 
+189.26811 -9.98724 109.61493 109.61493 59.77661 59.77661 c 
+S 
+Q 
+q 
+239.10645 39.85107 m 
+189.26811 -9.98724 109.61493 109.61493 59.77661 59.77661 c 
+S 
+Q 
+============================================================
+============================================================
+TEST 10: a wrong anchor of a target from a variable is an error that shows the anchor
+============================================================
+! Package string-diagrams Error: Node `v20' has no anchor `nowhere', so the wire is not drawn.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+! Package string-diagrams Error: Wire end `v20.center' is not on the border of its node, so the wire is not drawn: wires end on the border, as at north, north east, a port or an angle.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================

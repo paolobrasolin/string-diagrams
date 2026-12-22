@@ -3596,6 +3596,7 @@
 %       A point is looked up among the anchors resolved in the picture, which pgf records under the full names of their nodes.
 %     \item \emph{The text that was written,} such as \texttt{g.south.1}.
 %       A name is resolved as \TikZ\ resolves it, with the name prefix and suffix in force.
+%       An anchor may hold a macro, as the variable of a \cs{foreach}, so it is expanded, as pgf expands it: the code after this compares it with the names of sides and corners.
 %   \end{itemize}
 %   The errors:
 %   \begin{itemize}
@@ -3642,6 +3643,7 @@
     {
       \@@_split_node_anchor:NNn #2 #3 { #1 }
       \tl_set:Ne #2 { \@@_resolve:V #2 }
+      \tl_set:Ne #3 { #3 }
     }
   \tl_if_empty:NTF #2
     { \msg_error:nnn { string-diagrams } { end-not-anchor } { #1 } }
