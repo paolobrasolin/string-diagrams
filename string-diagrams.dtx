@@ -318,7 +318,7 @@
 %
 % \subsection{Wires}
 %
-% \begin{function}[added=2023-05-31,updated=2026-12-21]{\wires}
+% \begin{function}[added=2023-05-31,updated=2026-12-22]{\wires}
 %   \begin{syntax}
 %     \cs{wires}\oarg{\TikZ\ keys}\marg{wires}
 %   \end{syntax}
@@ -531,7 +531,7 @@
 %
 % \subsection{Boundaries}
 %
-% \begin{function}[added=2026-11-12,updated=2026-12-19]{/tikz/boundary}
+% \begin{function}[added=2026-11-12,updated=2026-12-22]{/tikz/boundary}
 %   \begin{syntax}
 %     \cs{node}[boundary, \meta{\TikZ\ keys}] (\meta{name}) \{\};
 %   \end{syntax}
@@ -558,7 +558,11 @@
 % \end{function}
 %
 % The margins of a boundary are its \texttt{inner xsep} and \texttt{inner ysep}: 2.3333em and 1.3333em, unless you set them.
-% They are paddings, as in \TikZ, so they don't scale with the picture.
+% They are paddings, as in \TikZ, so they don't scale with the picture, unless \texttt{transform shape} scales its nodes: then they scale too, as the inner sep of every node does.
+%
+% Under \texttt{transform shape}, a boundary rotates, mirrors and scales with the picture, as its nodes do, so that its sides keep their names along the picture.
+% The \texttt{fit} key of \TikZ\ makes a node upright on the page, so on a boundary the package fits it in the frame of the picture.
+% A boundary around the picture so far goes around the four corners of the picture so far, which is upright on the page.
 %
 % \begin{function}[added=2026-11-25]{/tikz/every boundary,/tikz/string diagrams/every boundary}
 %
@@ -956,6 +960,7 @@
 %     A call that wires such a node to \texttt{@} gets a warning, and those wires face out.
 %   \item \emph{Scaled pictures.}
 %     The \texttt{scale} key moves nodes closer or apart, but the margins of a boundary are paddings, which don't scale: loose ends keep their length.
+%     Under \texttt{transform shape}, the nodes and the margins scale together.
 %     For other margins, set them in \texttt{every boundary}, or in the keys of a boundary, as in \texttt{boundary=\{inner xsep=1em\}}.
 % \end{itemize}
 %
@@ -3086,6 +3091,7 @@
 % \begin{macro}{/tikz/boundary,/tikz/every boundary,\@@_boundary_key:,\@@_boundary_made:n,\l_@@_in_node_bool}
 %   Defines the style of a boundary: around the picture so far, or around the origin if nothing has been drawn yet (as pgf does, it tells an empty picture by its untouched bounds), with the margins that give the loose ends of 0.3.0.
 %   Its keys come after these, so \texttt{fit}, \texttt{inner xsep} and \texttt{inner ysep} change them.
+%   On the boundary, \texttt{fit} is \cmd{\@@_fit:n}, which rotates the boundary with the picture under \texttt{transform shape}: there the picture so far counts by the four corners of its bounding box, which is upright on the page, so that the boundary goes around all of it.
 %   It sets how a boundary looks, as \texttt{box} sets how a box looks: a rectangle that is only a path, with the size that \texttt{fit} and the margins give it; \TikZ's \texttt{path only} clears all that styles before it set the path to do, as a stroke, a fill, a shading or a pattern.
 %   So it replaces what styles before it set, \texttt{every node} included, which \TikZ\ applies first: a boundary that nobody asked to draw stays invisible, and a fill or a size meant for the nodes of the picture doesn't reach it.
 %   It also empties \texttt{every fit} and \texttt{every rectangle node}, which \TikZ\ would apply after it.
@@ -3104,10 +3110,30 @@
     name~it,~as~in~\iow_char:N\\node[boundary]~(B)~\{\}.
   }
 \cs_new_protected:Nn \@@_boundary_key: {
-  \pgfkeysalso { /tikz/every~fit/.style = { } , /tikz/every~rectangle~node/.style = { } }
+  \pgfkeysalso
+    {
+      /tikz/every~fit/.style = { } ,
+      /tikz/every~rectangle~node/.style = { } ,
+      /tikz/fit/.code = { \@@_fit:n { ##1 } } ,
+    }
   \dim_compare:nNnTF { \pgf@picmaxx } = { -16000pt }
     { \pgfkeysalso { /tikz/fit = { (0pt,0pt) } } }
-    { \pgfkeysalso { /tikz/fit = { (current~bounding~box) } } }
+    {
+      \legacy_if:nTF { tikz@fullytransformed }
+        {
+          \pgfkeysalso
+            {
+              /tikz/fit =
+                {
+                  (current~bounding~box.south~west)
+                  (current~bounding~box.south~east)
+                  (current~bounding~box.north~east)
+                  (current~bounding~box.north~west)
+                }
+            }
+        }
+        { \pgfkeysalso { /tikz/fit = { (current~bounding~box) } } }
+    }
   \pgfkeysalso
     {
       /tikz/inner~xsep = 2.3333em ,
@@ -3163,6 +3189,85 @@
   },
   every~boundary/.style = { },
   string~diagrams/every~boundary/.style = { /tikz/every~boundary },
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_fit:n,\@@_fit_frame:n,\@@_fit_scan:,\@@_fit_point:n,\@@_fit_adjust:n}
+%   Fits a boundary around points and nodes, as \TikZ's \texttt{fit} does, which \cmd{\@@_boundary_key:} replaces on a boundary.
+%   \TikZ's \texttt{fit} measures on the page, and makes the node upright: it turns \texttt{transform shape} off.
+%   Under \texttt{transform shape}, the nodes of the picture rotate, mirror and scale with it, and so must their boundary, so that its sides keep their names along the picture.
+%   There \cmd{\@@_fit_frame:n} measures in the frame of the picture, as pgf gives anchors, and leaves \texttt{transform shape} on.
+%   It reads the points as \TikZ's \texttt{fit} does: four anchors of a node, \texttt{west}, \texttt{east}, \texttt{north} and \texttt{south}, and the point of a coordinate, with \TikZ's own scanner.
+%   The margins are paddings of the node, so they scale with it, as the inner sep of every node does under \texttt{transform shape}.
+%   Elsewhere \TikZ's \texttt{fit} does the work.
+%   An empty list leaves the node as it is, as in \TikZ.
+%   \begin{arguments}
+%     \item points and nodes, as \texttt{(a)(b)}
+%   \end{arguments}
+%    \begin{macrocode}
+\dim_new:N \l_@@_fit_xa_dim
+\dim_new:N \l_@@_fit_xb_dim
+\dim_new:N \l_@@_fit_ya_dim
+\dim_new:N \l_@@_fit_yb_dim
+\cs_new_protected:Nn \@@_fit:n {
+  \legacy_if:nTF { tikz@fullytransformed }
+    { \@@_fit_frame:n { #1 } }
+    { \tikz@lib@fit { #1 } }
+}
+\cs_new_protected:Nn \@@_fit_frame:n {
+  \dim_set:Nn \l_@@_fit_xa_dim { 16000pt }
+  \dim_set:Nn \l_@@_fit_ya_dim { 16000pt }
+  \dim_set:Nn \l_@@_fit_xb_dim { -16000pt }
+  \dim_set:Nn \l_@@_fit_yb_dim { -16000pt }
+  \@@_fit_scan: #1 \pgf@stop
+  \dim_compare:nNnF { \l_@@_fit_xa_dim } > { \l_@@_fit_xb_dim }
+    {
+      \tl_set:Ne \tikz@node@at
+        {
+          \exp_not:N \pgfqpoint
+            { \dim_eval:n { ( \l_@@_fit_xa_dim + \l_@@_fit_xb_dim ) / 2 } }
+            { \dim_eval:n { ( \l_@@_fit_ya_dim + \l_@@_fit_yb_dim ) / 2 } }
+        }
+      \use:e
+        {
+          \exp_not:N \pgfkeysalso
+            {
+              /tikz/anchor = center ,
+              /tikz/text~badly~centered ,
+              /tikz/text~width = \dim_eval:n { \l_@@_fit_xb_dim - \l_@@_fit_xa_dim } ,
+              /tikz/text~height =
+                \dim_eval:n { ( \l_@@_fit_yb_dim - \l_@@_fit_ya_dim ) / 2 }
+                - .5 \exp_not:N \dp \exp_not:N \pgfnodeparttextbox ,
+              /tikz/text~depth =
+                \dim_eval:n { \l_@@_fit_yb_dim - \l_@@_fit_ya_dim }
+                - \exp_not:N \the \exp_not:N \ht \exp_not:N \pgfnodeparttextbox ,
+            }
+        }
+      \pgfkeysalso { /tikz/every~fit/.try }
+    }
+}
+\cs_new_protected:Npn \@@_fit_scan:
+  {
+    \pgfutil@ifnextchar \pgf@stop
+      { \use_none:n }
+      { \tikz@scan@one@point \@@_fit_point:n }
+  }
+\cs_new_protected:Nn \@@_fit_point:n {
+  \legacy_if:nTF { tikz@shapeborder }
+    {
+      \clist_map_inline:nn { west , east , north , south }
+        { \@@_fit_adjust:n { \pgfpointanchor { \tikz@shapeborder@name } { ##1 } } }
+    }
+    { \@@_fit_adjust:n { #1 } }
+  \@@_fit_scan:
+}
+\cs_new_protected:Nn \@@_fit_adjust:n {
+  \pgf@process { #1 }
+  \dim_set:Nn \l_@@_fit_xa_dim { \dim_min:nn { \l_@@_fit_xa_dim } { \pgf@x } }
+  \dim_set:Nn \l_@@_fit_xb_dim { \dim_max:nn { \l_@@_fit_xb_dim } { \pgf@x } }
+  \dim_set:Nn \l_@@_fit_ya_dim { \dim_min:nn { \l_@@_fit_ya_dim } { \pgf@y } }
+  \dim_set:Nn \l_@@_fit_yb_dim { \dim_max:nn { \l_@@_fit_yb_dim } { \pgf@y } }
 }
 %    \end{macrocode}
 % \end{macro}

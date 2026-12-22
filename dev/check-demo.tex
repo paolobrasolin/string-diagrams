@@ -80,6 +80,13 @@ $=$
     @ = { f, g }, f = @, g = @ }
 \end{tikzpicture}
 
+%% CASE: a diagram rotated with transform shape, whose boundary rotates with it
+\begin{tikzpicture}[rotate=90, transform shape, wire flow=north]
+  \node[box] (f) at (0,0) {f};
+  \node[box] (g) at (.5,1.4) {g};
+  \wires{ @ = f, f = g, g = @ }
+\end{tikzpicture}
+
 %% CASE: a wire from an anchor off the border, an error
 %% ERROR: is not on the border
 \begin{tikzpicture}

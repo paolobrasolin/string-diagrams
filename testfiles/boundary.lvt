@@ -260,4 +260,74 @@
   }
 }
 
+% NOTE: under transform shape, the nodes rotate and mirror with the picture, and the boundary with them, so its anchors here are those of a picture that isn't rotated.
+\TEST{under transform shape, the boundary of a call rotates and mirrors with its nodes}{
+  \PICTURE[rotate=90, transform shape, wire flow=north]{
+    \node[box, square] (f) at (0pt,0pt) {};
+    \node[box, square] (g) at (0pt,300pt) {};
+    \LOG{\wires[boundary={name=R1}]{@ = f, f = g, g = @}}
+    \SHOWANCHOR{R1}{north}
+    \SHOWANCHOR{R1}{south east}
+  }
+  \TYPE{-- mirrored:}
+  \PICTURE[xscale=-1, transform shape]{
+    \node[box, square] (f) at (0pt,0pt) {};
+    \LOG{\wires[boundary={name=R2}]{f.east = @.east}}
+    \SHOWANCHOR{R2}{east}
+  }
+}
+
+\TEST{under transform shape, a boundary goes around a wired coordinate and the labels of its nodes}{
+  \PICTURE[rotate=90, transform shape]{
+    \node[box, square, label=east:$L$] (f) at (0pt,0pt) {};
+    \coordinate (c) at (-200pt,0pt);
+    \LOG{\wires[boundary={name=R3}]{f.north = @.north, c = {north = @.north, south = @.south}}}
+    \SHOWANCHOR{R3}{north west}
+    \SHOWANCHOR{R3}{south east}
+  }
+}
+
+% NOTE: the picture so far is upright on the page, so the boundary goes around its four corners.
+\TEST{under transform shape, a boundary by hand rotates with the picture, around the picture so far or what fit says}{
+  \PICTURE[rotate=30, transform shape]{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box, square] (b) at (300pt,0pt) {};
+    \node[boundary] (hand) {};
+    \SHOWANCHOR{hand}{north east}
+    \SHOWANCHOR{hand}{south west}
+    \node[boundary, fit=(a)] (around a) {};
+    \SHOWANCHOR{around a}{north east}
+    \TYPE{-- an empty fit leaves the boundary as it was:}
+    \node[boundary, fit={}] (no fit) {};
+    \SHOWANCHOR{no fit}{north east}
+  }
+  \PICTURE[rotate=30, transform shape]{
+    \node[boundary] (empty) {};
+    \SHOWANCHOR{empty}{north east}
+  }
+}
+
+% NOTE: under transform shape, the margins are paddings of a node that scales, as the inner sep of every node is; without it, they keep their length.
+\TEST{under transform shape, the margins of a boundary scale with the picture}{
+  \PICTURE[scale=2, transform shape]{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[boundary] (scaled) {};
+    \SHOWANCHOR{scaled}{north east}
+  }
+  \PICTURE[scale=2]{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[boundary] (kept) {};
+    \SHOWANCHOR{kept}{north east}
+  }
+}
+
+\TEST{under transform shape, a node inside a rotated boundary gets no warning}{
+  \PICTURE[rotate=30, transform shape, wire flow=north]{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box, square] (b) at (0pt,300pt) {};
+    \LOG{\wires{@ = a, a = b}}
+    \LOG{\wires[same boundary]{b = @}}
+  }
+}
+
 \END
