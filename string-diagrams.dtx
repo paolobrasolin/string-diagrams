@@ -4481,13 +4481,6 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}[no-user-doc]{\exp_args:Nnnnoo}
-%   This helper is required by \cmd{\@@_parse_wire:nNnnn}.
-%    \begin{macrocode}
-\exp_args_generate:n { nnnoo }
-%    \end{macrocode}
-% \end{macro}
-%
 % \begin{variable}{\l_@@_parse_node_tl,\l_@@_parse_anchor_tl,\l_@@_target_node_tl,\l_@@_target_anchor_tl}
 %   Scratch variables for the parser of \cmd\wires: the two parts of an end, and of a target.
 %    \begin{macrocode}
@@ -4696,9 +4689,9 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_parse_wires:nnN,\@@_parse_top_alone:n}
-%   Unrolls the list given to \cmd\wires\ into wires and maps a function over them, in order.
-%   The given list of \TikZ\ keys is passed through to the function, with the two ends of each wire, each as a node and an anchor.
+% \begin{macro}{\@@_parse_wires:nn,\@@_parse_top_alone:n}
+%   Unrolls the list given to \cmd\wires\ into wires and stores them, in order, with \cmd{\@@_store_wire:nnnnn}.
+%   Each wire is stored with the given list of \TikZ\ keys and its two ends, each as a node and an anchor.
 %   A wire is written \meta{node}\texttt{.}\meta{anchor} \texttt{=} \meta{node}\texttt{.}\meta{anchor}, and wires that begin alike can share their beginning: it is written once, followed by \texttt{=} and a group of the rest of each wire.
 %   A beginning ends after a node name or at the \texttt{=} of the wire, never inside an anchor, so a group holds anchors after the node a wire starts from, targets after the \texttt{=} of a wire, and anchors after the node of a target.
 %   So the entries at the top are read as wires, or as groups after the node they start from; a node listed twice keeps the wires of both entries, and an anchor listed twice fans out.
@@ -4706,18 +4699,17 @@
 %   \begin{arguments}
 %     \item \TikZ\ keys to pass through
 %     \item list of wires
-%     \item function to be mapped over wires
 %   \end{arguments}
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { node-without-wires }
   { Node~`#1'~has~no~wires:~list~them~as~in~#1~=~\{~north~=~b.south~\}. }
 \msg_new:nnn { string-diagrams } { end-without-target }
   { Wire~end~`#1'~has~no~target:~give~it~one~as~in~#2~=~b.south. }
-\cs_new_protected:Nn \@@_parse_wires:nnN {
+\cs_new_protected:Nn \@@_parse_wires:nn {
   \@@_protect_brackets:Nn \l_@@_parse_list_tl { #2 }
   \keyval_parse:nnV
     { \@@_parse_top_alone:n }
-    { \@@_parse_source:nNnn { #1 } #3 }
+    { \@@_parse_source:nnn { #1 } }
     \l_@@_parse_list_tl
 }
 \cs_new_protected:Nn \@@_parse_top_alone:n {
@@ -4736,52 +4728,51 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_parse_source:nNnn,\@@_parse_source_name:Nn,\@@_parse_node_list:nNnn,\@@_parse_node_item:nNnnn}
+% \begin{macro}{\@@_parse_source:nnn,\@@_parse_source_name:n,\@@_parse_node_list:nnn,\@@_parse_node_item:nnnn}
 %   Reads an entry at the top: a wire, or a group, from the beginning of the wires to the rest of each.
 %   A beginning with an anchor ends at the \texttt{=} of its wires, and one without ends after the name of their node.
 %   \begin{arguments}
 %     \item \TikZ\ keys to pass through
-%     \item function to be mapped over wires
 %     \item beginning: a node, or a node and an anchor
 %     \item rest of each wire
 %   \end{arguments}
 %    \begin{macrocode}
-\cs_new_protected:Nn \@@_parse_source:nNnn {
-  \@@_parse_piece:nn { #1 } { #3 }
-  \@@_parse_if_name:VT \l_@@_parse_rest_tl { \@@_parse_source_name:Nn #2 { #4 } }
+\cs_new_protected:Nn \@@_parse_source:nnn {
+  \@@_parse_piece:nn { #1 } { #2 }
+  \@@_parse_if_name:VT \l_@@_parse_rest_tl { \@@_parse_source_name:n { #3 } }
 }
-\cs_new_protected:Nn \@@_parse_source_name:Nn {
+\cs_new_protected:Nn \@@_parse_source_name:n {
   \tl_if_in:VnTF \l_@@_parse_rest_tl { . }
     {
       \@@_split_node_anchor:NNV \l_@@_parse_node_tl \l_@@_parse_anchor_tl \l_@@_parse_rest_tl
-      \@@_parse_targets:VNVVn \l_@@_parse_keys_tl #1
-        \l_@@_parse_node_tl \l_@@_parse_anchor_tl { #2 }
+      \@@_parse_targets:VVVn \l_@@_parse_keys_tl
+        \l_@@_parse_node_tl \l_@@_parse_anchor_tl { #1 }
     }
     {
       \tl_set_eq:NN \l_@@_parse_node_tl \l_@@_parse_rest_tl
-      \@@_parse_piece:Vn \l_@@_parse_keys_tl { #2 }
+      \@@_parse_piece:Vn \l_@@_parse_keys_tl { #1 }
       \@@_protect_brackets:NV \l_@@_parse_list_tl \l_@@_parse_rest_tl
-      \@@_parse_node_list:VNVV \l_@@_parse_keys_tl #1 \l_@@_parse_node_tl \l_@@_parse_list_tl
+      \@@_parse_node_list:VVV \l_@@_parse_keys_tl \l_@@_parse_node_tl \l_@@_parse_list_tl
     }
 }
-\cs_new_protected:Nn \@@_parse_node_list:nNnn {
+\cs_new_protected:Nn \@@_parse_node_list:nnn {
   \keyval_parse:nnn
-    { \@@_parse_node_alone:nNnn { #1 } #2 { #3 } }
-    { \@@_parse_node_item:nNnnn { #1 } #2 { #3 } }
-    { #4 }
+    { \@@_parse_node_alone:nnn { #1 } { #2 } }
+    { \@@_parse_node_item:nnnn { #1 } { #2 } }
+    { #3 }
 }
-\cs_new_protected:Nn \@@_parse_node_item:nNnnn {
-  \@@_parse_piece:nn { #1 } { #4 }
+\cs_new_protected:Nn \@@_parse_node_item:nnnn {
+  \@@_parse_piece:nn { #1 } { #3 }
   \@@_parse_if_name:VT \l_@@_parse_rest_tl
-    { \@@_parse_targets:VNnVn \l_@@_parse_keys_tl #2 { #3 } \l_@@_parse_rest_tl { #5 } }
+    { \@@_parse_targets:VnVn \l_@@_parse_keys_tl { #2 } \l_@@_parse_rest_tl { #4 } }
 }
 \cs_generate_variant:Nn \@@_split_node_anchor:NNn { NNV }
 \cs_generate_variant:Nn \@@_parse_piece:nn { V }
-\cs_generate_variant:Nn \@@_parse_node_list:nNnn { VNVV }
+\cs_generate_variant:Nn \@@_parse_node_list:nnn { VVV }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_parse_node_alone:nNnn,\@@_parse_node_alone_name:Nn}
+% \begin{macro}{\@@_parse_node_alone:nnn,\@@_parse_node_alone_name:n}
 %   Reads an item without \texttt{=} in a group after the node a wire starts from, as \texttt{g} in \texttt{f = \{ g \}}.
 %   The item is one of three things:
 %   \begin{itemize}
@@ -4796,44 +4787,42 @@
 %   \end{itemize}
 %   \begin{arguments}
 %     \item \TikZ\ keys to pass through
-%     \item function to be mapped over wires
 %     \item node the wires start from
 %     \item item
 %   \end{arguments}
 %    \begin{macrocode}
-\cs_new_protected:Nn \@@_parse_node_alone:nNnn {
-  \@@_parse_piece:nn { #1 } { #4 }
-  \@@_parse_if_name:VT \l_@@_parse_rest_tl { \@@_parse_node_alone_name:Nn #2 { #3 } }
+\cs_new_protected:Nn \@@_parse_node_alone:nnn {
+  \@@_parse_piece:nn { #1 } { #3 }
+  \@@_parse_if_name:VT \l_@@_parse_rest_tl { \@@_parse_node_alone_name:n { #2 } }
 }
-\cs_new_protected:Nn \@@_parse_node_alone_name:Nn {
+\cs_new_protected:Nn \@@_parse_node_alone_name:n {
   \@@_split_node_anchor:NNV \l_@@_parse_node_tl \l_@@_parse_anchor_tl \l_@@_parse_rest_tl
   \bool_lazy_or:nnTF
     { \str_if_eq_p:Vn \l_@@_parse_node_tl { @ } }
     { \cs_if_exist_p:c { pgf@sh@ns@ \@@_resolve:V \l_@@_parse_node_tl } }
-    { \@@_parse_wire:VNnnV \l_@@_parse_keys_tl #1 { #2 } { } \l_@@_parse_rest_tl }
+    { \@@_parse_wire:VnnV \l_@@_parse_keys_tl { #1 } { } \l_@@_parse_rest_tl }
     {
-      \cs_if_exist:cTF { pgf@sh@ns@ \@@_resolve:n { #2 } }
+      \cs_if_exist:cTF { pgf@sh@ns@ \@@_resolve:n { #1 } }
         {
-          \@@_if_anchor_name:eVTF { \@@_resolve:n { #2 } } \l_@@_parse_rest_tl
+          \@@_if_anchor_name:eVTF { \@@_resolve:n { #1 } } \l_@@_parse_rest_tl
             {
               \msg_error:nnee { string-diagrams } { end-without-target }
-                { \exp_not:n { #2 } . \exp_not:V \l_@@_parse_rest_tl }
+                { \exp_not:n { #1 } . \exp_not:V \l_@@_parse_rest_tl }
                 { \exp_not:V \l_@@_parse_rest_tl }
             }
             { \msg_error:nnV { string-diagrams } { end-no-node } \l_@@_parse_rest_tl }
         }
-        { \msg_error:nnn { string-diagrams } { end-no-node } { #2 } }
+        { \msg_error:nnn { string-diagrams } { end-no-node } { #1 } }
     }
 }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_parse_targets:nNnnn,\@@_parse_target_list:nNnnn,\@@_parse_target_alone:nNnnn,\@@_parse_target_node:nNnnnn,\@@_parse_target_node_name:Nnnn,\@@_parse_target_anchors:nNnnnn,\@@_parse_target_anchor:nNnnnn}
+% \begin{macro}{\@@_parse_targets:nnnn,\@@_parse_target_list:nnnn,\@@_parse_target_alone:nnnn,\@@_parse_target_node:nnnnn,\@@_parse_target_node_name:nnn,\@@_parse_target_anchors:nnnnn,\@@_parse_target_anchor:nnnnn}
 %   Reads the rest of the wires from an end: their targets, or groups after the node of a target, which hold its anchors.
 %   A group can't begin inside an anchor, as in \texttt{b.east = \{ 1, 2 \}}, and the anchors of a target take no value.
 %   \begin{arguments}
 %     \item \TikZ\ keys to pass through
-%     \item function to be mapped over wires
 %     \item node the wires start from
 %     \item anchor the wires start from
 %     \item targets
@@ -4849,78 +4838,69 @@
     Wire~end~`#1.#2'~has~a~value:~
     list~the~anchors~of~`#1'~alone,~as~in~#1~=~\{~east.1,~east.2~\}.
   }
-\cs_new_protected:Nn \@@_parse_targets:nNnnn {
-  \@@_parse_piece:nn { #1 } { #5 }
+\cs_new_protected:Nn \@@_parse_targets:nnnn {
+  \@@_parse_piece:nn { #1 } { #4 }
   \@@_protect_brackets:NV \l_@@_parse_list_tl \l_@@_parse_rest_tl
-  \@@_parse_target_list:VNnnV \l_@@_parse_keys_tl #2 { #3 } { #4 } \l_@@_parse_list_tl
+  \@@_parse_target_list:VnnV \l_@@_parse_keys_tl { #2 } { #3 } \l_@@_parse_list_tl
 }
-\cs_new_protected:Nn \@@_parse_target_list:nNnnn {
+\cs_new_protected:Nn \@@_parse_target_list:nnnn {
   \keyval_parse:nnn
-    { \@@_parse_target_alone:nNnnn { #1 } #2 { #3 } { #4 } }
-    { \@@_parse_target_node:nNnnnn { #1 } #2 { #3 } { #4 } }
-    { #5 }
+    { \@@_parse_target_alone:nnnn { #1 } { #2 } { #3 } }
+    { \@@_parse_target_node:nnnnn { #1 } { #2 } { #3 } }
+    { #4 }
 }
-\cs_new_protected:Nn \@@_parse_target_alone:nNnnn {
-  \@@_parse_piece:nn { #1 } { #5 }
+\cs_new_protected:Nn \@@_parse_target_alone:nnnn {
+  \@@_parse_piece:nn { #1 } { #4 }
   \@@_parse_if_name:VT \l_@@_parse_rest_tl
-    { \@@_parse_wire:VNnnV \l_@@_parse_keys_tl #2 { #3 } { #4 } \l_@@_parse_rest_tl }
+    { \@@_parse_wire:VnnV \l_@@_parse_keys_tl { #2 } { #3 } \l_@@_parse_rest_tl }
 }
-\cs_new_protected:Nn \@@_parse_target_node:nNnnnn {
-  \@@_parse_piece:nn { #1 } { #5 }
+\cs_new_protected:Nn \@@_parse_target_node:nnnnn {
+  \@@_parse_piece:nn { #1 } { #4 }
   \@@_parse_if_name:VT \l_@@_parse_rest_tl
-    { \@@_parse_target_node_name:Nnnn #2 { #3 } { #4 } { #6 } }
+    { \@@_parse_target_node_name:nnn { #2 } { #3 } { #5 } }
 }
-\cs_new_protected:Nn \@@_parse_target_node_name:Nnnn {
+\cs_new_protected:Nn \@@_parse_target_node_name:nnn {
   \tl_if_in:VnTF \l_@@_parse_rest_tl { . }
     { \msg_error:nnV { string-diagrams } { target-group-in-anchor } \l_@@_parse_rest_tl }
     {
       \tl_set_eq:NN \l_@@_parse_node_tl \l_@@_parse_rest_tl
-      \@@_parse_piece:Vn \l_@@_parse_keys_tl { #4 }
+      \@@_parse_piece:Vn \l_@@_parse_keys_tl { #3 }
       \@@_protect_brackets:NV \l_@@_parse_list_tl \l_@@_parse_rest_tl
-      \@@_parse_target_anchors:VNnnVV \l_@@_parse_keys_tl #1 { #2 } { #3 }
+      \@@_parse_target_anchors:VnnVV \l_@@_parse_keys_tl { #1 } { #2 }
         \l_@@_parse_node_tl \l_@@_parse_list_tl
     }
 }
-\cs_new_protected:Nn \@@_parse_target_anchors:nNnnnn {
+\cs_new_protected:Nn \@@_parse_target_anchors:nnnnn {
   \keyval_parse:nnn
-    { \@@_parse_target_anchor:nNnnnn { #1 } #2 { #3 } { #4 } { #5 } }
-    { \msg_error:nnnn { string-diagrams } { target-anchor-with-value } { #5 } }
-    { #6 }
+    { \@@_parse_target_anchor:nnnnn { #1 } { #2 } { #3 } { #4 } }
+    { \msg_error:nnnn { string-diagrams } { target-anchor-with-value } { #4 } }
+    { #5 }
 }
-\cs_new_protected:Nn \@@_parse_target_anchor:nNnnnn {
-  \@@_parse_piece:nn { #1 } { #6 }
+\cs_new_protected:Nn \@@_parse_target_anchor:nnnnn {
+  \@@_parse_piece:nn { #1 } { #5 }
   \@@_parse_if_name:VT \l_@@_parse_rest_tl
-    {
-      \use:e
-        {
-          \exp_not:N #2 { \exp_not:V \l_@@_parse_keys_tl }
-            { \exp_not:n { #3 } } { \exp_not:n { #4 } }
-            { \exp_not:n { #5 } } { \exp_not:V \l_@@_parse_rest_tl }
-        }
-    }
+    { \@@_store_wire:VnnnV \l_@@_parse_keys_tl { #2 } { #3 } { #4 } \l_@@_parse_rest_tl }
 }
-\cs_generate_variant:Nn \@@_parse_targets:nNnnn { VNVV , VNnV }
-\cs_generate_variant:Nn \@@_parse_target_list:nNnnn { VNnnV }
-\cs_generate_variant:Nn \@@_parse_target_anchors:nNnnnn { VNnnVV }
+\cs_generate_variant:Nn \@@_parse_targets:nnnn { VVV , VnV }
+\cs_generate_variant:Nn \@@_parse_target_list:nnnn { VnnV }
+\cs_generate_variant:Nn \@@_parse_target_anchors:nnnnn { VnnVV }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_parse_wire:nNnnn}
-%   Applies a function to one wire, splitting its target into node and anchor.
+% \begin{macro}{\@@_parse_wire:nnnn}
+%   Stores one wire, splitting its target into node and anchor.
 %   \begin{arguments}
 %     \item \TikZ\ keys to pass through
-%     \item function to be applied
 %     \item source node
 %     \item source anchor
 %     \item target
 %   \end{arguments}
 %    \begin{macrocode}
-\cs_new_protected:Nn \@@_parse_wire:nNnnn {
-  \@@_split_node_anchor:NNn \l_@@_target_node_tl \l_@@_target_anchor_tl { #5 }
-  \exp_args:Nnnnoo #2
-    { #1 } { #3 } { #4 } { \l_@@_target_node_tl } { \l_@@_target_anchor_tl }
+\cs_new_protected:Nn \@@_parse_wire:nnnn {
+  \@@_split_node_anchor:NNn \l_@@_target_node_tl \l_@@_target_anchor_tl { #4 }
+  \@@_store_wire:nnnVV { #1 } { #2 } { #3 } \l_@@_target_node_tl \l_@@_target_anchor_tl
 }
-\cs_generate_variant:Nn \@@_parse_wire:nNnnn { VNnnV }
+\cs_generate_variant:Nn \@@_parse_wire:nnnn { VnnV }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -5237,6 +5217,7 @@
   { Wire~end~`#1'~is~a~loose~end,~but~the~call~has~boundary=none,~so~the~wire~is~not~drawn. }
 \cs_new_protected:Nn \@@_store_wire:nnnnn
   { \seq_put_right:Nn \l_@@_wires_seq { { #1 } { #2 } { #3 } { #4 } { #5 } } }
+\cs_generate_variant:Nn \@@_store_wire:nnnnn { nnnVV , VnnnV }
 \cs_new_protected:Nn \@@_draw_wires:N
   { \seq_map_inline:Nn \l_@@_wires_seq { #1 ##1 } }
 \cs_new_protected:Nn \@@_draw_wire_unbounded:nnnnn {
@@ -5359,7 +5340,7 @@
   \tl_set:Nn \l_@@_call_wires_tl { #2 }
   \exp_args:Nee \tl_if_in:nnT { \tl_to_str:n { #2 } } { \tl_to_str:n { \par } }
     { \regex_replace_all:NnN \c_@@_par_regex { } \l_@@_call_wires_tl }
-  \@@_parse_wires:VVN \l_@@_call_keys_tl \l_@@_call_wires_tl \@@_store_wire:nnnnn
+  \@@_parse_wires:VV \l_@@_call_keys_tl \l_@@_call_wires_tl
   \@@_call_boundary:
   \@@_record_call:
   \@@_count_ports:
@@ -5380,7 +5361,7 @@
     }
   \bool_set_false:N \l_@@_check_inside_bool
 }
-\cs_generate_variant:Nn \@@_parse_wires:nnN { VVN }
+\cs_generate_variant:Nn \@@_parse_wires:nn { VV }
 %    \end{macrocode}
 % \end{macro}
 %

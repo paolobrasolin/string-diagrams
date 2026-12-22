@@ -29,7 +29,13 @@
 
 % \MAP[<keys>]{<connectivity>}: log the wires that \wires would draw, as [keys] [node].[anchor] -- [node].[anchor].
 \NewDocumentCommand \MAP { O{} m }
-  { \__stridi_parse_wires:nnN { #1 } { #2 } \test_log_wire:nnnnn }
+  {
+    % log each wire where the parser would store it, so in order with the errors
+    \group_begin:
+      \cs_set_eq:NN \__stridi_store_wire:nnnnn \test_log_wire:nnnnn
+      \__stridi_parse_wires:nn { #1 } { #2 }
+    \group_end:
+  }
 
 \ExplSyntaxOff
 
