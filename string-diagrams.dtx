@@ -43,6 +43,7 @@
 \usepackage{string-diagrams}
 \usetikzlibrary{calc}
 \usetikzlibrary{shapes.geometric}
+\usetikzlibrary{decorations.markings}
 ^^A l3doc makes " a short verbatim character, which breaks the quotes of TikZ in the examples.
 \AtBeginDocument{\DeleteShortVerb\"}
 
@@ -794,6 +795,52 @@
 % On a path, they act as at the end the label is nearer.
 % In the label of a node, they read the name of the anchor.
 % If a label touches a wire, put the label on the other side with \texttt{swap}.
+%
+% \subsection{Arrows on wires}
+%
+% The package has no key for an arrow in the middle of a wire.
+% The \texttt{decorations.markings} library of \TikZ\ draws one: load it with \cs{usetikzlibrary}\texttt{\{decorations.markings\}}.
+% The two styles below draw the tip \texttt{>} of \TikZ\ in the middle of a wire:
+% \begin{itemize}
+%   \item \texttt{->-} points the tip along the wire, and \texttt{-<-} points it back.
+%   \item Each one redefines the style \texttt{wire mark}, and its postaction draws that style.
+%     So the last one on a wire wins: below, \texttt{-<-} overrides the \texttt{->-} of \texttt{every wire}.
+%   \item The tip takes \texttt{>}, the color and the line width of the wire.
+% \end{itemize}
+%
+% \begin{tcblisting}{example=arrows,lefthand ratio=0.72}
+%     \tikzset{
+%       ->-/.style={wire mark/.style={decorate,
+%         decoration={markings, reset marks,
+%           mark=at position .5 with {\arrow{>}}}},
+%         postaction=wire mark},
+%       -<-/.style={wire mark/.style={decorate,
+%         decoration={markings, reset marks,
+%           mark=at position .5 with {\arrowreversed{>}}}},
+%         postaction=wire mark},
+%     }
+%     \begin{tikzpicture}[every wire/.style={->-}]
+%       \node[box] (f) at (0,0) {f};
+%       \node[box] (g) at (0,1.4) {g};
+%       \wires{
+%         @.south = f.south.1,
+%         f.north.1 = g.south.1,
+%         g = { north.1 = @.north,
+%               north.2 = [-<-] @.north },
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
+% The tip points the way the wire runs, as the tip of \texttt{->} does: in \cmd\wires, from the end before \texttt{=} to the end after it.
+% To turn it, swap the two ends, or use \texttt{-<-}.
+%
+% \TikZ\ gives a postaction only to the path that has it:
+% \begin{itemize}
+%   \item On a picture or a scope, the styles do nothing.
+%     Put them in \texttt{every wire} there, as above.
+%   \item In \texttt{to[\ldots]}, they do nothing either.
+%     Put them on the \cs{draw}: it gets one tip, in the middle of its whole path.
+% \end{itemize}
 %
 % \subsection{Dots}
 %

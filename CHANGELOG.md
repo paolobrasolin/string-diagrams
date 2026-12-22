@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Read the list of wires of `\wires` faster: the package tests a name for a group with a regular expression only when its string holds a comma, an equals sign or a brace, which a name nearly never does.
 - Draw wires faster: the test of whether the picture turns, mirrors or scales unevenly, which a wire runs several times, keeps its answer for the transformation it saw last.
 - Add a pitfall of TikZ to the manual: a picture inside a node on a wire, as a `\tikz` in its label, takes the keys of the wire, so its `to` paths become wires; draw it in a box first, with `\savebox`.
+- Show in the manual how to draw an arrow in the middle of a wire: two styles on the `decorations.markings` library of TikZ, `->-` and `-<-`, where the last one on a wire wins. The tip points the way the wire runs, from the end before `=` to the end after it. The package has no key for it (#20).
 
 ### Fixed
 

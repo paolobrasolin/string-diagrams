@@ -45,6 +45,7 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 - The keys of a `\wires` command apply to all its wires. Keys in brackets can also start an item, a group or a target, as in `f.north.1 = [dashed] g.south.1`. These keys apply to all the wires in it. The keys nearest to a wire apply last. The keys in brackets stop at the first `]` that is not in braces: thus put a key with brackets in braces, as in `[-{Stealth[length=6pt]}]`.
 - The keys apply after the angles that `\wires` calculates. Thus `out`, `in`, `bend left` and `bend right` change these angles. Each wire is a TikZ edge, so the keys also change its line.
 - The `every wire` style applies to all wires. The `every to` and `every edge` styles of the picture do not apply to the wires of `\wires`.
+- The package has no key for an arrow in the middle of a wire. The example "Arrows" below draws one with the `decorations.markings` library of TikZ. The arrow points in the direction of the wire, from the end before `=` to the end after it. To turn the arrow, write the two ends in the opposite order, or use the `-<-` style of the example.
 - A `\wires` command without boundary keys makes a boundary of its own. This boundary is around the nodes of its wires and around their labels and pins, with a margin. Thus, two commands with different nodes have different boundaries, for example the two sides of an equation. If a command has no nodes, its boundary is around the picture as it is at that point.
 - To give one boundary to many `\wires` commands, use `same boundary` in all the commands after the first. If the boundary of the first command does not hold all the nodes, draw all the nodes first. Then make the boundary with `\node[boundary] (B) {};`, and use it in each command with `use boundary=B`. Then the loose ends of all the commands go to the same boundary.
 - A wire that crosses the boundary goes through its middle. To put such a wire at a different position, for example as an identity next to a box, connect a coordinate to the boundary in the two directions. The boundary of the `\wires` command goes around the coordinate, as around its nodes. A boundary around the picture as it is at that point, such as a boundary that you make, can miss a coordinate from `\coordinate`, because `\coordinate` does not change the size of the picture. For such a boundary, put the coordinate with `\path (x,y) coordinate (i);`.
@@ -166,7 +167,7 @@ In version 0.6.0, wires can attach at any point on the edge of a node of any sha
 
 ## Examples
 
-Each example is the body of a document that loads the package and `\usetikzlibrary{calc}`.
+Each example is the body of a document that loads the package and the TikZ libraries `calc`, `shapes.geometric` and `decorations.markings`.
 
 <!-- showcase -->
 
