@@ -153,7 +153,7 @@ Builds are reproducible. The version comes from `flake.nix`. The date comes from
    5. It uploads the zip to CTAN, with the summary, if there is one, as the announcement.
    6. It deploys the site.
 
-   CI does steps 4 to 6 only if steps 1 to 3 pass. If a step fails, fix the cause and run the job again. If the upload to CTAN failed, first look for the confirmation email of CTAN: the upload can be complete in spite of the failure.
+   CI does steps 4 to 6 only if steps 1 to 3 pass. If a step fails, fix the cause and run the job again. If the upload to CTAN failed, first look for the confirmation email of CTAN: the upload can be complete in spite of the failure. If it is complete, run the CI workflow by hand from the tag to deploy the site.
 4. Set `version` in `flake.nix` to the next minor version with `-dev`, such as `0.5.0-dev`. This version only labels development builds: the next release commit sets the real version. When you know that the next release will be a major one, change it to that, such as `1.0.0-dev`.
 
 To validate an upload with CTAN from your machine:
