@@ -1602,12 +1602,9 @@
 \prg_new_protected_conditional:Nnn \@@_if_plain:n { TF , F }
   {
     \tl_set:Ne \l_@@_shape_tl { \cs_if_exist_use:c { pgf@sh@ns@ #1 } }
-    \str_case:VnTF \l_@@_shape_tl
-      {
-        { string~diagrams~box } { }
-        { rectangle } { }
-        { circle } { }
-      }
+    \bool_lazy_or:nnTF
+      { \@@_if_rectangle_shape_p:V \l_@@_shape_tl }
+      { \str_if_eq_p:Vn \l_@@_shape_tl { circle } }
       {
         \pgfgettransformentries
           \l_@@_ma_tl \l_@@_mb_tl \l_@@_mc_tl \l_@@_md_tl \l_@@_mx_tl \l_@@_my_tl
@@ -1851,16 +1848,18 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\g_@@_node_int,\g_@@_making_int,\l_@@_node_tl}
+% \begin{variable}{\g_@@_node_int,\g_@@_making_int,\l_@@_node_tl,\l_@@_node_shape_tl}
 %   Each node with a name gets a number when pgf makes it, kept in its record: the saved macros that pgf runs before it computes any anchor of the node set \cs{l_@@_node_tl} to it.
 %   What the package finds out about a node, such as its corners, it keeps under that number.
 %   An alias copies the record of its node, so it shares the number; a later node with the same name gets a new number, so nothing of the earlier node reaches it.
 %   A node that pgf has not made, as a coordinate of \cs{pgfcoordinate}, has no number, and nothing is kept for it.
 %   While pgf makes a node, the node has no number yet: \cs{g_@@_making_int} counts the nodes that pgf starts to make, so it tells them apart.
+%   \cs{l_@@_node_tl} is the number of the node at hand, and \cs{l_@@_node_shape_tl} its shape.
 %    \begin{macrocode}
 \int_new:N \g_@@_node_int
 \int_new:N \g_@@_making_int
 \tl_new:N \l_@@_node_tl
+\tl_new:N \l_@@_node_shape_tl
 %    \end{macrocode}
 % \end{variable}
 %
@@ -1900,6 +1899,7 @@
 % \begin{macro}{\@@_with_node:nn}
 %   Runs code with the record of a node in force, as \cs{pgfpointanchor} does before it computes an anchor: code there can compute anchors of the node in its own frame (see \cmd{\@@_anchor:nn}).
 %   The number of the node is cleared first, so that a node without one doesn't take the number of another.
+%   The code also finds the shape of the node, in \cs{l_@@_node_shape_tl}.
 %   \begin{arguments}
 %     \item node
 %     \item code
@@ -1909,6 +1909,7 @@
   \group_begin:
     \cs_set:Npe \pgfreferencednodename { #1 }
     \tl_clear:N \l_@@_node_tl
+    \tl_set:Ne \l_@@_node_shape_tl { \use:c { pgf@sh@ns@ #1 } }
     \use:c { pgf@sh@ma@ #1 }
     \use:c { pgf@sh@np@ #1 }
     #2
@@ -1972,15 +1973,16 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}[TF]{\@@_if_rectangle_shape:n}
+% \begin{macro}[pTF]{\@@_if_rectangle_shape:n}
 %   Tests whether a shape is a rectangle or a box: then its corners are its four corner anchors, and its sides its compass anchors \texttt{north}, \texttt{west}, \texttt{south} and \texttt{east}, in that order.
 %    \begin{macrocode}
-\prg_new_conditional:Nnn \@@_if_rectangle_shape:n { TF , F }
+\prg_new_conditional:Nnn \@@_if_rectangle_shape:n { p , TF , F }
   {
     \str_case:nnTF { #1 } { { rectangle } { } { string~diagrams~box } { } }
       { \prg_return_true: } { \prg_return_false: }
   }
-\prg_generate_conditional_variant:Nnn \@@_if_rectangle_shape:n { V } { TF , F }
+\prg_generate_conditional_variant:Nnn \@@_if_rectangle_shape:n { V } { p , F }
+\prg_generate_conditional_variant:Nnn \@@_if_rectangle_shape:n { e } { TF }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2090,17 +2092,15 @@
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_find_corners:n {
   \seq_gclear:N \g_@@_found_seq
-  \@@_corner_anchors:n { #1 }
+  \bool_gset_true:N \g_@@_known_bool
+  \@@_if_rectangle_shape:nTF { #1 }
+    { \@@_add_anchors:nn { #1 } { north~east , north~west , south~west , south~east } }
+    { \@@_corner_anchors:n { #1 } }
   \@@_sides:n { #1 }
 }
 \cs_new_protected:Nn \@@_corner_anchors:n {
-  \bool_gset_true:N \g_@@_known_bool
   \str_case:nnF { #1 }
     {
-      { rectangle }
-        { \@@_add_anchors:nn { #1 } { north~east , north~west , south~west , south~east } }
-      { string~diagrams~box }
-        { \@@_add_anchors:nn { #1 } { north~east , north~west , south~west , south~east } }
       { diamond } { \@@_add_anchors:nn { #1 } { east , north , west , south } }
       { regular~polygon }
         { \int_step_inline:nn { \sides } { \@@_add_anchors:nn { #1 } { corner~##1 } } }
@@ -2496,7 +2496,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_ports_value_tl,\l_@@_port_ccw_bool,\l_@@_port_flip_bool,\l_@@_port_run_fp,\l_@@_port_level_fp}
+% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_sides_prop,\l_@@_ports_value_tl,\l_@@_port_ccw_bool,\l_@@_port_flip_bool,\l_@@_port_run_fp,\l_@@_port_level_fp}
 %   The ports of nodes, and scratch variables for them.
 %   \begin{itemize}
 %     \item \cs{l_@@_ports_tl} holds the values of the \texttt{ports} key given to the node at hand, each in braces, in their order.
@@ -2520,7 +2520,6 @@
 \int_new:N \g_@@_port_status_int
 \int_new:N \g_@@_port_count_int
 \tl_new:N \l_@@_port_who_tl
-\tl_new:N \l_@@_port_shape_tl
 \prop_new:N \l_@@_port_sides_prop
 \tl_new:N \l_@@_ports_value_tl
 \bool_new:N \l_@@_port_ccw_bool
@@ -2667,9 +2666,8 @@
   \@@_with_node:nn { #1 }
     {
       \cs_set:Npe \pgfreferencednodename { #3 }
-      \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ #1 } }
       \tl_set:Nn \l_@@_port_who_tl { #3 }
-      \@@_if_rectangle_shape:VF \l_@@_port_shape_tl { \@@_geometry:V \l_@@_port_shape_tl }
+      \@@_if_rectangle_shape:VF \l_@@_node_shape_tl { \@@_geometry:V \l_@@_node_shape_tl }
       \prop_gclear_new:c { g_@@_node \l_@@_node_tl _ports_prop }
       \tl_map_inline:nn { #2 }
         {
@@ -2680,7 +2678,7 @@
 }
 \cs_generate_variant:Nn \@@_ports_keep:nnn { VVn }
 \cs_new_protected:Nn \@@_ports_keep_item:nn {
-  \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_side_int
+  \@@_side_index:VnN \l_@@_node_shape_tl { #1 } \l_@@_port_side_int
   \int_compare:nNnTF { \l_@@_port_side_int } > { 0 }
     {
       \prop_if_in:NVTF \l_@@_port_sides_prop \l_@@_port_side_int
@@ -2747,14 +2745,14 @@
     }
     {
       \int_gset:Nn \g_@@_port_count_int { -1 }
-      \tl_set:Nn \l_@@_port_shape_tl { #1 }
+      \tl_set:Nn \l_@@_node_shape_tl { #1 }
       \tl_map_inline:Nn \l_@@_ports_tl
         { \keyval_parse:nnn { \use_none:n } { \@@_port_count_item:nn } { ##1 } }
       \int_set_eq:NN #2 \g_@@_port_count_int
     }
 }
 \cs_new_protected:Nn \@@_port_count_item:nn {
-  \@@_side_index:VnN \l_@@_port_shape_tl { #1 } \l_@@_port_item_int
+  \@@_side_index:VnN \l_@@_node_shape_tl { #1 } \l_@@_port_item_int
   \int_compare:nNnT { \l_@@_port_item_int } = { \l_@@_port_side_int }
     {
       \pgfmathtruncatemacro \l_@@_port_count_tl { #2 }
@@ -2765,7 +2763,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_port:nnn,\@@_port_compute:nnn,\@@_port_origin:,\@@_port_flip:nn,\@@_port_flip_aux:nnnnnnn,\@@_port_tie:n,\@@_port_status:nnn,\@@_port_who:,\@@_port_report:nnn,\@@_port_point:nn}
+% \begin{macro}{\@@_port:nnn,\@@_port_compute:nnn,\@@_port_origin:,\@@_port_flip:nn,\@@_port_flip_aux:nnnnnnn,\@@_port_tie:n,\@@_port_status:nnn,\@@_port_who:,\@@_port_report:nn,\@@_port_point:nn}
 %   Computes port $k$ of the side that an anchor names, in the frame of the node at hand: the generic anchor of each port calls \cmd{\@@_port:nnn}.
 %   A side with $n$ ports has port $k$ at $(2k-1)/2n$ of its length, counterclockwise from its first corner, or from its last corner if \cmd{\@@_port_flip:nn} flips it.
 %   In reading order, \cmd{\@@_port_flip:nn} flips a side whose corners, counterclockwise, run more to the left than down: (\textit{dx}$-$\textit{dy}) is below $-0.001$ times (|\textit{dx}|$+$|\textit{dy}|), about 0.06 degrees from 45 degrees.
@@ -2825,14 +2823,14 @@
         }
       { 3 }
         {
-          \@@_port_report:nnn { #1 } { #2 } { #3 }
+          \@@_port_report:nn { #2 } { #3 }
           \cs_if_exist:cTF { pgf@anchor@ #1 @ #2 }
             { \@@_anchor:nn { #1 } { #2 } }
             { \@@_anchor:nn { #1 } { center } }
         }
     }
     {
-      \@@_port_report:nnn { #1 } { #2 } { #3 }
+      \@@_port_report:nn { #2 } { #3 }
       \@@_port_point:nn { #1 } { 0.5 }
     }
 }
@@ -2926,23 +2924,23 @@
     }
     { \tl_set:Nn \l_@@_port_who_tl { This~node } }
 }
-\cs_new_protected:Nn \@@_port_report:nnn {
+\cs_new_protected:Nn \@@_port_report:nn {
   \@@_port_who:
-  \msg_error:nneeee { string-diagrams } { missing-port } { \l_@@_port_who_tl } { #2 } { #3 }
+  \msg_error:nneeee { string-diagrams } { missing-port } { \l_@@_port_who_tl } { #1 } { #2 }
     {
       \int_case:nn { \l_@@_port_status_int }
         {
           { 1 }
             {
               \@@_port_origin: \c_space_tl gave~that~side~\int_use:N \l_@@_port_count_int \c_colon_str \c_space_tl
-              give~it~more,~as~in~ports=\iow_char:N\{#2=#3\iow_char:N\}
+              give~it~more,~as~in~ports=\iow_char:N\{#1=#2\iow_char:N\}
             }
-          { 2 } { that~side~has~no~count~of~ports:~give~it~one,~as~in~ports=\iow_char:N\{#2=#3\iow_char:N\} }
+          { 2 } { that~side~has~no~count~of~ports:~give~it~one,~as~in~ports=\iow_char:N\{#1=#2\iow_char:N\} }
           { 3 }
             {
               \@@_side_reason:nnV
                 { \cs_if_exist:NTF \pgfreferencednodename { \pgfreferencednodename } { this~node } }
-                { #2 } \l_@@_port_side_int
+                { #1 } \l_@@_port_side_int
             }
         }
     }
@@ -3517,7 +3515,7 @@
 % \end{macro}
 % \end{macro}
 %
-% \begin{macro}{\@@_node_port_status:nnn,\@@_side_ports:nnN,\@@_no_anchor:nn,\@@_port_status_report:nnn}
+% \begin{macro}{\@@_node_port_status:nnn,\@@_side_ports:nnN,\@@_no_anchor:nn}
 %   \cmd{\@@_node_port_status:nnn} sets the status of a port of a node, from outside pgf: the record of the node is put in force, as \cs{pgfpointanchor} does; the status is global (see \cs{l_@@_port_status_int}).
 %   \cmd{\@@_side_ports:nnN} counts the ports of the side of a node that an anchor names: none if the node has no counts, or the anchor names no side.
 %   \cmd{\@@_no_anchor:nn} reports an anchor that a node doesn't have, and why a port is missing, since pgf would otherwise fail to read it, with an error about a mathematical function.
@@ -3526,8 +3524,7 @@
 \cs_new_protected:Nn \@@_node_port_status:nnn {
   \@@_with_node:nn { #1 }
     {
-      \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ #1 } }
-      \@@_port_status:Vnn \l_@@_port_shape_tl { #2 } { #3 }
+      \@@_port_status:Vnn \l_@@_node_shape_tl { #2 } { #3 }
       \int_gset_eq:NN \g_@@_port_status_int \l_@@_port_status_int
     }
 }
@@ -3540,8 +3537,7 @@
         { ! \tl_if_empty_p:N \l_@@_node_tl }
         { \prop_if_exist_p:c { g_@@_node \l_@@_node_tl _ports_prop } }
         {
-          \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ #1 } }
-          \@@_port_status:Vnn \l_@@_port_shape_tl { #2 } { 1 }
+          \@@_port_status:Vnn \l_@@_node_shape_tl { #2 } { 1 }
           \int_compare:nNnT { \l_@@_port_status_int } < { 2 }
             { \int_gset_eq:NN \g_@@_port_count_int \l_@@_port_count_int }
         }
@@ -3558,19 +3554,15 @@
     {
       \@@_with_node:nn { #1 }
         {
-          \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ #1 } }
-          \use:e
-            {
-              \exp_not:N \@@_port_status_report:nnn { \exp_not:V \l_@@_port_shape_tl }
-                { \seq_item:Nn \l_@@_port_seq { 1 } } { \seq_item:Nn \l_@@_port_seq { 2 } }
-            }
+          \@@_port_status:Vee \l_@@_node_shape_tl
+            { \seq_item:Nn \l_@@_port_seq { 1 } } { \seq_item:Nn \l_@@_port_seq { 2 } }
+          \@@_port_report:ee
+            { \seq_item:Nn \l_@@_port_seq { 1 } } { \seq_item:Nn \l_@@_port_seq { 2 } }
         }
     }
 }
-\cs_new_protected:Nn \@@_port_status_report:nnn {
-  \@@_port_status:nnn { #1 } { #2 } { #3 }
-  \@@_port_report:nnn { #1 } { #2 } { #3 }
-}
+\cs_generate_variant:Nn \@@_port_status:nnn { Vee }
+\cs_generate_variant:Nn \@@_port_report:nn { ee }
 \cs_generate_variant:Nn \@@_no_anchor:nn { VV }
 %    \end{macrocode}
 % \end{macro}
@@ -3819,12 +3811,7 @@
 %    \begin{macrocode}
 \prg_new_protected_conditional:Nnn \@@_if_rectangle:n { TF }
   {
-    \tl_set:Ne \l_@@_shape_tl { \cs_if_exist_use:c { pgf@sh@ns@ #1 } }
-    \str_case:VnTF \l_@@_shape_tl
-      {
-        { string~diagrams~box } { }
-        { rectangle } { }
-      }
+    \@@_if_rectangle_shape:eTF { \cs_if_exist_use:c { pgf@sh@ns@ #1 } }
       { \@@_if_plain:nTF { #1 } { \prg_return_true: } { \prg_return_false: } }
       { \prg_return_false: }
   }
@@ -5317,8 +5304,7 @@
         {
           \@@_with_node:Vn \l_@@_count_node_tl
             {
-              \tl_set:Ne \l_@@_port_shape_tl { \use:c { pgf@sh@ns@ \l_@@_count_node_tl } }
-              \@@_port_status:VVV \l_@@_port_shape_tl \l_@@_count_side_tl \l_@@_count_number_tl
+              \@@_port_status:VVV \l_@@_node_shape_tl \l_@@_count_side_tl \l_@@_count_number_tl
               \bool_lazy_and:nnT
                 { \int_compare_p:nNn { \l_@@_port_status_int } = { 2 } }
                 { ! \tl_if_empty_p:N \l_@@_node_tl }
