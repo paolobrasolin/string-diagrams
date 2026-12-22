@@ -116,6 +116,21 @@
   }
 }
 
+% NOTE: the polygon has its anchor at the origin, so that the tie is exact, as the two points in the log show.
+\TEST{on an exact diagonal the axis is vertical, for bare ends and for an anchor without an opposite}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box, square] (b) at (200pt,200pt) {};
+    \LOG{\wires{a = b}}
+    \TYPE{-- from an anchor without an opposite:}
+    \node[draw, regular polygon, regular polygon sides=5, minimum size=40pt, inner sep=0pt, anchor=side 5] (p) at (0pt,0pt) {};
+    \SHOWANCHOR{p}{side 5}
+    \SHOWANCHOR{b}{center}
+    \LOG{\wires{p.side 5 = b}}
+    \LOG{\wires{b = p.side 5}}
+  }
+}
+
 % NOTE: without a flow, a wire at a slant to a node that holds it has no opposite to aim at, since a corner of the boundary would join the loose ends that reach it, and the positions of a node and its holder give no direction.
 \TEST{a wire at a slant to a node that holds it needs a flow}{
   \PICTURE{

@@ -482,6 +482,7 @@
 %     A wire that leaves at a slant, as from a corner, from an angle on a dot, or from the \texttt{apex} of a triangle, turns to the axis of the flow.
 %   \item if the wire leaves at a slant from a corner named \texttt{north east}, \texttt{north west}, \texttt{south east} or \texttt{south west}, from a port on a side so named, as on a diamond, or from an angle, the opposite corner or angle: \texttt{f.north east = g} reaches \texttt{g.south west}, and \texttt{s.60 = g} reaches \texttt{g.240}.
 %   \item else, the side that the wire crosses along the axis that separates its ends more: the centers of the two nodes, if both ends are bare.
+%     On an exact diagonal, the axis is vertical.
 % \end{enumerate}
 % The package reads the other end by its name, as \TikZ\ does, and \texttt{rotate} on a node rotates the names of its anchors with it.
 % So on a rotated or mirrored node, \texttt{f.north.1 = g} still reaches the south side of \texttt{g}, and \texttt{f.north east = g} still reaches \texttt{g.south west}.
@@ -700,7 +701,7 @@
 %
 % \subsection{The wire key}
 %
-% \begin{function}[added=2026-11-11,updated=2026-12-21]{/tikz/wire,/tikz/every wire}
+% \begin{function}[added=2026-11-11,updated=2026-12-22]{/tikz/wire,/tikz/every wire}
 %   \begin{syntax}
 %     \cs{draw} (\meta{node}.\meta{anchor}) to[wire] (\meta{node}.\meta{anchor});
 %     \cs{path} (\meta{node}.\meta{anchor}) edge[wire] (\meta{node}.\meta{anchor});
@@ -4013,13 +4014,29 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}[pTF]{\@@_if_axis_horizontal:}
+%   Tests whether the axis that separates the two ends of a wire more is the horizontal one, in the frame of the picture.
+%   On an exact diagonal it is the vertical one, for bare ends and for slanted directions alike.
+%    \begin{macrocode}
+\prg_new_conditional:Nnn \@@_if_axis_horizontal: { p, TF }
+  {
+    \dim_compare:nNnTF
+      { \dim_abs:n { \l_@@_end_x_dim - \l_@@_start_x_dim } }
+      >
+      { \dim_abs:n { \l_@@_end_y_dim - \l_@@_start_y_dim } }
+      { \prg_return_true: }
+      { \prg_return_false: }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}{\@@_snap:,\@@_both_bare_direction:,\@@_infer_anchors:,\@@_infer_direction:,\@@_facing:n,\@@_facing_slanted:Nn}
 %   Infer the anchors of bare ends, from the first of these that applies:
 %   \begin{enumerate}
 %     \item the wire leaves the anchored end along an axis, square to a side: the opposite side, or the same side when one node holds the other;
 %     \item a flow is set: its axis;
 %     \item the wire leaves at a slant, from a corner named \texttt{north east}, \texttt{north west}, \texttt{south east} or \texttt{south west}, from a port on a side so named, or from an angle, and neither node holds the other: the opposite corner or angle, as \texttt{south west} for \texttt{north east}, or 240 for 60;
-%     \item the axis that separates the ends more.
+%     \item the axis that separates the ends more (see \cmd{\@@_if_axis_horizontal:TF}).
 %   \end{enumerate}
 %   A wire that leaves along an axis keeps it, a flow sets one, and a corner or an angle only names a point.
 %   Steps 1 and 3 read the anchored end in the frame of its node, from the angle that \cmd{\@@_wire_ends:} sets with \cmd{\@@_frame_angle:Nnn}: so they follow its name, as step 2 follows the name of the flow, and rotating or mirroring a node doesn't change the anchors of the bare ends across from it.
@@ -4074,11 +4091,7 @@
       \bool_if:nTF
         {
           \tl_if_empty_p:N \l_@@_flow_tl
-          && \dim_compare_p:n
-            {
-              \dim_abs:n { \l_@@_end_x_dim - \l_@@_start_x_dim }
-              >= \dim_abs:n { \l_@@_end_y_dim - \l_@@_start_y_dim }
-            }
+          && \@@_if_axis_horizontal_p:
           || \str_if_eq_p:Vn \l_@@_flow_tl { east }
           || \str_if_eq_p:Vn \l_@@_flow_tl { west }
         }
@@ -4111,10 +4124,7 @@
               \bool_set_false:N \l_@@_start_ok_bool
             }
             {
-              \dim_compare:nNnTF
-                { \dim_abs:n { \l_@@_end_x_dim - \l_@@_start_x_dim } }
-                >
-                { \dim_abs:n { \l_@@_end_y_dim - \l_@@_start_y_dim } }
+              \@@_if_axis_horizontal:TF
                 {
                   \dim_compare:nNnTF { \l_@@_end_x_dim } > { \l_@@_start_x_dim }
                     { \int_set:Nn \l_@@_dir_int { 0 } }
