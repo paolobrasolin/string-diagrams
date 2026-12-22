@@ -1336,9 +1336,7 @@
     }
   \dim_set:Nn \l_@@_x_dim { \pgf@x }
   \dim_set:Nn \l_@@_y_dim { \pgf@y }
-  \pgfpointanchor { #3 } { center }
-  \dim_set:Nn \l_@@_cx_dim { \pgf@x }
-  \dim_set:Nn \l_@@_cy_dim { \pgf@y }
+  \@@_set_center:n { #3 }
   \@@_if_rectangle:nTF { #3 }
     {
       \pgf@x = \l_@@_x_dim
@@ -1390,7 +1388,7 @@
 %   Otherwise, the point keeps its coordinate along the side, and goes to the point of the border with that coordinate, on the half of the border around the anchor of the side.
 %   That half runs from 90 degrees before the anchor to 90 degrees after it, seen from the center; along it, the coordinate goes one way on a convex node, so halving the range 18 times finds the point, within a thousandth of a degree.
 %   A point straight across from the anchor takes the anchor itself, and a coordinate past the ends of the half takes the nearer end, as from the border of a round node that sticks out of the boundary although its box is inside, or on a shape without corner anchors.
-%   It reads the center of the node from \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim}.
+%   It reads the center of the node that \cmd{\@@_set_center:n} set.
 %   \begin{arguments}
 %     \item node
 %     \item side
@@ -1567,6 +1565,22 @@
 %    \end{macrocode}
 % \end{variable}
 %
+% \begin{macro}{\@@_set_center:n}
+%   Sets \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim} to the center of a node, in the frame of the picture, for the functions that measure from it: \cmd{\@@_if_plain:nTF}, \cmd{\@@_if_rectangle:nTF}, \cmd{\@@_polar:nn}, \cmd{\@@_border_point:nn}, \cmd{\@@_outline_angle_border:Nnn}, \cmd{\@@_onto_border:nn}, \cmd{\@@_along:N} and \cmd{\@@_corner_inside:nnnN}.
+%   Their callers set it, once for each node, since finding an anchor takes time.
+%   \begin{arguments}
+%     \item node
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_set_center:n {
+  \pgfpointanchor { #1 } { center }
+  \dim_set:Nn \l_@@_cx_dim { \pgf@x }
+  \dim_set:Nn \l_@@_cy_dim { \pgf@y }
+}
+\cs_generate_variant:Nn \@@_set_center:n { v }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}[TF]{\@@_if_plain:n}
 %   Tests whether the name of an anchor of a node gives the angle that the border gives: whether the node is a box, a rectangle or a round circle, and neither it nor the picture is rotated, mirrored or scaled unevenly.
 %   On such a node, a side and its ports are square to the name's direction, and a corner is at 45 degrees from both sides.
@@ -1574,7 +1588,7 @@
 %     \item \emph{The picture.} The current transformation scales the two axes alike, and doesn't turn or mirror them.
 %     \item \emph{The node.} Its \texttt{east} anchor lies right of its center, at the same height, and its \texttt{north} anchor above it, in line; on a circle, both at the same distance.
 %   \end{itemize}
-%   It reads the center of the node from \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim}.
+%   It reads the center of the node that \cmd{\@@_set_center:n} set.
 %   A wire asks it several times under the same transformation, so the test of the picture keeps its answer, in \cs{g_@@_plain_bool}, for the four entries that turn, mirror and scale that it saw last, in \cs{g_@@_plain_entries_tl}.
 %   \begin{arguments}
 %     \item node
@@ -1668,7 +1682,7 @@
 %   \end{itemize}
 %   The angle is rounded to a degree, as the angles of names are whole degrees.
 %   Each end of a wire is checked before its angle is used, so the angles of the current wire are kept in \cs{l_@@_angles_prop}, which \cmd{\@@_wire:} empties.
-%   \cmd{\@@_polar:nn} sets \cs{l_@@_theta_fp} and \cs{l_@@_radius_fp} to the direction and the distance of a point, given by its two coordinates, from the center of the node in \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim}; \cmd{\@@_border_point:nn} then finds the border along that direction, turned by an angle.
+%   \cmd{\@@_polar:nn} sets \cs{l_@@_theta_fp} and \cs{l_@@_radius_fp} to the direction and the distance of a point, given by its two coordinates, from the center of the node that \cmd{\@@_set_center:n} set; \cmd{\@@_border_point:nn} then finds the border along that direction, turned by an angle.
 %   \begin{arguments}
 %     \item token list variable
 %     \item node
@@ -1688,9 +1702,7 @@
 }
 \cs_generate_variant:Nn \@@_outline_angle:Nnn { NVV }
 \cs_new_protected:Nn \@@_outline_angle_compute:Nnn {
-  \pgfpointanchor { #2 } { center }
-  \dim_set:Nn \l_@@_cx_dim { \pgf@x }
-  \dim_set:Nn \l_@@_cy_dim { \pgf@y }
+  \@@_set_center:n { #2 }
   \@@_anchor_to_angle:Nn #1 { #3 }
   \tl_if_empty:NF #1
     { \@@_if_plain:nF { #2 } { \tl_clear:N #1 } }
@@ -1905,14 +1917,14 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_corners_seq,\l_@@_sides_seq,\g_@@_corners_seq,\g_@@_sides_seq,\l_@@_geometry_tl,\l_@@_known_bool,\g_@@_known_bool,\l_@@_geo_cx_fp,\l_@@_geo_cy_fp,\l_@@_geo_r_fp,\l_@@_geo_bx_fp,\l_@@_geo_by_fp,\l_@@_geo_px_fp,\l_@@_geo_py_fp,\l_@@_geo_ux_fp,\l_@@_geo_uy_fp,\l_@@_geo_vx_fp,\l_@@_geo_vy_fp,\l_@@_geo_t_fp,\l_@@_geo_a_fp,\l_@@_geo_b_fp,\l_@@_geo_tmp_fp,\l_@@_geo_theta_fp,\l_@@_geo_len_fp,\l_@@_geo_acc_fp,\l_@@_geo_found_bool,\l_@@_geo_m_int,\l_@@_geo_n_int,\l_@@_geo_points_tl,\g_@@_found_tl}
+% \begin{variable}{\l_@@_corners_seq,\l_@@_sides_seq,\g_@@_corners_seq,\g_@@_sides_seq,\l_@@_geometry_tl,\l_@@_known_bool,\g_@@_known_bool,\l_@@_geo_cx_fp,\l_@@_geo_cy_fp,\l_@@_geo_r_fp,\l_@@_geo_bx_fp,\l_@@_geo_by_fp,\l_@@_geo_px_fp,\l_@@_geo_py_fp,\l_@@_geo_ux_fp,\l_@@_geo_uy_fp,\l_@@_geo_vx_fp,\l_@@_geo_vy_fp,\l_@@_geo_t_fp,\l_@@_geo_a_fp,\l_@@_geo_span_fp,\l_@@_geo_tmp_fp,\l_@@_geo_theta_fp,\l_@@_geo_len_fp,\l_@@_geo_acc_fp,\l_@@_geo_found_bool,\l_@@_geo_straight_bool,\l_@@_geo_m_int,\l_@@_geo_n_int,\l_@@_geo_points_tl,\g_@@_found_seq}
 %   The corners and sides of a node, in its own frame, and scratch variables to find them.
 %   \begin{itemize}
 %     \item \cs{l_@@_corners_seq} has the corners counterclockwise, from the direction 0 degrees, each as \meta{x}\meta{y}\meta{direction from the center}, in points and degrees.
 %     \item \cs{l_@@_sides_seq} has the sides: side $i$ runs counterclockwise from corner $i$ to the next one. Each is \meta{1 if straight, else 0}\meta{points}, where the points are \meta{x}\meta{y} pairs along the side, from corner to corner.
 %     \item \cs{l_@@_known_bool} is true if the shape of the node is one that the package knows the corners of (see \cmd{\@@_corner_anchors:n}).
 %     \item \cs{l_@@_geometry_tl} names where they are kept: \texttt{node}\meta{number}, \texttt{making}\meta{number}, or nothing.
-%     \item \cs{g_@@_found_tl} has the corners as they are found, each as \meta{direction}\meta{x}\meta{y}.
+%     \item \cs{g_@@_found_seq} has the corners as they are found, each in the same form.
 %   \end{itemize}
 %    \begin{macrocode}
 \seq_new:N \l_@@_corners_seq
@@ -1935,16 +1947,17 @@
 \fp_new:N \l_@@_geo_vy_fp
 \fp_new:N \l_@@_geo_t_fp
 \fp_new:N \l_@@_geo_a_fp
-\fp_new:N \l_@@_geo_b_fp
+\fp_new:N \l_@@_geo_span_fp
 \fp_new:N \l_@@_geo_tmp_fp
 \fp_new:N \l_@@_geo_theta_fp
 \fp_new:N \l_@@_geo_len_fp
 \fp_new:N \l_@@_geo_acc_fp
 \bool_new:N \l_@@_geo_found_bool
+\bool_new:N \l_@@_geo_straight_bool
 \int_new:N \l_@@_geo_m_int
 \int_new:N \l_@@_geo_n_int
 \tl_new:N \l_@@_geo_points_tl
-\tl_new:N \g_@@_found_tl
+\seq_new:N \g_@@_found_seq
 %    \end{macrocode}
 % \end{variable}
 %
@@ -2024,10 +2037,11 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_border_at:nn,\@@_angle_of:nn,\@@_angle_positive:n,\@@_wrap_positive:n}
+% \begin{macro}{\@@_border_at:nn,\@@_angle_of:nn,\@@_angle_positive:n,\@@_wrap_positive:n,\@@_set_span:nn}
 %   \cmd{\@@_border_at:nn} gives the point of the border of a shape in a direction from its center, in \cs{l_@@_geo_bx_fp} and \cs{l_@@_geo_by_fp}, with the reference point at the distance \cs{l_@@_geo_r_fp}.
 %   \cmd{\@@_angle_of:nn} expands to the direction of a point from the center, from 0 to 360 degrees.
 %   \cmd{\@@_wrap_positive:n} expands to an angle from 0 to 360 degrees.
+%   \cmd{\@@_set_span:nn} sets \cs{l_@@_geo_span_fp} to the angle from one direction counterclockwise to another, a whole turn if they are the same.
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_border_at:nn {
   \use:c { pgf@anchor@ #1 @border }
@@ -2042,6 +2056,10 @@
   }
 \cs_new:Nn \@@_angle_positive:n { \fp_eval:n { #1 + 360 * ( #1 < 0 ) } }
 \cs_new:Nn \@@_wrap_positive:n { \fp_eval:n { ( #1 ) - 360 * floor ( ( #1 ) / 360 ) } }
+\cs_new_protected:Nn \@@_set_span:nn {
+  \fp_set:Nn \l_@@_geo_span_fp { \@@_wrap_positive:n { #2 - #1 } }
+  \fp_compare:nNnT { \l_@@_geo_span_fp } < { 0.001 } { \fp_set:Nn \l_@@_geo_span_fp { 360 } }
+}
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2065,13 +2083,13 @@
 %   \end{itemize}
 %   Any other shape, as a wider sector, is unknown: \cs{g_@@_known_bool} is false.
 %   The corners are taken counterclockwise by their direction from the center, and corners within 0.6\,pt of each other merge (see \cmd{\@@_sides:n}).
-%   \cmd{\@@_add_corner:nnn} adds a corner to those found: its direction and its two coordinates.
+%   \cmd{\@@_add_corner:nnn} adds a corner to those found: its two coordinates and its direction.
 %   \begin{arguments}
 %     \item shape
 %   \end{arguments}
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_find_corners:n {
-  \tl_gclear:N \g_@@_found_tl
+  \seq_gclear:N \g_@@_found_seq
   \@@_corner_anchors:n { #1 }
   \@@_sides:n { #1 }
 }
@@ -2119,8 +2137,8 @@
     {
       \@@_anchor:nn { #1 } { ##1 }
       \@@_add_corner:eee
-        { \@@_angle_of:nn { \dim_to_fp:n { \pgf@x } } { \dim_to_fp:n { \pgf@y } } }
         { \dim_to_fp:n { \pgf@x } } { \dim_to_fp:n { \pgf@y } }
+        { \@@_angle_of:nn { \dim_to_fp:n { \pgf@x } } { \dim_to_fp:n { \pgf@y } } }
     }
 }
 \cs_new_protected:Nn \@@_chamfer_corner:nn {
@@ -2162,48 +2180,45 @@
     { \bool_gset_false:N \g_@@_known_bool }
 }
 \cs_new_protected:Nn \@@_add_corner:nnn
-  { \tl_gput_right:Nn \g_@@_found_tl { { { #1 } { #2 } { #3 } } } }
+  { \seq_gput_right:Nn \g_@@_found_seq { { #1 } { #2 } { #3 } } }
 \cs_generate_variant:Nn \@@_add_corner:nnn { eee }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_sides:n,\@@_merge:nnn,\@@_merge_aux:nnnnnn,\@@_push_last:,\@@_push:nnn,\@@_merge_ends:nnnnnn}
-%   Makes \cs{g_@@_corners_seq} from the corners found: sorted by direction, and merged where two lie within 0.6\,pt of each other, as the two anchors of a corner that a chamfer is too small to cut.
+% \begin{macro}{\@@_sides:n,\@@_if_corners_meet_p:nnnnnn}
+%   Makes \cs{g_@@_corners_seq} from the corners found: sorted by direction, and merged where two meet, as the two anchors of a corner that a chamfer is too small to cut.
+%   \cmd{\@@_if_corners_meet_p:nnnnnn} tests whether two corners, each as \meta{x}\meta{y}\meta{direction}, lie within 0.6\,pt of each other.
 %   The last corner and the first merge too, if they are the same point.
 %   Then it makes \cs{g_@@_sides_seq} (see \cmd{\@@_side:nnnnnnn}).
 %   \begin{arguments}
 %     \item shape
 %   \end{arguments}
 %    \begin{macrocode}
-\seq_new:N \l_@@_found_seq
-\tl_new:N \l_@@_last_tl
-\tl_new:N \l_@@_first_tl
+\tl_new:N \l_@@_dropped_tl
 \cs_new_protected:Nn \@@_sides:n {
-  \seq_clear:N \l_@@_found_seq
-  \tl_map_inline:Nn \g_@@_found_tl { \seq_put_right:Nn \l_@@_found_seq { ##1 } }
-  \seq_sort:Nn \l_@@_found_seq
+  \seq_gsort:Nn \g_@@_found_seq
     {
-      \fp_compare:nNnTF { \use_i:nnn ##1 } > { \use_i:nnn ##2 }
+      \fp_compare:nNnTF { \use_iii:nnn ##1 } > { \use_iii:nnn ##2 }
         { \sort_return_swapped: } { \sort_return_same: }
     }
   \seq_gclear:N \g_@@_corners_seq
-  \tl_clear:N \l_@@_last_tl
-  \seq_map_inline:Nn \l_@@_found_seq
+  \seq_map_inline:Nn \g_@@_found_seq
     {
-      \tl_if_empty:NTF \l_@@_last_tl
-        { \tl_set:Nn \l_@@_last_tl { ##1 } }
-        { \@@_merge:nnn ##1 }
-    }
-  \tl_if_empty:NF \l_@@_last_tl
-    {
-      \seq_if_empty:NTF \g_@@_corners_seq
-        { \@@_push_last: }
+      \bool_lazy_or:nnT
+        { \seq_if_empty_p:N \g_@@_corners_seq }
         {
-          \seq_gpop_left:NN \g_@@_corners_seq \l_@@_first_tl
-          \exp_last_unbraced:Ne \@@_merge_ends:nnnnnn
-            { \exp_not:V \l_@@_last_tl \exp_not:V \l_@@_first_tl }
+          ! \exp_last_unbraced:Ne \@@_if_corners_meet_p:nnnnnn
+              { \seq_item:Nn \g_@@_corners_seq { -1 } } ##1
         }
+        { \seq_gput_right:Nn \g_@@_corners_seq { ##1 } }
     }
+  \bool_lazy_and:nnT
+    { \int_compare_p:nNn { \seq_count:N \g_@@_corners_seq } > { 1 } }
+    {
+      \exp_last_unbraced:Ne \@@_if_corners_meet_p:nnnnnn
+        { \seq_item:Nn \g_@@_corners_seq { -1 } \seq_item:Nn \g_@@_corners_seq { 1 } }
+    }
+    { \seq_gpop_right:NN \g_@@_corners_seq \l_@@_dropped_tl }
   \seq_gclear:N \g_@@_sides_seq
   \int_set:Nn \l_@@_geo_m_int { \seq_count:N \g_@@_corners_seq }
   \int_step_inline:nn { \l_@@_geo_m_int }
@@ -2216,25 +2231,11 @@
         { #1 }
     }
 }
-\cs_new_protected:Nn \@@_merge:nnn {
-  \exp_last_unbraced:NV \@@_merge_aux:nnnnnn \l_@@_last_tl { #1 } { #2 } { #3 }
-}
-\cs_new_protected:Nn \@@_merge_aux:nnnnnn {
-  \fp_compare:nF { sqrt ( \@@_sq:n { #2 - #5 } + \@@_sq:n { #3 - #6 } ) < 0.6 }
-    {
-      \@@_push_last:
-      \tl_set:Nn \l_@@_last_tl { { #4 } { #5 } { #6 } }
-    }
-}
-\cs_new_protected:Nn \@@_push_last:
-  { \exp_last_unbraced:NV \@@_push:nnn \l_@@_last_tl }
-\cs_new_protected:Nn \@@_push:nnn
-  { \seq_gput_right:Nn \g_@@_corners_seq { { #2 } { #3 } { #1 } } }
-\cs_new_protected:Nn \@@_merge_ends:nnnnnn {
-  \seq_gput_left:Nn \g_@@_corners_seq { { #4 } { #5 } { #6 } }
-  \fp_compare:nF { sqrt ( \@@_sq:n { #2 - #4 } + \@@_sq:n { #3 - #5 } ) < 0.6 }
-    { \seq_gput_right:Nn \g_@@_corners_seq { { #2 } { #3 } { #1 } } }
-}
+\prg_new_conditional:Nnn \@@_if_corners_meet:nnnnnn { p }
+  {
+    \fp_compare:nTF { sqrt ( \@@_sq:n { #1 - #4 } + \@@_sq:n { #2 - #5 } ) < 0.6 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2254,12 +2255,11 @@
 %   \end{arguments}
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_side:nnnnnnn {
-  \bool_set_true:N \l_@@_geo_found_bool
+  \bool_set_true:N \l_@@_geo_straight_bool
   \tl_clear:N \l_@@_geo_points_tl
   \@@_if_rectangle_shape:nF { #7 }
     {
-      \fp_set:Nn \l_@@_geo_b_fp { \@@_wrap_positive:n { #6 - #3 } }
-      \fp_compare:nNnT { \l_@@_geo_b_fp } < { 0.001 } { \fp_set:Nn \l_@@_geo_b_fp { 360 } }
+      \@@_set_span:nn { #3 } { #6 }
       \fp_set:Nn \l_@@_geo_len_fp { sqrt ( \@@_sq:n { #4 - #1 } + \@@_sq:n { #5 - #2 } ) }
       \fp_set:Nn \l_@@_geo_r_fp
         {
@@ -2267,7 +2267,7 @@
             sqrt ( \@@_sq:n { #1 - \l_@@_geo_cx_fp } + \@@_sq:n { #2 - \l_@@_geo_cy_fp } ) ,
             sqrt ( \@@_sq:n { #4 - \l_@@_geo_cx_fp } + \@@_sq:n { #5 - \l_@@_geo_cy_fp } ) )
         }
-      \@@_border_at:nn { #7 } { #3 + \l_@@_geo_b_fp / 2 }
+      \@@_border_at:nn { #7 } { #3 + \l_@@_geo_span_fp / 2 }
       \fp_compare:nNnT
         {
           ( \l_@@_geo_len_fp < 0.01 )
@@ -2275,11 +2275,11 @@
                >= 0.1 * \l_@@_geo_len_fp )
         } = { 1 }
         {
-          \bool_set_false:N \l_@@_geo_found_bool
-          \int_set:Nn \l_@@_geo_n_int { \fp_eval:n { ceil ( \l_@@_geo_b_fp / 5 ) } }
+          \bool_set_false:N \l_@@_geo_straight_bool
+          \int_set:Nn \l_@@_geo_n_int { \fp_eval:n { ceil ( \l_@@_geo_span_fp / 5 ) } }
           \int_step_inline:nn { \l_@@_geo_n_int - 1 }
             {
-              \@@_border_at:nn { #7 } { #3 + \l_@@_geo_b_fp * ##1 / \l_@@_geo_n_int }
+              \@@_border_at:nn { #7 } { #3 + \l_@@_geo_span_fp * ##1 / \l_@@_geo_n_int }
               \tl_put_right:Ne \l_@@_geo_points_tl
                 { { \fp_eval:n { \l_@@_geo_bx_fp } } { \fp_eval:n { \l_@@_geo_by_fp } } }
             }
@@ -2287,7 +2287,7 @@
     }
   \seq_gput_right:Ne \g_@@_sides_seq
     {
-      { \bool_if:NTF \l_@@_geo_found_bool { 1 } { 0 } }
+      { \bool_if:NTF \l_@@_geo_straight_bool { 1 } { 0 } }
       { { #1 } { #2 } \exp_not:V \l_@@_geo_points_tl { #4 } { #5 } }
     }
 }
@@ -2410,9 +2410,8 @@
 \cs_new_protected:Nn \@@_side_test:nnnnnnnN {
   \int_compare:nNnT { #8 } = { 0 }
     {
-      \fp_set:Nn \l_@@_geo_b_fp { \@@_wrap_positive:n { #6 - #3 } }
-      \fp_compare:nNnT { \l_@@_geo_b_fp } < { 0.001 } { \fp_set:Nn \l_@@_geo_b_fp { 360 } }
-      \fp_compare:nT { \@@_wrap_positive:n { \l_@@_geo_theta_fp - #3 } < \l_@@_geo_b_fp }
+      \@@_set_span:nn { #3 } { #6 }
+      \fp_compare:nT { \@@_wrap_positive:n { \l_@@_geo_theta_fp - #3 } < \l_@@_geo_span_fp }
         { \int_set:Nn #8 { #7 } }
     }
 }
@@ -2497,7 +2496,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_ports_value_tl,\l_@@_port_ccw_bool,\l_@@_port_flip_bool}
+% \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_shape_tl,\l_@@_port_sides_prop,\l_@@_ports_value_tl,\l_@@_port_ccw_bool,\l_@@_port_flip_bool,\l_@@_port_run_fp,\l_@@_port_level_fp}
 %   The ports of nodes, and scratch variables for them.
 %   \begin{itemize}
 %     \item \cs{l_@@_ports_tl} holds the values of the \texttt{ports} key given to the node at hand, each in braces, in their order.
@@ -2526,6 +2525,8 @@
 \tl_new:N \l_@@_ports_value_tl
 \bool_new:N \l_@@_port_ccw_bool
 \bool_new:N \l_@@_port_flip_bool
+\fp_new:N \l_@@_port_run_fp
+\fp_new:N \l_@@_port_level_fp
 %    \end{macrocode}
 % \end{variable}
 %
@@ -2863,12 +2864,12 @@
     }
 }
 \cs_new_protected:Nn \@@_port_flip_aux:nnnnnnn {
-  \fp_set:Nn \l_@@_geo_a_fp { ( #4 - #1 ) - ( #5 - #2 ) }
-  \fp_set:Nn \l_@@_geo_b_fp { 0.001 * ( abs ( #4 - #1 ) + abs ( #5 - #2 ) ) }
-  \fp_compare:nNnTF { \l_@@_geo_a_fp } < { - \l_@@_geo_b_fp }
+  \fp_set:Nn \l_@@_port_run_fp { ( #4 - #1 ) - ( #5 - #2 ) }
+  \fp_set:Nn \l_@@_port_level_fp { 0.001 * ( abs ( #4 - #1 ) + abs ( #5 - #2 ) ) }
+  \fp_compare:nNnTF { \l_@@_port_run_fp } < { - \l_@@_port_level_fp }
     { \bool_set_true:N \l_@@_port_flip_bool }
     {
-      \fp_compare:nNnF { \l_@@_geo_a_fp } > { \l_@@_geo_b_fp }
+      \fp_compare:nNnF { \l_@@_port_run_fp } > { \l_@@_port_level_fp }
         { \@@_port_tie:n { #7 } }
     }
 }
@@ -3598,8 +3599,9 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_wire_end:nNNNN,\@@_wire_end_side:NNN}
+% \begin{macro}{\@@_wire_end:nNNN,\@@_wire_end_side:NN}
 %   Finds the node and anchor of an end of a to path; the anchor is empty for a bare node.
+%   An end that is wrong sets \cs{l_@@_wire_drawn_bool} false.
 %   \TikZ\ gives an end in one of two forms:
 %   \begin{itemize}
 %     \item \emph{A point.}
@@ -3624,7 +3626,6 @@
 %     \item end, as \TikZ\ gives it
 %     \item token list variable to store the node
 %     \item token list variable to store the anchor
-%     \item boolean variable, set true if the end is fine
 %     \item boolean, true if \TikZ\ has already resolved the end
 %   \end{arguments}
 %    \begin{macrocode}
@@ -3643,9 +3644,8 @@
 \bool_new:N \l_@@_end_missing_bool
 \bool_new:N \l_@@_end_resolved_bool
 \regex_const:Nn \c_@@_coordinate_regex { [,:] }
-\cs_new_protected:Nn \@@_wire_end:nNNNN {
-  \bool_set_false:N #4
-  \bool_set_eq:NN \l_@@_end_resolved_bool #5
+\cs_new_protected:Nn \@@_wire_end:nNNN {
+  \bool_set_eq:NN \l_@@_end_resolved_bool #4
   \@@_if_point:nTF { #1 }
     {
       \bool_set_true:N \l_@@_end_resolved_bool
@@ -3657,16 +3657,19 @@
       \tl_set:Ne #3 { #3 }
     }
   \tl_if_empty:NTF #2
-    { \msg_error:nnn { string-diagrams } { end-not-anchor } { #1 } }
+    {
+      \bool_set_false:N \l_@@_wire_drawn_bool
+      \msg_error:nnn { string-diagrams } { end-not-anchor } { #1 }
+    }
     {
       \cs_if_exist:cTF { pgf@sh@ns@ #2 }
         {
-          \tl_if_empty:NTF #3
-            { \bool_set_true:N #4 }
+          \tl_if_empty:NF #3
             {
               \@@_if_anchor:VVTF #2 #3
-                { \@@_wire_end_side:NNN #2 #3 #4 }
+                { \@@_wire_end_side:NN #2 #3 }
                 {
+                  \bool_set_false:N \l_@@_wire_drawn_bool
                   \bool_if:NF \l_@@_end_resolved_bool
                     {
                       \@@_no_anchor:VV #2 #3
@@ -3676,6 +3679,7 @@
             }
         }
         {
+          \bool_set_false:N \l_@@_wire_drawn_bool
           \bool_if:NF \l_@@_end_resolved_bool
             {
               \regex_match:NnTF \c_@@_coordinate_regex { #1 }
@@ -3689,26 +3693,26 @@
     }
 }
 \tl_new:N \l_@@_border_angle_tl
-\cs_new_protected:Nn \@@_wire_end_side:NNN {
+\cs_new_protected:Nn \@@_wire_end_side:NN {
   \@@_outline_angle:NVV \l_@@_border_angle_tl #1 #2
-  \tl_if_empty:NTF \l_@@_border_angle_tl
-    { \msg_error:nnVV { string-diagrams } { end-off-border } #1 #2 }
-    { \bool_set_true:N #3 }
+  \tl_if_empty:NT \l_@@_border_angle_tl
+    {
+      \bool_set_false:N \l_@@_wire_drawn_bool
+      \msg_error:nnVV { string-diagrams } { end-off-border } #1 #2
+    }
 }
-\cs_generate_variant:Nn \@@_wire_end:nNNNN { V }
+\cs_generate_variant:Nn \@@_wire_end:nNNN { V }
 \cs_generate_variant:Nn \@@_anchor_to_angle:Nn { NV , Ne }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_start_node_tl,\l_@@_start_anchor_tl,\l_@@_end_node_tl,\l_@@_end_anchor_tl,\l_@@_start_ok_bool,\l_@@_end_ok_bool,\l_@@_start_x_dim,\l_@@_start_y_dim,\l_@@_end_x_dim,\l_@@_end_y_dim,\l_@@_start_in_bool,\l_@@_end_in_bool}
-%   Scratch variables for \cmd{\@@_wire:}: the two ends of a wire, whether each is fine, their points, and whether each faces inwards.
+% \begin{variable}{\l_@@_start_node_tl,\l_@@_start_anchor_tl,\l_@@_end_node_tl,\l_@@_end_anchor_tl,\l_@@_start_x_dim,\l_@@_start_y_dim,\l_@@_end_x_dim,\l_@@_end_y_dim,\l_@@_start_in_bool,\l_@@_end_in_bool}
+%   Scratch variables for \cmd{\@@_wire:}: the two ends of a wire, their points, and whether each faces inwards.
 %    \begin{macrocode}
 \tl_new:N \l_@@_start_node_tl
 \tl_new:N \l_@@_start_anchor_tl
 \tl_new:N \l_@@_end_node_tl
 \tl_new:N \l_@@_end_anchor_tl
-\bool_new:N \l_@@_start_ok_bool
-\bool_new:N \l_@@_end_ok_bool
 \dim_new:N \l_@@_start_x_dim
 \dim_new:N \l_@@_start_y_dim
 \dim_new:N \l_@@_end_x_dim
@@ -3811,7 +3815,7 @@
 %
 % \begin{macro}[TF]{\@@_if_rectangle:n}
 %   Tests whether a node is a box or a rectangle that neither it nor the picture rotates, mirrors or scales unevenly (see \cmd{\@@_if_plain:n}): then its box is its outline.
-%   It reads the center of the node from \cs{l_@@_cx_dim} and \cs{l_@@_cy_dim}.
+%   It reads the center of the node that \cmd{\@@_set_center:n} set.
 %    \begin{macrocode}
 \prg_new_protected_conditional:Nnn \@@_if_rectangle:n { TF }
   {
@@ -3842,9 +3846,7 @@
 %   \end{arguments}
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_holds:nnN {
-  \pgfpointanchor { \tl_use:c { l_@@_#1_node_tl } } { center }
-  \dim_set:Nn \l_@@_cx_dim { \pgf@x }
-  \dim_set:Nn \l_@@_cy_dim { \pgf@y }
+  \@@_set_center:v { l_@@_#1_node_tl }
   \@@_if_rectangle:vTF { l_@@_#1_node_tl }
     { \bool_set:Nn #3 { \@@_if_box_within_p:nn { #2 } { #1 } } }
     {
@@ -3945,7 +3947,7 @@
                 {
                   \msg_error:nnVV { string-diagrams } { bare-overlap }
                     \l_@@_start_node_tl \l_@@_end_node_tl
-                  \bool_set_false:N \l_@@_start_ok_bool
+                  \bool_set_false:N \l_@@_wire_drawn_bool
                 }
             }
         }
@@ -4010,7 +4012,7 @@
     }
     {
       \msg_error:nnvnV { string-diagrams } { bare-many-ports } { l_@@_#1_node_tl } { #2 } \l_@@_ports_int
-      \bool_set_false:c { l_@@_#1_ok_bool }
+      \bool_set_false:N \l_@@_wire_drawn_bool
     }
 }
 \cs_generate_variant:Nn \@@_side_anchor:nn { nV , ne }
@@ -4082,7 +4084,7 @@
       \msg_error:nnVVVV { string-diagrams } { #1 }
         \l_@@_start_node_tl \l_@@_end_node_tl \l_@@_end_node_tl \l_@@_start_node_tl
     }
-  \bool_set_false:N \l_@@_start_ok_bool
+  \bool_set_false:N \l_@@_wire_drawn_bool
 }
 \cs_new_protected:Nn \@@_snap: {
   \int_compare:nNnF { \int_mod:nn { \l_@@_dir_int + 720 } { 90 } } = { 0 }
@@ -4112,7 +4114,7 @@
       \str_if_eq:VVTF \l_@@_start_node_tl \l_@@_end_node_tl
         {
           \msg_error:nnV { string-diagrams } { bare-self-no-direction } \l_@@_start_node_tl
-          \bool_set_false:N \l_@@_start_ok_bool
+          \bool_set_false:N \l_@@_wire_drawn_bool
         }
         {
           \bool_if:nTF { \l_@@_start_in_bool || \l_@@_end_in_bool }
@@ -4184,7 +4186,7 @@
       \tl_if_empty:NTF \l_@@_end_anchor_tl
         {
           \@@_both_bare_direction:
-          \bool_if:NT \l_@@_start_ok_bool
+          \bool_if:NT \l_@@_wire_drawn_bool
             { \@@_travel_anchor:n { start } \@@_travel_anchor:n { end } }
         }
         { \@@_infer_anchor:nn { start } { end } }
@@ -4205,7 +4207,7 @@
     {
       \int_set:Nn \l_@@_dir_int { \use:c { l_@@_#2_angle_tl } \@@_half_turn:n { #2 } }
       \@@_snap:
-      \bool_if:NT \l_@@_start_ok_bool { \@@_travel_anchor:n { #1 } }
+      \bool_if:NT \l_@@_wire_drawn_bool { \@@_travel_anchor:n { #1 } }
     }
     {
       \bool_if:NTF \l_@@_facing_angle_bool
@@ -4251,7 +4253,7 @@
 % \end{macro}
 %
 % \begin{variable}{\l_@@_wire_bool,\l_@@_wire_drawn_bool,\l_@@_start_moved_bool,\l_@@_given_target_tl,\l_@@_wire_anchors_int,\s_@@_auto}
-%   Scratch variables for the \texttt{wire} key: whether the to path at hand is a wire, whether it is drawn, whether its start moves, its target as \TikZ\ gave it, and the count of recorded anchors as the wire begins; and the scan mark that stands for the angles the key computes.
+%   Scratch variables for the \texttt{wire} key: whether the to path at hand is a wire, whether it is drawn, which any error in it sets false, whether its start moves, its target as \TikZ\ gave it, and the count of recorded anchors as the wire begins; and the scan mark that stands for the angles the key computes.
 %    \begin{macrocode}
 \bool_new:N \l_@@_wire_bool
 \bool_new:N \l_@@_wire_drawn_bool
@@ -4299,17 +4301,15 @@
 \cs_new_protected:Nn \@@_wire: {
   \int_set_eq:NN \l_@@_wire_anchors_int \g_@@_anchors_int
   \prop_clear:N \l_@@_angles_prop
+  \bool_set_true:N \l_@@_wire_drawn_bool
   \bool_set_false:N \l_@@_end_missing_bool
   \bool_set_false:N \l_@@_start_moved_bool
   \tl_set_eq:NN \l_@@_given_target_tl \tikztotarget
-  \@@_wire_end:VNNNN \tikztostart
-    \l_@@_start_node_tl \l_@@_start_anchor_tl \l_@@_start_ok_bool \c_true_bool
-  \@@_wire_end:VNNNN \tikztotarget
-    \l_@@_end_node_tl \l_@@_end_anchor_tl \l_@@_end_ok_bool \c_false_bool
-  \bool_lazy_and:nnT { \l_@@_start_ok_bool } { \l_@@_end_ok_bool } { \@@_wire_ends: }
-  \bool_lazy_and:nnTF { \l_@@_start_ok_bool } { \l_@@_end_ok_bool }
+  \@@_wire_end:VNNN \tikztostart \l_@@_start_node_tl \l_@@_start_anchor_tl \c_true_bool
+  \@@_wire_end:VNNN \tikztotarget \l_@@_end_node_tl \l_@@_end_anchor_tl \c_false_bool
+  \bool_if:NT \l_@@_wire_drawn_bool { \@@_wire_ends: }
+  \bool_if:NTF \l_@@_wire_drawn_bool
     {
-      \bool_set_true:N \l_@@_wire_drawn_bool
       \tl_set_eq:NN \tikztotarget \l_@@_target_tl
       \str_if_eq:eeT { \exp_not:o { \tikz@to@out } } { \exp_not:N \s_@@_auto }
         { \cs_set:Npe \tikz@to@out { \tl_use:N \l_@@_start_angle_tl } }
@@ -4319,7 +4319,6 @@
         { \tl_set_eq:NN \tikztostart \l_@@_source_tl }
     }
     {
-      \bool_set_false:N \l_@@_wire_drawn_bool
       \cs_set:Npn \tikz@to@out { 0 }
       \cs_set:Npn \tikz@to@in { 180 }
       \tl_set:Nn \tikztostart { 0pt , 0pt }
@@ -4335,7 +4334,7 @@
   \@@_faces_inwards:
   \bool_set:Nn \l_@@_start_moved_bool { \tl_if_empty_p:N \l_@@_start_anchor_tl }
   \bool_lazy_and:nnT
-    { \l_@@_start_ok_bool }
+    { \l_@@_wire_drawn_bool }
     { \tl_if_empty_p:N \l_@@_start_anchor_tl || \tl_if_empty_p:N \l_@@_end_anchor_tl }
     {
       \@@_frame_angle:NVV \l_@@_start_angle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
@@ -4344,7 +4343,7 @@
     }
   \@@_outline_angle:NVV \l_@@_start_angle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
   \@@_outline_angle:NVV \l_@@_end_angle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
-  \bool_lazy_and:nnT { \l_@@_start_ok_bool } { \l_@@_end_ok_bool }
+  \bool_if:NT \l_@@_wire_drawn_bool
     {
       \bool_if:NT \l_@@_start_in_bool
         { \tl_set:Ne \l_@@_start_angle_tl { \int_eval:n { \l_@@_start_angle_tl - 180 } } }

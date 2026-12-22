@@ -294,4 +294,12 @@
   \SIDE{w4}{shape center}
 }
 
+% NOTE: the corners run counterclockwise from the direction 0, so the two at the right end of this node, on either side of that direction, are the first and the last.
+\TEST{two corners within 0.6pt of each other are one, also across the direction 0}{
+  \PICTURE{
+    \node[draw, inner sep=0pt, outer sep=0pt, minimum width=20pt, minimum height=0.3pt] (w5) {};
+    \CORNERS{w5}
+  }
+}
+
 \END

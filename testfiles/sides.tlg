@@ -388,3 +388,12 @@ TEST 18: an anchor inside a shape, away from its center, names no side
 ============================================================
 w4.shape center -> -3
 ============================================================
+============================================================
+TEST 19: two corners within 0.6pt of each other are one, also across the direction 0
+============================================================
+w5 (rectangle): 2 corners
+  corner 1: (10,0.15) at 0.9
+  corner 2: (-10,0.15) at 179.1
+  side 1: straight
+  side 2: straight
+============================================================
