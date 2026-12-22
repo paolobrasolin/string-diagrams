@@ -1031,6 +1031,14 @@
 %
 % \subsection{Changes from earlier versions}
 %
+% Version 0.7.0 changes some behaviors of 0.6.0:
+% \begin{itemize}
+%   \item Under \texttt{transform shape}, a boundary rotates, mirrors and scales with its picture, as other nodes do, and so do its margins. It stayed upright, so loose ends could run through the boxes.
+%   \item An end without anchor reads the other end by the name of its anchor: on a rotated or mirrored node, \texttt{f.north.1 = g} reaches the south side of \texttt{g}, as on an upright node. It took the side that faced the way the anchor was drawn.
+%   \item Without a flow, a wire that leaves at a slant aims at the opposite corner or angle: \texttt{f.north east = g} reaches \texttt{g.south west}, not the side along the axis that separates the nodes more.
+%   \item Without a flow, a wire between a node and one that holds it is an error when both its ends are bare, as \texttt{@ = f}, or when it leaves at a slant, as \texttt{f.north east = @}. Give an end an anchor, or set a flow.
+% \end{itemize}
+%
 % Version 0.6.0 changes some behaviors of 0.5.0:
 % \begin{itemize}
 %   \item The \texttt{box} key takes no counts of ports, and the \texttt{box ports} keys are gone: open ports with the \texttt{ports} key, on the sides that have them. Write \texttt{box, ports=\{north=1, south=1\}} for \texttt{box=1/0/1/0}, and \texttt{ports=\{north=1, south=1\}} on a boundary, or leave the counts out where calls of \cmd\wires\ give them. A value of \texttt{box}, or a \texttt{box ports} key, is an error that says what to write.
