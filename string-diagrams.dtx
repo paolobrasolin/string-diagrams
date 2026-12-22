@@ -1491,43 +1491,53 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_angle_int}
-%   Scratch variable for \cmd{\@@_anchor_to_angle:Nn}.
+% \begin{macro}[EXP]{\@@_compass_angle:n,\@@_compass:n}
+%   The compass: the angles of the four sides and the four corners, in degrees.
+%   \cmd{\@@_compass_angle:n} expands to the angle of a name, from $-135$ to 180, and to nothing for any other name.
+%   \cmd{\@@_compass:n} expands to the name of an angle, an integer expression from $-720$ up, and to nothing for an angle that isn't a multiple of 45.
+%   So the side or corner opposite a direction is the name of the direction plus 180.
 %    \begin{macrocode}
-\int_new:N \l_@@_angle_int
+\cs_new:Nn \@@_compass_angle:n
+  {
+    \str_case:nn { #1 }
+      {
+        { east } { 0 } { north~east } { 45 } { north } { 90 } { north~west } { 135 }
+        { west } { 180 } { south~west } { -135 } { south } { -90 } { south~east } { -45 }
+      }
+  }
+\cs_generate_variant:Nn \@@_compass_angle:n { V , e }
+\cs_new:Nn \@@_compass:n
+  {
+    \int_case:nn { \int_mod:nn { #1 + 720 } { 360 } }
+      {
+        { 0 } { east } { 45 } { north~east } { 90 } { north } { 135 } { north~west }
+        { 180 } { west } { 225 } { south~west } { 270 } { south } { 315 } { south~east }
+      }
+  }
 %    \end{macrocode}
-% \end{variable}
+% \end{macro}
 %
 % \begin{macro}{\@@_anchor_to_angle:Nn,\@@_anchor_angle:n}
 %   Calculates the angle of an anchor from its name: sides and their ports point straight out, and corners diagonally; other anchors have no angle, and leave the variable empty.
 %   Wires take their angles from the border of their nodes (see \cmd{\@@_outline_angle:Nnn}), and from the name only on a node without a border, as a coordinate.
 %   The name still tells sides apart: for loose ends that reach a side of a boundary, for labels at ports, and for the sides of bare ends.
-%   The angle depends only on the name, and regular expressions are slow to match, so \cmd{\@@_anchor_angle:n} finds it once for each name, and keeps it in a constant.
+%   The angle depends only on the name, and regular expressions are slow to match, so \cmd{\@@_anchor_angle:n} finds it once for each name, from the side or corner that the name begins with, and keeps it in a constant.
 %   \begin{arguments}
 %     \item token list variable
 %     \item anchor
 %   \end{arguments}
 %    \begin{macrocode}
+\regex_const:Nn \c_@@_compass_regex { \A (?: (?:north|south) \  (?:east|west) | north | south | east | west ) \b }
+\seq_new:N \l_@@_compass_seq
 \cs_new_protected:Nn \@@_anchor_to_angle:Nn {
   \tl_if_exist:cF { c_@@_angle_ \tl_to_str:n { #2 } _tl }
     { \@@_anchor_angle:n { #2 } }
   \tl_set_eq:Nc #1 { c_@@_angle_ \tl_to_str:n { #2 } _tl }
 }
 \cs_new_protected:Nn \@@_anchor_angle:n {
-  \regex_match_case:nnTF
-    {
-      { \A north \  east \b } { \int_set:Nn \l_@@_angle_int {   45 } }
-      { \A north \  west \b } { \int_set:Nn \l_@@_angle_int {  135 } }
-      { \A south \  east \b } { \int_set:Nn \l_@@_angle_int {  -45 } }
-      { \A south \  west \b } { \int_set:Nn \l_@@_angle_int { -135 } }
-      { \A north \b } { \int_set:Nn \l_@@_angle_int {  90 } }
-      { \A east  \b } { \int_set:Nn \l_@@_angle_int {   0 } }
-      { \A south \b } { \int_set:Nn \l_@@_angle_int { -90 } }
-      { \A west  \b } { \int_set:Nn \l_@@_angle_int { 180 } }
-    }
-    { #1 }
-    { \tl_const:ce { c_@@_angle_ \tl_to_str:n { #1 } _tl } { \int_use:N \l_@@_angle_int } }
-    { \tl_const:cn { c_@@_angle_ \tl_to_str:n { #1 } _tl } { } }
+  \regex_extract_once:NnN \c_@@_compass_regex { #1 } \l_@@_compass_seq
+  \tl_const:ce { c_@@_angle_ \tl_to_str:n { #1 } _tl }
+    { \@@_compass_angle:e { \seq_item:Nn \l_@@_compass_seq { 1 } } }
 }
 %    \end{macrocode}
 % \end{macro}
@@ -3984,18 +3994,9 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_side_of:n,\@@_opposite:n,\@@_side_anchor:NNnn}
-%   Turn directions into sides and sides into anchors.
-%   \cmd{\@@_side_of:n} expands to the side a direction, a multiple of 90 degrees, points to, and \cmd{\@@_opposite:n} to the side opposite a side.
-%   \cmd{\@@_side_anchor:NNnn} gives the anchor of a bare end on a side: the side without ports, its only port, and an error asking which if it has more, which leaves the anchor empty and stops the wire.
+% \begin{macro}{\@@_side_anchor:NNnn}
+%   Gives the anchor of a bare end on a side: the side without ports, its only port, and an error asking which if it has more, which leaves the anchor empty and stops the wire.
 %    \begin{macrocode}
-\cs_new:Nn \@@_side_of:n
-  {
-    \int_case:nn { \int_mod:nn { #1 + 720 } { 360 } }
-      { { 0 } { east } { 90 } { north } { 180 } { west } { 270 } { south } }
-  }
-\cs_new:Nn \@@_opposite:n
-  { \str_case:nn { #1 } { { north } { south } { south } { north } { east } { west } { west } { east } } }
 \msg_new:nnn { string-diagrams } { bare-many-ports }
   {
     Wire~end~`#1'~has~no~anchor,~and~its~#2~side~has~#3~ports,~so~the~wire~is~not~drawn:~
@@ -4141,10 +4142,7 @@
             }
         }
     }
-    {
-      \int_set:Nn \l_@@_dir_int
-        { \str_case:Vn \l_@@_flow_tl { { east } { 0 } { north } { 90 } { west } { 180 } { south } { 270 } } }
-    }
+    { \int_set:Nn \l_@@_dir_int { \@@_compass_angle:V \l_@@_flow_tl } }
 }
 \cs_generate_variant:Nn \msg_error:nnnnnn { nnVVVV }
 \tl_new:N \l_@@_given_tl
@@ -4250,23 +4248,20 @@
     {
       \tl_if_empty:NT \l_@@_start_anchor_tl
         {
-          \tl_set:Ne \l_@@_side_tl { \@@_side_of:n { \l_@@_dir_int } }
-          \bool_if:NT \l_@@_start_in_bool
-            { \tl_set:Ne \l_@@_side_tl { \@@_opposite:V \l_@@_side_tl } }
+          \tl_set:Ne \l_@@_side_tl
+            { \@@_compass:n { \l_@@_dir_int \bool_if:NT \l_@@_start_in_bool { + 180 } } }
           \@@_side_anchor:NNVV \l_@@_start_anchor_tl \l_@@_start_ok_bool
             \l_@@_start_node_tl \l_@@_side_tl
         }
       \tl_if_empty:NT \l_@@_end_anchor_tl
         {
-          \tl_set:Ne \l_@@_side_tl { \@@_side_of:n { \l_@@_dir_int } }
-          \bool_if:NF \l_@@_end_in_bool
-            { \tl_set:Ne \l_@@_side_tl { \@@_opposite:V \l_@@_side_tl } }
+          \tl_set:Ne \l_@@_side_tl
+            { \@@_compass:n { \l_@@_dir_int \bool_if:NF \l_@@_end_in_bool { + 180 } } }
           \@@_side_anchor:NNVV \l_@@_end_anchor_tl \l_@@_end_ok_bool
             \l_@@_end_node_tl \l_@@_side_tl
         }
     }
 }
-\cs_generate_variant:Nn \@@_opposite:n { V }
 \cs_generate_variant:Nn \@@_side_anchor:NNnn { NNVV }
 \cs_generate_variant:Nn \str_case:nn { V }
 %    \end{macrocode}
@@ -4460,18 +4455,9 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_compass:n,\@@_side_turn:nn}
-%   \cmd{\@@_compass:n} expands to the compass anchor of a direction, in degrees, a multiple of 45.
-%   \cmd{\@@_side_turn:nn} expands to its first argument for a label to the left of a path, and to its second for one to the right, as \texttt{swap} sets.
+% \begin{macro}{\@@_side_turn:nn}
+%   Expands to its first argument for a label to the left of a path, and to its second for one to the right, as \texttt{swap} sets.
 %    \begin{macrocode}
-\cs_new:Nn \@@_compass:n
-  {
-    \int_case:nn { \int_mod:nn { #1 + 720 } { 360 } }
-      {
-        { 0 } { east } { 45 } { north~east } { 90 } { north } { 135 } { north~west }
-        { 180 } { west } { 225 } { south~west } { 270 } { south } { 315 } { south~east }
-      }
-  }
 \cs_new:Nn \@@_side_turn:nn
   { \str_if_eq:VnTF \tikz@auto@anchor@direction { left } { #1 } { #2 } }
 %    \end{macrocode}
