@@ -2977,11 +2977,11 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_oangle_tl,\l_@@_iangle_tl,\l_@@_source_tl,\l_@@_target_tl}
+% \begin{variable}{\l_@@_start_angle_tl,\l_@@_end_angle_tl,\l_@@_source_tl,\l_@@_target_tl}
 %   Initialize scratch variables required by \cmd{\@@_wire:}.
 %    \begin{macrocode}
-\tl_new:N \l_@@_oangle_tl
-\tl_new:N \l_@@_iangle_tl
+\tl_new:N \l_@@_start_angle_tl
+\tl_new:N \l_@@_end_angle_tl
 \tl_new:N \l_@@_source_tl
 \tl_new:N \l_@@_target_tl
 %    \end{macrocode}
@@ -3688,10 +3688,10 @@
         }
     }
 }
-\tl_new:N \l_@@_end_angle_tl
+\tl_new:N \l_@@_border_angle_tl
 \cs_new_protected:Nn \@@_wire_end_side:NNN {
-  \@@_outline_angle:NVV \l_@@_end_angle_tl #1 #2
-  \tl_if_empty:NTF \l_@@_end_angle_tl
+  \@@_outline_angle:NVV \l_@@_border_angle_tl #1 #2
+  \tl_if_empty:NTF \l_@@_border_angle_tl
     { \msg_error:nnVV { string-diagrams } { end-off-border } #1 #2 }
     { \bool_set_true:N #3 }
 }
@@ -3986,35 +3986,36 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_dir_int,\l_@@_side_tl}
-%   Scratch variables for the inference of anchors: the direction of travel of a wire, in degrees, and a side.
+% \begin{variable}{\l_@@_dir_int}
+%   Scratch variable for the inference of anchors: the direction of travel of a wire, in degrees.
 %    \begin{macrocode}
 \int_new:N \l_@@_dir_int
-\tl_new:N \l_@@_side_tl
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_side_anchor:NNnn}
-%   Gives the anchor of a bare end on a side: the side without ports, its only port, and an error asking which if it has more, which leaves the anchor empty and stops the wire.
+% \begin{macro}{\@@_side_anchor:nn}
+%   Gives a bare end, \texttt{start} or \texttt{end}, its anchor on a side: the side without ports, its only port, and an error asking which if it has more, which leaves the anchor empty and stops the wire.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { bare-many-ports }
   {
     Wire~end~`#1'~has~no~anchor,~and~its~#2~side~has~#3~ports,~so~the~wire~is~not~drawn:~
     name~one,~as~in~#1.#2.1.
   }
-\cs_new_protected:Nn \@@_side_anchor:NNnn {
-  \@@_side_ports:nnN { #3 } { #4 } \l_@@_ports_int
+\cs_new_protected:Nn \@@_side_anchor:nn {
+  \@@_side_ports:vnN { l_@@_#1_node_tl } { #2 } \l_@@_ports_int
   \int_case:nnF { \l_@@_ports_int }
     {
-      { 0 } { \tl_set:Nn #1 { #4 } }
-      { 1 } { \tl_set:Nn #1 { #4.1 } }
+      { 0 } { \tl_set:cn { l_@@_#1_anchor_tl } { #2 } }
+      { 1 } { \tl_set:cn { l_@@_#1_anchor_tl } { #2.1 } }
     }
     {
-      \msg_error:nnnnV { string-diagrams } { bare-many-ports } { #3 } { #4 } \l_@@_ports_int
-      \bool_set_false:N #2
+      \msg_error:nnvnV { string-diagrams } { bare-many-ports } { l_@@_#1_node_tl } { #2 } \l_@@_ports_int
+      \bool_set_false:c { l_@@_#1_ok_bool }
     }
 }
-\cs_generate_variant:Nn \msg_error:nnnnn { nnnnV }
+\cs_generate_variant:Nn \@@_side_anchor:nn { nV , ne }
+\cs_generate_variant:Nn \@@_side_ports:nnN { v }
+\cs_generate_variant:Nn \msg_error:nnnnn { nnvnV }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -4034,7 +4035,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_snap:,\@@_both_bare_direction:,\@@_infer_anchors:,\@@_infer_direction:,\@@_facing:n,\@@_facing_slanted:Nn}
+% \begin{macro}{\@@_holder_error:n,\@@_snap:,\@@_both_bare_direction:,\@@_facing:n,\@@_half_turn:n,\@@_travel_anchor:n,\@@_infer_anchors:,\@@_infer_anchor:nn}
 %   Infer the anchors of bare ends, from the first of these that applies:
 %   \begin{enumerate}
 %     \item the wire leaves the anchored end along an axis, square to a side: the opposite side, or the same side when one node holds the other;
@@ -4045,13 +4046,16 @@
 %   A wire that leaves along an axis keeps it, a flow sets one, and a corner or an angle only names a point.
 %   Steps 1 and 3 read the anchored end in the frame of its node, from the angle that \cmd{\@@_wire_ends:} sets with \cmd{\@@_frame_angle:Nnn}: so they follow its name, as step 2 follows the name of the flow, and rotating or mirroring a node doesn't change the anchors of the bare ends across from it.
 %   Step 4, and the snap of a slanted direction to an axis, read the positions of the ends in the frame of the picture.
-%   Between a node and one that holds it, the positions give no direction, and a corner of the holder would join the loose ends that reach it: so without a flow, a wire there that leaves at a slant is an error, as one with both ends bare is.
-%   \cmd{\@@_facing_slanted:Nn} tries step 3 when the angle at the anchored end is slanted, and \cmd{\@@_facing:n} finds the opposite, if there is one, in \cs{l_@@_facing_tl}: a port counts as its side, as a port on the \texttt{north east} side of a diamond; an angle is never a port, so a bare end takes it as it is, and a corner takes the port of its side, if it names a side that has one.
-%   Otherwise the bare ends follow from the direction the wire travels in, as \cmd{\@@_infer_direction:} finds it.
+%   Between a node and one that holds it, the positions give no direction, and a corner of the holder would join the loose ends that reach it: so without a flow, a wire there that leaves at a slant is an error, as one with both ends bare is; \cmd{\@@_holder_error:n} raises it, and names the node that holds the other.
+%   \cmd{\@@_infer_anchor:nn} infers the anchor of one bare end, \texttt{start} or \texttt{end}, from the other end, which has one.
+%   It tries step 3 when the angle at the anchored end is slanted, and \cmd{\@@_facing:n} finds the opposite, if there is one, in \cs{l_@@_facing_tl}: a port counts as its side, as a port on the \texttt{north east} side of a diamond; an angle is never a port, so a bare end takes it as it is, and a corner takes the port of its side, if it names a side that has one.
+%   Otherwise the bare ends follow from the direction the wire travels in.
 %   With one end anchored, the wire travels as it leaves that end, or as it enters it; a side gives an axis, and a slanted direction, as from the \texttt{apex} of a triangle, or from a corner with a flow, is snapped to the axis of the flow, if set, else to the axis that separates the two ends more.
 %   With both ends bare, it travels along the flow, if set, else along the axis that separates the centers of the two nodes more.
 %   Without a flow, a wire from a node to itself is an error, and so is a wire between a node and one that holds it: such a wire runs from the inner node out to the border, not between the centers, so they give it no direction.
 %   Then a bare start is the side the wire leaves through, and a bare target the side it enters through; an end that faces inwards uses the opposite side, so that a wire from a node around the other starts behind it, and a wire to that node ends ahead of it.
+%   \cmd{\@@_travel_anchor:n} gives a bare end that side.
+%   \cmd{\@@_half_turn:n} expands to the turn between the direction of travel and the one that points out of the node at an end, the same both ways: nothing at a start and 180 degrees at a target, and the reverse for an end that faces inwards.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { bare-holder }
   {
@@ -4068,6 +4072,18 @@
     Wire~from~`#1'~to~`#2'~leaves~at~a~slant,~and~`#3'~holds~`#4',~
     so~it~is~not~drawn:~give~the~other~end~an~anchor,~or~set~a~wire~flow.
   }
+\cs_new_protected:Nn \@@_holder_error:n {
+  \bool_if:NTF \l_@@_start_in_bool
+    {
+      \msg_error:nnVVVV { string-diagrams } { #1 }
+        \l_@@_start_node_tl \l_@@_end_node_tl \l_@@_start_node_tl \l_@@_end_node_tl
+    }
+    {
+      \msg_error:nnVVVV { string-diagrams } { #1 }
+        \l_@@_start_node_tl \l_@@_end_node_tl \l_@@_end_node_tl \l_@@_start_node_tl
+    }
+  \bool_set_false:N \l_@@_start_ok_bool
+}
 \cs_new_protected:Nn \@@_snap: {
   \int_compare:nNnF { \int_mod:nn { \l_@@_dir_int + 720 } { 90 } } = { 0 }
     {
@@ -4078,20 +4094,7 @@
           && ! \str_if_eq_p:VV
             \l_@@_start_node_tl \l_@@_end_node_tl
         }
-        {
-          \bool_if:NTF \l_@@_start_in_bool
-            {
-              \msg_error:nnVVVV { string-diagrams } { slanted-holder }
-                \l_@@_start_node_tl \l_@@_end_node_tl
-                \l_@@_start_node_tl \l_@@_end_node_tl
-            }
-            {
-              \msg_error:nnVVVV { string-diagrams } { slanted-holder }
-                \l_@@_start_node_tl \l_@@_end_node_tl
-                \l_@@_end_node_tl \l_@@_start_node_tl
-            }
-          \bool_set_false:N \l_@@_start_ok_bool
-        }
+        { \@@_holder_error:n { slanted-holder } }
       \bool_if:nTF
         {
           \tl_if_empty_p:N \l_@@_flow_tl
@@ -4113,20 +4116,7 @@
         }
         {
           \bool_if:nTF { \l_@@_start_in_bool || \l_@@_end_in_bool }
-            {
-              \bool_if:NTF \l_@@_start_in_bool
-                {
-                  \msg_error:nnVVVV { string-diagrams } { bare-holder }
-                    \l_@@_start_node_tl \l_@@_end_node_tl
-                    \l_@@_start_node_tl \l_@@_end_node_tl
-                }
-                {
-                  \msg_error:nnVVVV { string-diagrams } { bare-holder }
-                    \l_@@_start_node_tl \l_@@_end_node_tl
-                    \l_@@_end_node_tl \l_@@_start_node_tl
-                }
-              \bool_set_false:N \l_@@_start_ok_bool
-            }
+            { \@@_holder_error:n { bare-holder } }
             {
               \@@_if_axis_horizontal:TF
                 {
@@ -4179,90 +4169,50 @@
         }
     }
 }
-\cs_new_protected:Nn \@@_facing_slanted:Nn {
-  \tl_if_empty:NF #1
-    {
-      \int_compare:nNnF { \int_mod:nn { #1 + 720 } { 90 } } = { 0 }
-        { \@@_facing:n { #2 } }
-    }
-}
-\cs_generate_variant:Nn \@@_facing_slanted:Nn { NV }
+\cs_generate_variant:Nn \@@_facing:n { v }
+\cs_new:Nn \@@_half_turn:n
+  {
+    \str_if_eq:nnTF { #1 } { start }
+      { \bool_if:NT \l_@@_start_in_bool { + 180 } }
+      { \bool_if:NF \l_@@_end_in_bool { + 180 } }
+  }
+\cs_new_protected:Nn \@@_travel_anchor:n
+  { \@@_side_anchor:ne { #1 } { \@@_compass:n { \l_@@_dir_int \@@_half_turn:n { #1 } } } }
 \cs_new_protected:Nn \@@_infer_anchors: {
-  \tl_clear:N \l_@@_facing_tl
-  \bool_if:nT
-    {
-      \tl_if_empty_p:N \l_@@_flow_tl
-      && ! \l_@@_start_in_bool && ! \l_@@_end_in_bool
-    }
-    {
-      \tl_if_empty:NTF \l_@@_start_anchor_tl
-        {
-          \@@_facing_slanted:NV
-            \l_@@_iangle_tl \l_@@_end_anchor_tl
-        }
-        {
-          \@@_facing_slanted:NV
-            \l_@@_oangle_tl \l_@@_start_anchor_tl
-        }
-    }
-  \tl_if_empty:NTF \l_@@_facing_tl
-    { \@@_infer_direction: }
-    {
-      \tl_if_empty:NTF \l_@@_start_anchor_tl
-        {
-          \bool_if:NTF \l_@@_facing_angle_bool
-            { \tl_set_eq:NN \l_@@_start_anchor_tl \l_@@_facing_tl }
-            {
-              \@@_side_anchor:NNVV
-                \l_@@_start_anchor_tl \l_@@_start_ok_bool
-                \l_@@_start_node_tl \l_@@_facing_tl
-            }
-        }
-        {
-          \bool_if:NTF \l_@@_facing_angle_bool
-            { \tl_set_eq:NN \l_@@_end_anchor_tl \l_@@_facing_tl }
-            {
-              \@@_side_anchor:NNVV
-                \l_@@_end_anchor_tl \l_@@_end_ok_bool
-                \l_@@_end_node_tl \l_@@_facing_tl
-            }
-        }
-    }
-}
-\cs_new_protected:Nn \@@_infer_direction: {
   \tl_if_empty:NTF \l_@@_start_anchor_tl
     {
       \tl_if_empty:NTF \l_@@_end_anchor_tl
-        { \@@_both_bare_direction: }
         {
-          \int_set:Nn \l_@@_dir_int
-            { \l_@@_iangle_tl \bool_if:NF \l_@@_end_in_bool { + 180 } }
+          \@@_both_bare_direction:
+          \bool_if:NT \l_@@_start_ok_bool
+            { \@@_travel_anchor:n { start } \@@_travel_anchor:n { end } }
         }
+        { \@@_infer_anchor:nn { start } { end } }
+    }
+    { \@@_infer_anchor:nn { end } { start } }
+}
+\cs_new_protected:Nn \@@_infer_anchor:nn {
+  \tl_clear:N \l_@@_facing_tl
+  \bool_lazy_all:nT
+    {
+      { \tl_if_empty_p:N \l_@@_flow_tl }
+      { ! \l_@@_start_in_bool }
+      { ! \l_@@_end_in_bool }
+      { ! \int_compare_p:nNn { \int_mod:nn { \use:c { l_@@_#2_angle_tl } + 720 } { 90 } } = { 0 } }
+    }
+    { \@@_facing:v { l_@@_#2_anchor_tl } }
+  \tl_if_empty:NTF \l_@@_facing_tl
+    {
+      \int_set:Nn \l_@@_dir_int { \use:c { l_@@_#2_angle_tl } \@@_half_turn:n { #2 } }
+      \@@_snap:
+      \bool_if:NT \l_@@_start_ok_bool { \@@_travel_anchor:n { #1 } }
     }
     {
-      \int_set:Nn \l_@@_dir_int
-        { \l_@@_oangle_tl \bool_if:NT \l_@@_start_in_bool { + 180 } }
-    }
-  \bool_if:NT \l_@@_start_ok_bool { \@@_snap: }
-  \bool_if:NT \l_@@_start_ok_bool
-    {
-      \tl_if_empty:NT \l_@@_start_anchor_tl
-        {
-          \tl_set:Ne \l_@@_side_tl
-            { \@@_compass:n { \l_@@_dir_int \bool_if:NT \l_@@_start_in_bool { + 180 } } }
-          \@@_side_anchor:NNVV \l_@@_start_anchor_tl \l_@@_start_ok_bool
-            \l_@@_start_node_tl \l_@@_side_tl
-        }
-      \tl_if_empty:NT \l_@@_end_anchor_tl
-        {
-          \tl_set:Ne \l_@@_side_tl
-            { \@@_compass:n { \l_@@_dir_int \bool_if:NF \l_@@_end_in_bool { + 180 } } }
-          \@@_side_anchor:NNVV \l_@@_end_anchor_tl \l_@@_end_ok_bool
-            \l_@@_end_node_tl \l_@@_side_tl
-        }
+      \bool_if:NTF \l_@@_facing_angle_bool
+        { \tl_set_eq:cN { l_@@_#1_anchor_tl } \l_@@_facing_tl }
+        { \@@_side_anchor:nV { #1 } \l_@@_facing_tl }
     }
 }
-\cs_generate_variant:Nn \@@_side_anchor:NNnn { NNVV }
 \cs_generate_variant:Nn \str_case:nn { V }
 %    \end{macrocode}
 % \end{macro}
@@ -4362,9 +4312,9 @@
       \bool_set_true:N \l_@@_wire_drawn_bool
       \tl_set_eq:NN \tikztotarget \l_@@_target_tl
       \str_if_eq:eeT { \exp_not:o { \tikz@to@out } } { \exp_not:N \s_@@_auto }
-        { \cs_set:Npe \tikz@to@out { \tl_use:N \l_@@_oangle_tl } }
+        { \cs_set:Npe \tikz@to@out { \tl_use:N \l_@@_start_angle_tl } }
       \str_if_eq:eeT { \exp_not:o { \tikz@to@in } } { \exp_not:N \s_@@_auto }
-        { \cs_set:Npe \tikz@to@in { \tl_use:N \l_@@_iangle_tl } }
+        { \cs_set:Npe \tikz@to@in { \tl_use:N \l_@@_end_angle_tl } }
       \bool_if:NT \l_@@_start_moved_bool
         { \tl_set_eq:NN \tikztostart \l_@@_source_tl }
     }
@@ -4388,18 +4338,18 @@
     { \l_@@_start_ok_bool }
     { \tl_if_empty_p:N \l_@@_start_anchor_tl || \tl_if_empty_p:N \l_@@_end_anchor_tl }
     {
-      \@@_frame_angle:NVV \l_@@_oangle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
-      \@@_frame_angle:NVV \l_@@_iangle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
+      \@@_frame_angle:NVV \l_@@_start_angle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
+      \@@_frame_angle:NVV \l_@@_end_angle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
       \@@_infer_anchors:
     }
-  \@@_outline_angle:NVV \l_@@_oangle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
-  \@@_outline_angle:NVV \l_@@_iangle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
+  \@@_outline_angle:NVV \l_@@_start_angle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
+  \@@_outline_angle:NVV \l_@@_end_angle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
   \bool_lazy_and:nnT { \l_@@_start_ok_bool } { \l_@@_end_ok_bool }
     {
       \bool_if:NT \l_@@_start_in_bool
-        { \tl_set:Ne \l_@@_oangle_tl { \int_eval:n { \l_@@_oangle_tl - 180 } } }
+        { \tl_set:Ne \l_@@_start_angle_tl { \int_eval:n { \l_@@_start_angle_tl - 180 } } }
       \bool_if:NT \l_@@_end_in_bool
-        { \tl_set:Ne \l_@@_iangle_tl { \int_eval:n { \l_@@_iangle_tl - 180 } } }
+        { \tl_set:Ne \l_@@_end_angle_tl { \int_eval:n { \l_@@_end_angle_tl - 180 } } }
       \@@_end_coordinate:NVVVVN \l_@@_source_tl
         \l_@@_start_node_tl \l_@@_start_anchor_tl
         \l_@@_end_node_tl \l_@@_end_anchor_tl \l_@@_start_in_bool
