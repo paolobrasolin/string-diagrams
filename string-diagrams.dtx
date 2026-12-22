@@ -286,7 +286,7 @@
 %       Opposite sides then run the same way, so the inputs and the outputs of a box read alike, in every flow.
 %     \item \texttt{counterclockwise} runs the ports of each side counterclockwise: on a box, from right to left on the north side, and from bottom to top on the east side.
 %   \end{itemize}
-%   The order follows the frame of the node: \texttt{rotate} turns the numbers with the node, as it turns the names of the sides.
+%   The order follows the frame of the node: \texttt{rotate} turns the numbers with the node, as it turns the names of the sides, and a mirror, as \texttt{xscale=-1}, reverses them on the page.
 %   A side that rises to the right at 45 degrees, as the north west and south east sides of a diamond, has no reading order: left to right runs up it, and top to bottom runs down it.
 %   In reading order, two ports or more on such a side are an error, and run counterclockwise.
 %   One port needs no order.
@@ -861,6 +861,28 @@
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
+% \subsection{Rotated and mirrored diagrams}
+%
+% To rotate or mirror a whole diagram, give its picture \texttt{transform shape}, with \texttt{rotate}, \texttt{xscale=-1} or \texttt{yscale=-1}, as in \TikZ.
+% Then its nodes rotate with the picture, with the names of their anchors and the numbers of their ports, and so do the boundaries.
+% So the diagram draws as the same diagram, rotated or mirrored.
+% A mirror mirrors the text of the nodes too.
+%
+% \begin{tcblisting}{example=rotated}
+%     \begin{tikzpicture}[rotate=90,
+%         transform shape, wire flow=north]
+%       \node[box] (f) at (0,0) {f};
+%       \node[box] (g) at (.4,1.4) {g};
+%       \wires{ @ = f, f = g, g = @ }
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
+% Without \texttt{transform shape}, \TikZ\ moves the nodes, but keeps them upright, so the names of their anchors stay on the page: \texttt{north} is up.
+% The package reads the names as \TikZ\ does, so \texttt{wire flow=north} still means up, while the nodes have moved.
+% So in a picture rotated by 90 degrees, or mirrored along its flow, the wires reach the wrong sides of the boxes: add \texttt{transform shape}.
+%
+% On one node, \texttt{rotate} rotates the names of its anchors and its ports with it, so its wires keep their sides: a wire from its \texttt{north} side leaves where that side now faces.
+%
 % \subsection{Tagged PDF}
 %
 % The package works in documents with the tagging of \LaTeX\ on, as with \cs{DocumentMetadata}\texttt{\{tagging=on\}}: it is tested with \LaTeX\ 2025-11-01.
@@ -937,10 +959,6 @@
 %
 % The package doesn't handle these cases well.
 % \begin{itemize}
-%   \item \emph{Rotated and mirrored pictures.}
-%     Wires leave their anchors square to the border as drawn, on rotated nodes and in rotated or mirrored pictures too, and loose ends reach the sides of the boundary as drawn.
-%     But the package reads bare ends and the \texttt{wire flow} in the frame of the picture, with the names of the anchors.
-%     So in a rotated or mirrored picture, give every end an anchor.
 %   \item \emph{Shifted ends.}
 %     An end of a \texttt{to[wire]} or an \texttt{edge[wire]} is an anchor of a node, or a node.
 %     An end that is shifted or computed, as \texttt{([yshift=1pt]f.north.1)}, is a point: the key reports it, and doesn't draw the wire.
