@@ -97,6 +97,13 @@ $=$
   \wires{ f.north east = d, d = { 120 = g, 60 = h } }
 \end{tikzpicture}
 
+%% CASE: a corner of a rotated box, which stays a corner for the bare end across from it
+\begin{tikzpicture}
+  \node[box, rotate=45] (f) at (0,0) {f};
+  \node[box] (g) at (.4,1.5) {g};
+  \wires{ f.north east = g }
+\end{tikzpicture}
+
 %% CASE: a bare loose end without a flow, an error
 %% ERROR: holds
 \begin{tikzpicture}

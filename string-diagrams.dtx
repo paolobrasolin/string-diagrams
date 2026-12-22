@@ -318,7 +318,7 @@
 %
 % \subsection{Wires}
 %
-% \begin{function}[added=2023-05-31,updated=2026-12-20]{\wires}
+% \begin{function}[added=2023-05-31,updated=2026-12-21]{\wires}
 %   \begin{syntax}
 %     \cs{wires}\oarg{\TikZ\ keys}\marg{wires}
 %   \end{syntax}
@@ -482,6 +482,9 @@
 %   \item if the wire leaves at a slant from a corner named \texttt{north east}, \texttt{north west}, \texttt{south east} or \texttt{south west}, from a port on a side so named, as on a diamond, or from an angle, the opposite corner or angle: \texttt{f.north east = g} reaches \texttt{g.south west}, and \texttt{s.60 = g} reaches \texttt{g.240}.
 %   \item else, the side that the wire crosses along the axis that separates its ends more: the centers of the two nodes, if both ends are bare.
 % \end{enumerate}
+% The package reads the other end by its name, as \TikZ\ does, and \texttt{rotate} on a node rotates the names of its anchors with it.
+% So on a rotated or mirrored node, \texttt{f.north.1 = g} still reaches the south side of \texttt{g}, and \texttt{f.north east = g} still reaches \texttt{g.south west}.
+% Only step 4 reads the positions of the nodes, in the frame of the picture.
 % A wire that leaves along an axis keeps it, a flow sets one, and a corner or an angle only names a point.
 % Between a node and one that holds it, as a loose end and its boundary, the positions give no direction, and a corner of the boundary would join the loose ends that reach it.
 % So without a flow, a wire there is an error when both its ends are bare, as \texttt{@ = f}, or when it leaves at a slant, as \texttt{f.north east = @}; so is a wire from a node to itself with both ends bare.
@@ -692,7 +695,7 @@
 %
 % \subsection{The wire key}
 %
-% \begin{function}[added=2026-11-11,updated=2026-12-20]{/tikz/wire,/tikz/every wire}
+% \begin{function}[added=2026-11-11,updated=2026-12-21]{/tikz/wire,/tikz/every wire}
 %   \begin{syntax}
 %     \cs{draw} (\meta{node}.\meta{anchor}) to[wire] (\meta{node}.\meta{anchor});
 %     \cs{path} (\meta{node}.\meta{anchor}) edge[wire] (\meta{node}.\meta{anchor});
@@ -1692,6 +1695,56 @@
               ) )
             }
         }
+    }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_frame_angle:Nnn,\@@_frame_entries:nnnnnn}
+%   Calculates the angle at which a wire leaves an anchor of a node outwards, as \cmd{\@@_outline_angle:Nnn} does, but in the frame of the node: as if neither the node nor the picture were rotated, mirrored or scaled.
+%   So it follows the name of the anchor, which \TikZ\ rotates with the node: on a rotated box, \texttt{north} gives 90.
+%   \begin{itemize}
+%     \item \emph{The same frame.}
+%       Where the node and the picture have the same transformation, as in a picture where nothing is rotated, the two angles agree.
+%       \cmd{\@@_frame_entries:nnnnnn} tells this from the transformation that pgf keeps for the node: its entries that rotate, mirror and scale are the current ones, as pgf writes them.
+%       Then the angle is the one that \cmd{\@@_outline_angle:Nnn} keeps.
+%       Entries that differ only in how they are written take the way below, which gives the same angle.
+%     \item \emph{Another frame.}
+%       Elsewhere, the transformation of the node becomes the current one, in a group.
+%       pgf then gives the anchors and the border of the node in its own frame, and the angle comes out in that frame.
+%   \end{itemize}
+%   \begin{arguments}
+%     \item token list variable
+%     \item node
+%     \item anchor, or nothing for a bare node, which gives no angle
+%   \end{arguments}
+%    \begin{macrocode}
+\tl_new:N \l_@@_frame_angle_tl
+\bool_new:N \l_@@_same_frame_bool
+\cs_new_protected:Nn \@@_frame_angle:Nnn {
+  \tl_if_empty:nTF { #3 }
+    { \tl_clear:N #1 }
+    {
+      \pgfgettransformentries
+        \l_@@_ma_tl \l_@@_mb_tl \l_@@_mc_tl \l_@@_md_tl \l_@@_mx_tl \l_@@_my_tl
+      \exp_last_unbraced:Nv \@@_frame_entries:nnnnnn { pgf@sh@nt@ #2 }
+      \bool_if:NTF \l_@@_same_frame_bool
+        { \@@_outline_angle:Nnn #1 { #2 } { #3 } }
+        {
+          \group_begin:
+            \pgfsettransform { \use:c { pgf@sh@nt@ #2 } }
+            \@@_outline_angle_compute:Nnn \l_@@_frame_angle_tl { #2 } { #3 }
+          \exp_args:NNNV \group_end:
+          \tl_set:Nn #1 \l_@@_frame_angle_tl
+        }
+    }
+}
+\cs_generate_variant:Nn \@@_frame_angle:Nnn { NVV }
+\cs_new_protected:Nn \@@_frame_entries:nnnnnn {
+  \bool_set:Nn \l_@@_same_frame_bool
+    {
+      \str_if_eq_p:ee { #1 / #2 / #3 / #4 }
+        { \l_@@_ma_tl / \l_@@_mb_tl / \l_@@_mc_tl / \l_@@_md_tl }
     }
 }
 %    \end{macrocode}
@@ -3791,6 +3844,8 @@
 %     \item the axis that separates the ends more.
 %   \end{enumerate}
 %   A wire that leaves along an axis keeps it, a flow sets one, and a corner or an angle only names a point.
+%   Steps 1 and 3 read the anchored end in the frame of its node, from the angle that \cmd{\@@_wire_ends:} sets with \cmd{\@@_frame_angle:Nnn}: so they follow its name, as step 2 follows the name of the flow, and rotating or mirroring a node doesn't change the anchors of the bare ends across from it.
+%   Step 4, and the snap of a slanted direction to an axis, read the positions of the ends in the frame of the picture.
 %   Between a node and one that holds it, the positions give no direction, and a corner of the holder would join the loose ends that reach it: so without a flow, a wire there that leaves at a slant is an error, as one with both ends bare is.
 %   \cmd{\@@_facing_slanted:Nn} tries step 3 when the angle at the anchored end is slanted, and \cmd{\@@_facing:n} finds the opposite, if there is one, in \cs{l_@@_facing_tl}: a port counts as its side, as a port on the \texttt{north east} side of a diamond; an angle is never a port, so a bare end takes it as it is, and a corner takes the port of its side, if it names a side that has one.
 %   Otherwise the bare ends follow from the direction the wire travels in, as \cmd{\@@_infer_direction:} finds it.
@@ -4076,7 +4131,7 @@
 %   \begin{itemize}
 %     \item \cmd{\@@_wire:} runs just before \TikZ\ computes the curve.
 %       It finds the two ends, raises an error for each wrong one, and sets the angles and the points of the ends.
-%     \item \cmd{\@@_wire_ends:} does the geometry of a wire whose ends are fine: it infers the anchors of bare ends, and turns round an end that faces inwards.
+%     \item \cmd{\@@_wire_ends:} does the geometry of a wire whose ends are fine: it infers the anchors of bare ends, from the angles of the other ends in the frames of their nodes (see \cmd{\@@_frame_angle:Nnn}), and turns round an end that faces inwards.
 %     \item \cmd{\@@_wire_path:} runs just after the computation.
 %       It moves the start of the path, or removes a wire that isn't drawn.
 %   \end{itemize}
@@ -4143,16 +4198,16 @@
     \l_@@_end_x_dim \l_@@_end_y_dim
   \@@_faces_inwards:
   \bool_set:Nn \l_@@_start_moved_bool { \tl_if_empty_p:N \l_@@_start_anchor_tl }
-  \@@_outline_angle:NVV \l_@@_oangle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
-  \@@_outline_angle:NVV \l_@@_iangle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
   \bool_lazy_and:nnT
     { \l_@@_start_ok_bool }
     { \tl_if_empty_p:N \l_@@_start_anchor_tl || \tl_if_empty_p:N \l_@@_end_anchor_tl }
     {
+      \@@_frame_angle:NVV \l_@@_oangle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
+      \@@_frame_angle:NVV \l_@@_iangle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
       \@@_infer_anchors:
-      \@@_outline_angle:NVV \l_@@_oangle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
-      \@@_outline_angle:NVV \l_@@_iangle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
     }
+  \@@_outline_angle:NVV \l_@@_oangle_tl \l_@@_start_node_tl \l_@@_start_anchor_tl
+  \@@_outline_angle:NVV \l_@@_iangle_tl \l_@@_end_node_tl \l_@@_end_anchor_tl
   \bool_lazy_and:nnT { \l_@@_start_ok_bool } { \l_@@_end_ok_bool }
     {
       \bool_if:NT \l_@@_start_in_bool

@@ -106,7 +106,7 @@
 % NOTE: the apex of a triangle has no opposite name, so the wire travels as it leaves the apex, turned to an axis: the flow's, else the one that separates the ends more.
 \TEST{an anchor without an opposite turns to an axis}{
   \PICTURE{
-    \node[draw, isosceles triangle, rotate=60, minimum size=40pt, inner sep=0pt] (t) at (0pt,0pt) {};
+    \node[draw, isosceles triangle, shape border uses incircle, shape border rotate=60, minimum size=40pt, inner sep=0pt] (t) at (0pt,0pt) {};
     \node[box, square] (b) at (100pt,300pt) {};
     \node[box, square] (c) at (300pt,100pt) {};
     \LOG{\wires{t.apex = b}}
@@ -319,6 +319,41 @@
     \LOG{\wires[wire flow=east]{a = b}}
     \LOG{\wires[wire flow=south]{a = b}}
     \LOG{\wires[wire flow=west]{a = b}}
+  }
+}
+
+% NOTE: steps 1 and 3 read the other end by its name, in the frame of its node, as TikZ names anchors: rotate and a mirror carry the names with the node, so they don't change the side that a bare end takes across from them.
+\TEST{a bare end across from a rotated or mirrored node follows the name of the anchor}{
+  \PICTURE{
+    \node[box, ports={north=1}, square, rotate=90] (f) at (0pt,0pt) {};
+    \node[box, square] (g) at (-100pt,300pt) {};
+    \LOG{\wires{f.north.1 = g}}
+  }
+  \TYPE{-- mirrored:}
+  \PICTURE{
+    \node[box, square, xscale=-1] (f) at (0pt,0pt) {};
+    \node[box, square] (h) at (300pt,0pt) {};
+    \LOG{\wires{f.east = h}}
+  }
+  \TYPE{-- a corner of a box rotated by 45 degrees stays a corner:}
+  \PICTURE{
+    \node[box, square, rotate=45] (f) at (0pt,0pt) {};
+    \node[box, square] (b) at (50pt,300pt) {};
+    \LOG{\wires{f.north east = b}}
+  }
+  \TYPE{-- the apex of a rotated triangle points east in its frame:}
+  \PICTURE{
+    \node[draw, isosceles triangle, rotate=60, minimum size=40pt, inner sep=0pt] (t) at (0pt,0pt) {};
+    \node[box, square] (b) at (100pt,300pt) {};
+    \LOG{\wires{t.apex = b}}
+  }
+}
+
+% NOTE: without transform shape, a rotated picture keeps its nodes upright, the boundary too, so @.north is square by its name, though it points up on the page.
+\TEST{in a rotated picture, an anchor of the boundary is square by its name}{
+  \PICTURE[rotate=30]{
+    \node[box, square] (g) at (0pt,0pt) {};
+    \LOG{\wires{g = @.north}}
   }
 }
 
