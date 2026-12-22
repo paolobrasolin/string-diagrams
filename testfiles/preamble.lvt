@@ -1,0 +1,130 @@
+\input stridi-test.tex\relax
+
+% These tests draw before \begin{document} and in \AtBeginDocument, where the hooks of LaTeX on commands don't run yet, then in the document: each drawing must be the same in all three.
+% NOTE: \begin{document} selects the main font, so select it here too, and load the math fonts before \START, as the setup does for the document.
+\normalfont
+\sbox0{$x$}
+
+\newsavebox\diagram
+
+% \SAVE[<options>]{<code>}: save a tikzpicture in a box, as a document does in its preamble, and log the size of the box.
+\NewDocumentCommand\SAVE{O{}+m}{%
+  \sbox\diagram{\begin{tikzpicture}[#1]#2\end{tikzpicture}}%
+  \TYPE{size: \the\wd\diagram, \the\ht\diagram, \the\dp\diagram}%
+}
+
+\newcommand\DRAWINGS[1]{
+  \TEST{#1: a wire between anchors}{
+    \SAVE{
+      \node[box, square] (a) at (0pt,0pt) {};
+      \node[box, square] (b) at (100pt,200pt) {};
+      \LOG{\wires[boundary=none]{a.north = b.south}}
+    }
+  }
+  \TEST{#1: a wire between ports}{
+    \SAVE{
+      \node[box, square] (a) at (0pt,0pt) {};
+      \node[box, square] (b) at (100pt,200pt) {};
+      \LOG{\wires[boundary=none]{a.north.2 = b.south.1}}
+    }
+  }
+  \TEST{#1: loose ends}{
+    \SAVE[wire flow=north]{
+      \node[box, square] (a) at (0pt,0pt) {};
+      \LOG{\wires{@ = a.south.1, a.north.1 = @, a = @}}
+    }
+  }
+  \TEST{#1: edges and a to path with the wire key}{
+    \SAVE{
+      \node[box, ports={north=2}, square] (a) at (0pt,0pt) {};
+      \node[box, ports={south=2}, square] (b) at (100pt,200pt) {};
+      \LOG{\path (a.north.1) edge[wire] (b.south.1) edge[wire] (b.south.2);}
+      \TYPE{-- bent:}
+      \LOG{\draw (a.north.2) to[wire, bend left] (b.south.2);}
+    }
+  }
+  \TEST{#1: a picture inside a node}{
+    \SAVE{
+      \node[box, square] (a) at (0pt,0pt) {};
+      \wires{a.north = @.north}
+      \node at (200pt,0pt) {%
+        \begin{tikzpicture}
+          \node[box, square] (c) at (0pt,0pt) {};
+          \LOG{\wires{c.east = @.east}}
+        \end{tikzpicture}%
+      };
+      \TYPE{-- around it:}
+      \LOG{\wires[same boundary]{a.south = @.south}}
+    }
+  }
+  \TEST{#1: a key for nodes on a picture inside a node}{
+    \SAVE{\node {\begin{tikzpicture}[boundary]\end{tikzpicture}};}
+  }
+}
+
+% Hooks that a document puts on the commands that the package hooks too: \HOOKED{<name>} logs the first run of each one, once \HOOKSON is given.
+% NOTE: \pgfpicture ends with a look at the next token, so nothing can hook the end of it.
+\newcommand\HOOKED[1]{}
+\newcommand\HOOKSON{%
+  \renewcommand\HOOKED[1]{%
+    \ifcsname ran ##1\endcsname\else
+      \global\expandafter\let\csname ran ##1\endcsname\empty
+      \TYPE{hook: ##1}%
+    \fi
+  }%
+}
+\makeatletter
+% \UNCHANGED: log whether each command that a picture wraps before the document is still the one that pgf or TikZ defines.
+\newcommand\UNCHANGED{%
+  \@for\next:=endpgfpicture,pgfmultipartnode,pgfpointanchor,pgfinterruptpicture,endpgfinterruptpicture,tikz@to@compute,tikz@to@compute@relative\do{%
+    \expandafter\ifx\csname\next\expandafter\endcsname\csname original \next\endcsname
+      \TYPE{\next: unchanged}%
+    \else
+      \TYPE{\next: CHANGED}%
+    \fi
+  }%
+}
+\@for\next:=endpgfpicture,pgfmultipartnode,pgfpointanchor,pgfinterruptpicture,endpgfinterruptpicture,tikz@to@compute,tikz@to@compute@relative\do{%
+  \expandafter\let\csname original \next\expandafter\endcsname\csname\next\endcsname
+}
+\@for\next:=pgfpicture,pgfmultipartnode,pgfpointanchor,pgfinterruptpicture,endpgfinterruptpicture,tikz@to@compute,tikz@to@compute@relative\do{%
+  \edef\next{\noexpand\AddToHook{cmd/\next/before}{\noexpand\HOOKED{\next, before}}}\next
+}
+\@for\next:=pgfmultipartnode,pgfpointanchor,pgfinterruptpicture,endpgfinterruptpicture,tikz@to@compute,tikz@to@compute@relative\do{%
+  \edef\next{\noexpand\AddToHook{cmd/\next/after}{\noexpand\HOOKED{\next, after}}}\next
+}
+\makeatother
+
+\START
+
+\DRAWINGS{in the preamble}
+
+\AtBeginDocument{\TIMO\DRAWINGS{as the document begins}\OMIT}
+
+% NOTE: \pgfpicture, unlike the tikzpicture environment, may stand outside any group. LaTeX adds the hooks right after this code, so commands left wrapped would run the code of the package twice in the document.
+\AtBeginDocument{%
+  \TIMO
+  \SEPARATOR\TYPE{a pgfpicture outside any group leaves the commands of pgf and TikZ as they were}%
+  \pgfpicture\pgfnode{rectangle}{center}{}{outside}{}\endpgfpicture
+  \UNCHANGED
+  \SEPARATOR
+  \OMIT
+}
+
+\OMIT
+\begin{document}
+\TIMO
+
+\DRAWINGS{in the document}
+
+\TEST{hooks of the document on the same commands}{
+  \HOOKSON
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box, square] (b) at (100pt,200pt) {};
+    \draw (a) to[bend left] (b);
+    \LOG{\wires[boundary=none]{a.north = b.south}}
+  }
+}
+
+\END

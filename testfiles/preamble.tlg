@@ -1,0 +1,319 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: in the preamble: a wire between anchors
+============================================================
+q 
+0.0 59.77661 m 
+0.0 109.70135 99.62769 89.554 99.62769 139.47876 c 
+S 
+Q 
+size: 220.4pt, 320.4pt, 0.0pt
+============================================================
+============================================================
+TEST 2: in the preamble: a wire between ports
+============================================================
+q 
+29.8883 59.77661 m 
+29.8883 101.1649 99.62769 98.09045 99.62769 139.47876 c 
+S 
+Q 
+size: 220.4pt, 320.4pt, 0.0pt
+============================================================
+============================================================
+TEST 3: in the preamble: loose ends
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+0.0 -73.2592 m 
+0.0 -68.00142 0.0 -65.0344 0.0 -59.77661 c 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+size: 166.66602pt, 147.46597pt, 0.0pt
+============================================================
+============================================================
+TEST 4: in the preamble: edges and a to path with the wire key
+============================================================
+q 
+-29.8883 59.77661 m 
+-29.8883 109.70135 69.73938 89.554 69.73938 139.47876 c 
+S 
+Q 
+q 
+-29.8883 59.77661 m 
+-29.8883 129.5404 129.51599 69.71495 129.51599 139.47876 c 
+S 
+Q 
+-- bent:
+29.8883 59.77661 m 
+48.0554 106.27524 80.16345 131.96248 129.51599 139.47876 c 
+S 
+size: 220.4pt, 320.4pt, 0.0pt
+============================================================
+============================================================
+TEST 5: in the preamble: a picture inside a node
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+59.77661 0.0 m 
+68.91962 0.0 74.07898 0.0 83.22198 0.0 c 
+S 
+Q 
+-- around it:
+q 
+0.0 -59.77661 m 
+0.0 -65.0344 0.0 -68.00142 0.0 -73.2592 c 
+S 
+Q 
+size: 370.19899pt, 153.33194pt, 0.0pt
+============================================================
+============================================================
+TEST 6: in the preamble: a key for nodes on a picture inside a node
+============================================================
+! Package string-diagrams Error: Boundary makes a node a boundary, so it does nothing here: write it on a node, as in \node[boundary] (B) {}, or on each call, as in \wires[boundary=none]{...}.
+Type <return> to continue.
+ ...                                              
+l. ...\DRAWINGS{in the preamble}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+size: 6.66595pt, 6.66595pt, 0.0pt
+============================================================
+============================================================
+TEST 7: as the document begins: a wire between anchors
+============================================================
+q 
+0.0 59.77661 m 
+0.0 109.70135 99.62769 89.554 99.62769 139.47876 c 
+S 
+Q 
+size: 220.4pt, 320.4pt, 0.0pt
+============================================================
+============================================================
+TEST 8: as the document begins: a wire between ports
+============================================================
+q 
+29.8883 59.77661 m 
+29.8883 101.1649 99.62769 98.09045 99.62769 139.47876 c 
+S 
+Q 
+size: 220.4pt, 320.4pt, 0.0pt
+============================================================
+============================================================
+TEST 9: as the document begins: loose ends
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+0.0 -73.2592 m 
+0.0 -68.00142 0.0 -65.0344 0.0 -59.77661 c 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+size: 166.66602pt, 147.46597pt, 0.0pt
+============================================================
+============================================================
+TEST 10: as the document begins: edges and a to path with the wire key
+============================================================
+q 
+-29.8883 59.77661 m 
+-29.8883 109.70135 69.73938 89.554 69.73938 139.47876 c 
+S 
+Q 
+q 
+-29.8883 59.77661 m 
+-29.8883 129.5404 129.51599 69.71495 129.51599 139.47876 c 
+S 
+Q 
+-- bent:
+29.8883 59.77661 m 
+48.0554 106.27524 80.16345 131.96248 129.51599 139.47876 c 
+S 
+size: 220.4pt, 320.4pt, 0.0pt
+============================================================
+============================================================
+TEST 11: as the document begins: a picture inside a node
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+59.77661 0.0 m 
+68.91962 0.0 74.07898 0.0 83.22198 0.0 c 
+S 
+Q 
+-- around it:
+q 
+0.0 -59.77661 m 
+0.0 -65.0344 0.0 -68.00142 0.0 -73.2592 c 
+S 
+Q 
+size: 370.19899pt, 153.33194pt, 0.0pt
+============================================================
+============================================================
+TEST 12: as the document begins: a key for nodes on a picture inside a node
+============================================================
+! Package string-diagrams Error: Boundary makes a node a boundary, so it does nothing here: write it on a node, as in \node[boundary] (B) {}, or on each call, as in \wires[boundary=none]{...}.
+Type <return> to continue.
+ ...                                              
+l. ...\begin{document}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+size: 6.66595pt, 6.66595pt, 0.0pt
+============================================================
+============================================================
+a pgfpicture outside any group leaves the commands of pgf and TikZ as they were
+endpgfpicture: unchanged
+pgfmultipartnode: unchanged
+pgfpointanchor: unchanged
+pgfinterruptpicture: unchanged
+endpgfinterruptpicture: unchanged
+tikz@to@compute: unchanged
+tikz@to@compute@relative: unchanged
+============================================================
+============================================================
+TEST 13: in the document: a wire between anchors
+============================================================
+q 
+0.0 59.77661 m 
+0.0 109.70135 99.62769 89.554 99.62769 139.47876 c 
+S 
+Q 
+size: 220.4pt, 320.4pt, 0.0pt
+============================================================
+============================================================
+TEST 14: in the document: a wire between ports
+============================================================
+q 
+29.8883 59.77661 m 
+29.8883 101.1649 99.62769 98.09045 99.62769 139.47876 c 
+S 
+Q 
+size: 220.4pt, 320.4pt, 0.0pt
+============================================================
+============================================================
+TEST 15: in the document: loose ends
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+0.0 -73.2592 m 
+0.0 -68.00142 0.0 -65.0344 0.0 -59.77661 c 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+size: 166.66602pt, 147.46597pt, 0.0pt
+============================================================
+============================================================
+TEST 16: in the document: edges and a to path with the wire key
+============================================================
+q 
+-29.8883 59.77661 m 
+-29.8883 109.70135 69.73938 89.554 69.73938 139.47876 c 
+S 
+Q 
+q 
+-29.8883 59.77661 m 
+-29.8883 129.5404 129.51599 69.71495 129.51599 139.47876 c 
+S 
+Q 
+-- bent:
+29.8883 59.77661 m 
+48.0554 106.27524 80.16345 131.96248 129.51599 139.47876 c 
+S 
+size: 220.4pt, 320.4pt, 0.0pt
+============================================================
+============================================================
+TEST 17: in the document: a picture inside a node
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+59.77661 0.0 m 
+68.91962 0.0 74.07898 0.0 83.22198 0.0 c 
+S 
+Q 
+-- around it:
+q 
+0.0 -59.77661 m 
+0.0 -65.0344 0.0 -68.00142 0.0 -73.2592 c 
+S 
+Q 
+size: 370.19899pt, 153.33194pt, 0.0pt
+============================================================
+============================================================
+TEST 18: in the document: a key for nodes on a picture inside a node
+============================================================
+! Package string-diagrams Error: Boundary makes a node a boundary, so it does nothing here: write it on a node, as in \node[boundary] (B) {}, or on each call, as in \wires[boundary=none]{...}.
+Type <return> to continue.
+ ...                                              
+l. ...\DRAWINGS{in the document}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+size: 6.66595pt, 6.66595pt, 0.0pt
+============================================================
+============================================================
+TEST 19: hooks of the document on the same commands
+============================================================
+hook: pgfpicture, before
+hook: pgfinterruptpicture, before
+hook: pgfinterruptpicture, after
+hook: endpgfinterruptpicture, before
+hook: endpgfinterruptpicture, after
+hook: pgfmultipartnode, before
+hook: pgfmultipartnode, after
+hook: pgfpointanchor, before
+hook: pgfpointanchor, after
+hook: tikz@to@compute@relative, before
+hook: tikz@to@compute@relative, after
+q 
+hook: tikz@to@compute, before
+hook: tikz@to@compute, after
+0.0 59.77661 m 
+0.0 109.70135 99.62769 89.554 99.62769 139.47876 c 
+S 
+Q 
+============================================================

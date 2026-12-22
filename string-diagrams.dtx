@@ -3175,7 +3175,7 @@
 %   Once the node is made, it is recorded as a boundary, with its picture, unless it has no name, since nothing could then refer to it: \TikZ\ names such a node \texttt{tikz@f@}\meta{number}.
 %   The key works on a node only: on a picture or a scope, \TikZ\ would apply it to every node in it.
 %   \TikZ\ runs \cs{tikz@node@reset@hook} as it starts each node, before \texttt{every node} and the keys of the node, as its \texttt{positioning} and \texttt{chains} libraries rely on: there \cs{l_@@_in_node_bool} becomes true, in the group of the node.
-%   Each picture makes it false again, so that a picture in the text of a node is no node.
+%   Each picture makes it false again (see \cmd{\@@_picture_begins:}), so that a picture in the text of a node is no node.
 %   Elsewhere the key is an error, and does nothing; a value on a node is an error too, as on \texttt{box}, and the node is still a boundary.
 %    \begin{macrocode}
 \msg_new:nnn { string-diagrams } { boundary-name }
@@ -3248,7 +3248,6 @@
   }
 \bool_new:N \l_@@_in_node_bool
 \pgfutil@g@addto@macro \tikz@node@reset@hook { \bool_set_true:N \l_@@_in_node_bool }
-\AddToHook { cmd/pgfpicture/before } { \bool_set_false:N \l_@@_in_node_bool }
 \tikzset {
   boundary/.default = {},
   boundary/.style = { /tikz/string~diagrams/boundary = {#1} },
@@ -3379,11 +3378,12 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_record_anchor:nn}
-%   Records an anchor that pgf has just resolved in a picture, with the point it gave.
+% \begin{macro}{\@@_record_anchor:nn,\@@_picture_begins:}
+%   \cmd{\@@_record_anchor:nn} records an anchor that pgf has just resolved in a picture, with the point it gave.
 %   \TikZ\ gives a to path its start as a point, not as the anchor that was written, so the \texttt{wire} key looks the point up in this record.
 %   It runs after every \cs{pgfpointanchor}; \TikZ\ passes it node names wrapped in their prefix and suffix, and anchors that may hold macros, such as the variable of a \cs{foreach}, so both are expanded.
-%   The record starts again when an outermost picture begins, as the record of boundaries does: pgf defines \cs{pgfpictureid} only inside pictures, and restores it when a nested one ends.
+%   \cmd{\@@_picture_begins:} runs before every \cs{pgfpicture}.
+%   It starts the record again when an outermost picture begins, as it does the record of boundaries: pgf defines \cs{pgfpictureid} only inside pictures, and restores it when a nested one ends.
 %   The macros of the earlier picture stay, out of reach, until new anchors replace them.
 %   \begin{arguments}
 %     \item node
@@ -3403,15 +3403,16 @@
 }
 \AddToHookWithArguments { cmd/pgfpointanchor/after }
   { \@@_record_anchor:nn {#1} {#2} }
-\AddToHook { cmd/pgfpicture/before }
-  {
-    \cs_if_exist:NF \pgfpictureid
-      {
-        \int_gzero:N \g_@@_anchors_int
-        \prop_gclear:N \g_@@_boundaries_prop
-        \prop_gclear:N \g_@@_labels_prop
-      }
-  }
+\cs_new_protected:Nn \@@_picture_begins: {
+  \bool_set_false:N \l_@@_in_node_bool
+  \cs_if_exist:NF \pgfpictureid
+    {
+      \int_gzero:N \g_@@_anchors_int
+      \prop_gclear:N \g_@@_boundaries_prop
+      \prop_gclear:N \g_@@_labels_prop
+    }
+}
+\AddToHook { cmd/pgfpicture/before } { \@@_picture_begins: }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -4316,7 +4317,7 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_wire:,\@@_wire_ends:,\@@_wire_path:}
+% \begin{macro}{\@@_wire:,\@@_wire_ends:,\@@_wire_path:,\@@_curve_begins:,\@@_curve_ends:}
 %   Turn a to path into a wire.
 %   \begin{itemize}
 %     \item \cmd{\@@_wire:} runs just before \TikZ\ computes the curve.
@@ -4331,7 +4332,7 @@
 %       The code runs after all the keys of the path, so that \texttt{wire flow} counts wherever it is set.
 %     \item \emph{Two hooks.}
 %       \TikZ\ computes a curve bent by \texttt{bend left} or \texttt{bend right} apart, from angles relative to the line between its ends.
-%       So both computations are hooked: the ends are resolved alike, and a bent wire keeps its angles.
+%       So both computations are hooked, with \cmd{\@@_curve_begins:} and \cmd{\@@_curve_ends:}: the ends are resolved alike, and a bent wire keeps its angles.
 %     \item \emph{Angles.}
 %       \TikZ's own \texttt{out} and \texttt{in} draw the curve.
 %       The code sets them only if keys after \texttt{wire} haven't.
@@ -4428,14 +4429,12 @@
     }
 }
 \prg_generate_conditional_variant:Nnn \@@_if_side_name:n { V } { p }
-\AddToHook { cmd/tikz@to@compute/before }
-  { \bool_if:NT \l_@@_wire_bool { \@@_wire: } }
-\AddToHook { cmd/tikz@to@compute/after }
-  { \bool_if:NT \l_@@_wire_bool { \@@_wire_path: } }
-\AddToHook { cmd/tikz@to@compute@relative/before }
-  { \bool_if:NT \l_@@_wire_bool { \@@_wire: } }
-\AddToHook { cmd/tikz@to@compute@relative/after }
-  { \bool_if:NT \l_@@_wire_bool { \@@_wire_path: } }
+\cs_new_protected:Nn \@@_curve_begins: { \bool_if:NT \l_@@_wire_bool { \@@_wire: } }
+\cs_new_protected:Nn \@@_curve_ends: { \bool_if:NT \l_@@_wire_bool { \@@_wire_path: } }
+\AddToHook { cmd/tikz@to@compute/before } { \@@_curve_begins: }
+\AddToHook { cmd/tikz@to@compute/after } { \@@_curve_ends: }
+\AddToHook { cmd/tikz@to@compute@relative/before } { \@@_curve_begins: }
+\AddToHook { cmd/tikz@to@compute@relative/after } { \@@_curve_ends: }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -5148,29 +5147,31 @@
 % \end{variable}
 %
 % \begin{variable}{\l_@@_outer_picture_tl,\l_@@_outer_mode_tl,\l_@@_outer_name_tl,\l_@@_outer_warned_seq}
+% \begin{macro}{\@@_interrupt_begins:,\@@_interrupt_ends:}
 %   The last call, and the nodes that the call at hand has warned about (see \cs{g_@@_warned_seq}), are state of the current picture, kept globally.
 %   \TikZ\ typesets the text of a node in \cs{pgfinterruptpicture}, which keeps the bounding box of the picture and starts a new one, and puts it back at \cs{endpgfinterruptpicture}, so that a picture in the text, as a \cs{tikz} in a label, doesn't change it.
-%   The package keeps its own state there in the same way, in these variables: a call in such a picture is then no call of the picture around it, for \texttt{same boundary}, and doesn't make the call that draws the label warn again.
+%   \cmd{\@@_interrupt_begins:} and \cmd{\@@_interrupt_ends:} keep the state of the package there in the same way, in these variables: a call in such a picture is then no call of the picture around it, for \texttt{same boundary}, and doesn't make the call that draws the label warn again.
 %    \begin{macrocode}
 \tl_new:N \l_@@_outer_picture_tl
 \tl_new:N \l_@@_outer_mode_tl
 \tl_new:N \l_@@_outer_name_tl
 \seq_new:N \l_@@_outer_warned_seq
-\AddToHook { cmd/pgfinterruptpicture/before }
-  {
-    \tl_set_eq:NN \l_@@_outer_picture_tl \g_@@_last_picture_tl
-    \tl_set_eq:NN \l_@@_outer_mode_tl \g_@@_last_mode_tl
-    \tl_set_eq:NN \l_@@_outer_name_tl \g_@@_last_name_tl
-    \seq_set_eq:NN \l_@@_outer_warned_seq \g_@@_warned_seq
-  }
-\AddToHook { cmd/endpgfinterruptpicture/after }
-  {
-    \tl_gset_eq:NN \g_@@_last_picture_tl \l_@@_outer_picture_tl
-    \tl_gset_eq:NN \g_@@_last_mode_tl \l_@@_outer_mode_tl
-    \tl_gset_eq:NN \g_@@_last_name_tl \l_@@_outer_name_tl
-    \seq_gset_eq:NN \g_@@_warned_seq \l_@@_outer_warned_seq
-  }
+\cs_new_protected:Nn \@@_interrupt_begins: {
+  \tl_set_eq:NN \l_@@_outer_picture_tl \g_@@_last_picture_tl
+  \tl_set_eq:NN \l_@@_outer_mode_tl \g_@@_last_mode_tl
+  \tl_set_eq:NN \l_@@_outer_name_tl \g_@@_last_name_tl
+  \seq_set_eq:NN \l_@@_outer_warned_seq \g_@@_warned_seq
+}
+\cs_new_protected:Nn \@@_interrupt_ends: {
+  \tl_gset_eq:NN \g_@@_last_picture_tl \l_@@_outer_picture_tl
+  \tl_gset_eq:NN \g_@@_last_mode_tl \l_@@_outer_mode_tl
+  \tl_gset_eq:NN \g_@@_last_name_tl \l_@@_outer_name_tl
+  \seq_gset_eq:NN \g_@@_warned_seq \l_@@_outer_warned_seq
+}
+\AddToHook { cmd/pgfinterruptpicture/before } { \@@_interrupt_begins: }
+\AddToHook { cmd/endpgfinterruptpicture/after } { \@@_interrupt_ends: }
 %    \end{macrocode}
+% \end{macro}
 % \end{variable}
 %
 % \begin{macro}{\@@_same_boundary:,\@@_record_call:}
@@ -5460,6 +5461,99 @@
 }
 \cs_generate_variant:Nn \@@_parse_wires:nnN { VVN }
 %    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[no-user-doc]{\pgfpicture}
+% \begin{macro}{\@@_preamble_picture:,\@@_preamble_wrap:NNN,\@@_preamble_endpicture:,\@@_preamble_node:nnnn,\@@_preamble_anchor:nn,\@@_preamble_interrupt:,\@@_preamble_endinterrupt:,\@@_preamble_compute:,\@@_preamble_compute_relative:,\l_@@_preamble_bool}
+%   Run the code of the hooks above in a picture drawn before \cs{begin}\texttt{\{document\}}, as in a box saved in the preamble.
+%   The package runs its code before and after commands of pgf and \TikZ\ with the hooks of \LaTeX, as \texttt{cmd/pgfpicture/before}, but \LaTeX\ adds these to the commands only at \cs{begin}\texttt{\{document\}}.
+%   Until then a picture runs that code itself: \cs{pgfpicture}, which starts every picture, calls \cmd{\@@_preamble_picture:}, which wraps the other six commands in the same code.
+%   \begin{itemize}
+%     \item \emph{The hooks stay.}
+%       In the document they do all the work, since \LaTeX\ adds them to each command as it is by then.
+%       Commands wrapped for good as the package loads couldn't replace them: a package loaded later can define a command anew, as \pkg{bidi} does with \cs{pgfpicture}, and drop the code.
+%     \item \emph{Inside the picture.}
+%       The six commands are wrapped locally, so a package loaded later finds them as pgf and \TikZ\ define them: \pkg{yquant}, for one, patches the code of a copy of \cs{pgfpointanchor}.
+%       pgf opens the group of a picture only after the wrapping, so each picture gets a group around it, which \cs{endpgfpicture} closes.
+%       Without it, a \cs{pgfpicture} outside any group, as in \cs{AtBeginDocument}, would leave the commands wrapped, and \LaTeX\ would then add its hooks to them, so the code would run twice in the document.
+%       They are wrapped as they are when the picture begins, and only once: a picture inside another finds them wrapped, as \cs{l_@@_preamble_bool} tells.
+%     \item \emph{Before the document.}
+%       \LaTeX\ makes \cs{@nodocument} \cs{relax} right after it adds the hooks, and itself tells by it whether the document has begun.
+%       So the two never run the code twice, and a picture that \cs{AtBeginDocument} draws, before the hooks are there, runs it too.
+%     \item \emph{Before \cs{pgfpicture} only.}
+%       \cs{pgfpicture} ends with a look at the token after it, so nothing can follow it.
+%   \end{itemize}
+%    \begin{macrocode}
+\bool_new:N \l_@@_preamble_bool
+\cs_new_eq:NN \@@_pgf_picture:w \pgfpicture
+\cs_gset_nopar:Npn \pgfpicture
+  {
+    \cs_if_eq:NNF \@nodocument \scan_stop:
+      {
+        \group_begin:
+        \@@_preamble_picture:
+      }
+    \@@_pgf_picture:w
+  }
+\cs_new_protected:Nn \@@_preamble_picture: {
+  \@@_picture_begins:
+  \bool_if:NF \l_@@_preamble_bool
+    {
+      \bool_set_true:N \l_@@_preamble_bool
+      \@@_preamble_wrap:NNN \endpgfpicture
+        \@@_pgf_endpicture: \@@_preamble_endpicture:
+      \@@_preamble_wrap:NNN \pgfmultipartnode
+        \@@_pgf_node:nnnn \@@_preamble_node:nnnn
+      \@@_preamble_wrap:NNN \pgfpointanchor
+        \@@_pgf_anchor:nn \@@_preamble_anchor:nn
+      \@@_preamble_wrap:NNN \pgfinterruptpicture
+        \@@_pgf_interrupt: \@@_preamble_interrupt:
+      \@@_preamble_wrap:NNN \endpgfinterruptpicture
+        \@@_pgf_endinterrupt: \@@_preamble_endinterrupt:
+      \@@_preamble_wrap:NNN \tikz@to@compute
+        \@@_tikz_compute: \@@_preamble_compute:
+      \@@_preamble_wrap:NNN \tikz@to@compute@relative
+        \@@_tikz_compute_relative: \@@_preamble_compute_relative:
+    }
+}
+\cs_new_protected:Nn \@@_preamble_wrap:NNN {
+  \cs_set_eq:NN #2 #1
+  \cs_set_eq:NN #1 #3
+}
+\cs_new_protected:Nn \@@_preamble_endpicture: {
+  \@@_pgf_endpicture:
+  \group_end:
+}
+\cs_new_protected:Nn \@@_preamble_node:nnnn {
+  \@@_port_making:nn { #1 } { #2 }
+  \@@_pgf_node:nnnn { #1 } { #2 } { #3 } { #4 }
+  \@@_node_made:e { #3 }
+}
+\cs_new_protected:Nn \@@_preamble_anchor:nn {
+  \@@_port_lookup:nn { #1 } { #2 }
+  \@@_pgf_anchor:nn { #1 } { #2 }
+  \@@_record_anchor:nn { #1 } { #2 }
+}
+\cs_new_protected:Nn \@@_preamble_interrupt: {
+  \@@_interrupt_begins:
+  \@@_pgf_interrupt:
+}
+\cs_new_protected:Nn \@@_preamble_endinterrupt: {
+  \@@_pgf_endinterrupt:
+  \@@_interrupt_ends:
+}
+\cs_new_protected:Nn \@@_preamble_compute: {
+  \@@_curve_begins:
+  \@@_tikz_compute:
+  \@@_curve_ends:
+}
+\cs_new_protected:Nn \@@_preamble_compute_relative: {
+  \@@_curve_begins:
+  \@@_tikz_compute_relative:
+  \@@_curve_ends:
+}
+%    \end{macrocode}
+% \end{macro}
 % \end{macro}
 %
 % Close the \pkg{DocStrip} guards and call it a day.
