@@ -3322,12 +3322,13 @@
 %   \TikZ\ gives an end in one of two forms:
 %   \begin{itemize}
 %     \item \emph{A point.}
-%       The start always, unless it is a bare node, and the target when it is computed, as in \texttt{++(0,1)} or \texttt{([xshift=1em]g.south)}.
+%       The start always, unless it is a bare node with a border, and the target when it is computed, as in \texttt{++(0,1)} or \texttt{([xshift=1em]g.south)}.
 %       A point is looked up among the anchors resolved in the picture, which pgf records under the full names of their nodes.
 %     \item \emph{The text that was written,} such as \texttt{g.south.1}.
 %       A name is resolved as \TikZ\ resolves it, with the name prefix and suffix in force.
 %       \cmd{\@@_wire:} has expanded it, so any macro in it has given its text before the dot is looked for, and before the anchor is compared with the names of sides and corners.
 %   \end{itemize}
+%   A coordinate has no border, so \TikZ\ reads \texttt{(i)} as \texttt{(i.center)}, and gives the same point for both: so in either form, the \texttt{center} of a coordinate is a bare node.
 %   The errors:
 %   \begin{itemize}
 %     \item \emph{Not an anchor.}
@@ -3372,6 +3373,8 @@
       \@@_split_node_anchor:NNn #2 #3 { #1 }
       \tl_set:Ne #2 { \@@_resolve:V #2 }
     }
+  \str_if_eq:eeT { \cs_if_exist_use:c { pgf@sh@ns@ #2 } / #3 } { coordinate / center }
+    { \tl_clear:N #3 }
   \tl_if_empty:NTF #2
     {
       \bool_set_false:N \l_@@_wire_drawn_bool
@@ -4249,6 +4252,7 @@
 %     \item \emph{Start.}
 %       A bare start, or an end that becomes a point, moves the start of the path.
 %       \TikZ\ has read the start already, so it is moved after the computation.
+%       A bare coordinate stays, since all its anchors are at its point: moved to one of them, as \texttt{i.north}, the next edge of the path would find that anchor there, and leave from it.
 %     \item \emph{Wires that aren't drawn.}
 %       Such a wire becomes a move to its target, so that the path goes on.
 %       If the target is on a node that doesn't exist, it becomes nothing, since \TikZ\ would report the node again.
@@ -4293,7 +4297,11 @@
   \@@_point_of_end:VVNN \l_@@_end_node_tl \l_@@_end_anchor_tl
     \l_@@_end_x_dim \l_@@_end_y_dim
   \@@_faces_inwards:
-  \bool_set:Nn \l_@@_start_moved_bool { \tl_if_empty_p:N \l_@@_start_anchor_tl }
+  \bool_set:Nn \l_@@_start_moved_bool
+    {
+      \tl_if_empty_p:N \l_@@_start_anchor_tl
+      && ! \str_if_eq_p:ee { \use:c { pgf@sh@ns@ \l_@@_start_node_tl } } { coordinate }
+    }
   \bool_lazy_and:nnT
     { \l_@@_wire_drawn_bool }
     { \tl_if_empty_p:N \l_@@_start_anchor_tl || \tl_if_empty_p:N \l_@@_end_anchor_tl }

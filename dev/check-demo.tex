@@ -38,6 +38,15 @@
     { \draw (f.east) to[wire] (\s); }
 \end{tikzpicture}
 
+%% CASE: wires from a coordinate without an anchor, in a call and on a path
+\begin{tikzpicture}[wire flow=north]
+  \node[box] (f) at (0,0) {f};
+  \node[box] (g) at (2,1.2) {g};
+  \coordinate (i) at (0,1.2);
+  \wires{ f = i, i = @ }
+  \draw (i) to[wire] (g.west);
+\end{tikzpicture}
+
 %% CASE: two calls with same boundary
 \begin{tikzpicture}
   \node[box, ports={north=1, south=1}] (f) at (0,0) {f};

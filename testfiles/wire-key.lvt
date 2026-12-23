@@ -320,4 +320,65 @@
   }
 }
 
+% NOTE: TikZ gives a coordinate at the start of a path as its point, which the key finds at its center. The first two wires must log the same curve as the third, whose anchor is written, and the last runs the other way through the same points.
+\TEST{a wire from a coordinate takes the side it faces}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \coordinate (i) at (100pt,200pt);
+    \LOG{\draw (i) to[wire] (a.north);}
+    \LOG{\path (i) edge[wire] (a.north);}
+    \TYPE{-- with its anchor:}
+    \LOG{\draw (i.south) to[wire] (a.north);}
+    \TYPE{-- the other way:}
+    \LOG{\draw (a.north) to[wire] (i);}
+    \TYPE{-- with its center written, both ways:}
+    \LOG{\draw (i.center) to[wire] (a.north);}
+    \LOG{\draw (a.north) to[wire] (i.center);}
+  }
+}
+
+\TEST{a wire between two coordinates takes the sides they face}{
+  \PICTURE{
+    \coordinate (i) at (0pt,0pt);
+    \coordinate (j) at (100pt,200pt);
+    \LOG{\draw (i) to[wire] (j);}
+    \LOG{\path (j) edge[wire] (i);}
+  }
+}
+
+% NOTE: no edge may leave an anchor of i that the edge before it took: in either order, the edge to b leaves northwards and the one to c eastwards.
+\TEST{each edge from a coordinate takes its own side}{
+  \PICTURE{
+    \node[box, square] (b) at (100pt,300pt) {};
+    \node[box, square] (c) at (200pt,0pt) {};
+    \coordinate (i) at (0pt,60pt);
+    \LOG{\path (i) edge[wire] (b.south) edge[wire] (c.west);}
+    \TYPE{-- the other order:}
+    \LOG{\path (i) edge[wire] (c.west) edge[wire] (b.south);}
+  }
+}
+
+% NOTE: the wire from i leaves eastwards, towards c, and the one from a.north northwards.
+\TEST{a wire leaves the coordinate or the anchor written, in the same place}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box, square] (c) at (200pt,0pt) {};
+    \coordinate (i) at (a.north);
+    \LOG{\draw (i) to[wire] (c.west);}
+    \TYPE{-- the anchor:}
+    \LOG{\draw (a.north) to[wire] (c.west);}
+  }
+}
+
+% NOTE: the wire from i draws, and the one from a.center, at the same point, is an error.
+\TEST{a wire from the center of a box is an error, also with a coordinate there}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \node[box, square] (b) at (100pt,200pt) {};
+    \coordinate (i) at (a.center);
+    \LOG{\draw (i) to[wire] (b.south);}
+    \LOG{\draw (a.center) to[wire] (b.south);}
+  }
+}
+
 \END

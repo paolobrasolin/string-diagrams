@@ -270,4 +270,41 @@
   }
 }
 
+% NOTE: the wires that run the other way go through the same points, and the center of a coordinate is the coordinate, however it is written: so each group must log the same curve throughout.
+\TEST{a wire from a coordinate without anchor takes the side it faces}{
+  \PICTURE{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \coordinate (i) at (100pt,200pt);
+    \LOG{\wires[boundary=none]{ i = a.north }}
+    \TYPE{-- the other way:}
+    \LOG{\wires[boundary=none]{ a.north = i }}
+    \TYPE{-- from its center, in every grouping:}
+    \LOG{\wires[boundary=none]{ i.center = a.north, i = { center = a.north }, i = { center = { a = { north } } } }}
+    \TYPE{-- to its center, in every grouping:}
+    \LOG{\wires[boundary=none]{ a.north = i.center, a.north = { i = { center } }, a = { north = i.center } }}
+  }
+}
+
+\TEST{a flow leads wires through coordinates}{
+  \PICTURE[wire flow=north]{
+    \node[box, square] (a) at (0pt,0pt) {};
+    \path (100pt,200pt) coordinate (i) (0pt,300pt) coordinate (j);
+    \LOG{\wires{ a = i, i = j, j = @ }}
+  }
+}
+
+% NOTE: the call outside the scope must log the same, with the full names.
+\TEST{a wire from a coordinate under a name prefix}{
+  \PICTURE{
+    \begin{scope}[name prefix=p-]
+      \node[box, square] (a) at (0pt,0pt) {};
+      \coordinate (i) at (100pt,200pt);
+      \LOG{\wires[boundary=none]{ i = a.north }}
+      \LOG{\draw (i) to[wire] (a.north);}
+    \end{scope}
+    \TYPE{-- outside:}
+    \LOG{\wires[boundary=none]{ p-i = p-a.north }}
+  }
+}
+
 \END
