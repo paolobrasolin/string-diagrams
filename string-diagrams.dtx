@@ -593,7 +593,7 @@
 % Loose ends reach the ports of a boundary as wires reach the ports of a box: name the port, or leave the anchor out on a side with one port.
 % A side without ports takes loose ends straight, as on any boundary.
 %
-% \begin{function}[added=2026-11-12]{boundary,use boundary}
+% \begin{function}[added=2026-11-12,updated=2026-12-23]{boundary,use boundary}
 %   \begin{syntax}
 %     \cs{wires}[boundary=\{\meta{\TikZ\ keys}\}]\marg{wires}
 %     \cs{wires}[use boundary=\meta{name}]\marg{wires}
@@ -5114,6 +5114,8 @@
 % \begin{macro}{\@@_call_boundary:,\@@_new_boundary:,\@@_boundary_name:nn,\@@_collect_nodes:nnnnn,\@@_collect_node:n,\@@_fit_item:n,\@@_use_boundary:}
 %   Gives a call its boundary, by its resolved name.
 %   Without boundary keys, or with \texttt{boundary}, it is a new one, around the nodes of the call and their labels and pins, or around the picture so far if there are none, as a boundary made by hand, with the keys given, which come last; its name is the one in its keys, else a name that nobody writes, and a name in use in the picture is an error.
+%   The keys can also name it out of sight, as in a style that sets \texttt{name}, and only \TikZ\ knows what they do: so once the node is made, its name is the one that \TikZ\ gives, in \cs{tikzlastnode}.
+%   It goes through \cs{g_@@_last_name_tl}, which the group of the node doesn't restore, and which a call in a picture in a label of the boundary leaves as it was (see \cmd{\@@_interrupt_begins:}).
 %   With \texttt{use boundary}, it is that node, and a name that isn't in the picture is an error.
 %   After such an error the call has no boundary to draw its loose ends to.
 %    \begin{macrocode}
@@ -5163,11 +5165,13 @@
               \seq_if_empty:NF \l_@@_call_nodes_seq
                 { fit = { \exp_not:V \l_@@_call_fit_tl } , }
               name = { \exp_not:V \l_@@_boundary_name_tl } ,
+              append~after~command =
+                { \exp_not:n { \pgfextra { \tl_gset:Ne \g_@@_last_name_tl { \tikzlastnode } } } } ,
               \exp_not:V \l_@@_boundary_keys_tl
             ]
             { } ;
         }
-      \tl_set:Ne \l_@@_boundary_name_tl { \@@_resolve:V \l_@@_boundary_name_tl }
+      \tl_set_eq:NN \l_@@_boundary_name_tl \g_@@_last_name_tl
     }
 }
 \cs_new_protected:Nn \@@_boundary_name:nn

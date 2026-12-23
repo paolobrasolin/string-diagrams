@@ -294,4 +294,55 @@
   }
 }
 
+% NOTE: only TikZ knows the name that a style sets, so the package asks it for the name of the boundary once it is made. The three boundaries are the same, the first named in the keys, the second by a style and the third by name/.expanded, so the three parts of the log must be the same. Before, @ was on no node in the last two, for both calls.
+\TEST{a boundary named by a style, or by the value of a macro, is the boundary of its call, and of a call with same boundary after it}{
+  \PICTURE{
+    \node[box, ports={north=1, south=1}, square] (a56) at (0pt,0pt) {};
+    \tikzset{framed/.style={draw, name=G56}}
+    \LOG{\wires[boundary={draw, name=F56}]{a56.north.1 = @.north}}
+    \LOG{\wires[same boundary]{a56.south.1 = @.south}}
+    \SHOWANCHOR{F56}{north}
+    \TYPE{-- the same, named by a style:}
+    \LOG{\wires[boundary={framed}]{a56.north.1 = @.north}}
+    \LOG{\wires[same boundary]{a56.south.1 = @.south}}
+    \SHOWANCHOR{G56}{north}
+    \TYPE{-- the same, named by the value of a macro:}
+    \def\framename{H56}
+    \LOG{\wires[boundary={draw, name/.expanded=\framename}]{a56.north.1 = @.north}}
+    \LOG{\wires[same boundary]{a56.south.1 = @.south}}
+    \SHOWANCHOR{H56}{north}
+  }
+}
+
+% NOTE: the call in the picture in the label of the boundary F57 makes the boundary H57 after F57 is made, but the calls around it still use F57.
+\TEST{a style names the boundary of a call under a name prefix, and with a call in a picture in its label}{
+  \PICTURE[name prefix=L-]{
+    \node[box, ports={north=1, south=1}, square] (a57) at (0pt,0pt) {};
+    \tikzset{framed/.style={name=F57, label={right:{\tikz{\node[box] (b57) {}; \wires[boundary={name=H57}]{ b57.north.1 = @ }}}}}}
+    \LOG{\wires[boundary={framed}]{a57.north.1 = @.north}}
+    \LOG{\wires[same boundary]{a57.south.1 = @.south}}
+    \SHOWANCHOR{L-F57}{north}
+    \SHOWANCHOR{L-F57}{south}
+  }
+}
+
+\TEST{a port beyond the count of a boundary named by a style is an error that shows the name}{
+  \PICTURE{
+    \node[box, square] (a58) at (0pt,0pt) {};
+    \tikzset{framed/.style={name=F58, ports={north=1}}}
+    \LOG{\wires[boundary={framed}]{a58.north.1 = @.north.2}}
+  }
+}
+
+% NOTE: a name written in the keys of the boundary is an error if the picture has a node of that name. A name from a style isn't checked: the boundary takes it over, as any later node does in TikZ. So F59 is the boundary, no longer the box on the right.
+\TEST{a boundary that a style gives a name in use takes the name over}{
+  \PICTURE{
+    \node[box, ports={north=1}, square] (a59) at (0pt,0pt) {};
+    \node[box, square] (F59) at (300pt,0pt) {};
+    \tikzset{framed/.style={name=F59}}
+    \LOG{\wires[boundary={framed}]{a59.north.1 = @.north}}
+    \SHOWANCHOR{F59}{north}
+  }
+}
+
 \END

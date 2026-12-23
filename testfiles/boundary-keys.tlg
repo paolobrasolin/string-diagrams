@@ -560,3 +560,140 @@ If that doesn't work, type X <return> to quit.
 S 
 Q 
 ============================================================
+============================================================
+TEST 31: a boundary named by a style, or by the value of a macro, is the boundary of its call, and of a call with same boundary after it
+============================================================
+q 
+0 G 
+0 g 
+-83.02274 -73.05995 166.04549 146.11992 re 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+q 
+0.0 -59.77661 m 
+0.0 -65.0344 0.0 -68.00142 0.0 -73.2592 c 
+S 
+Q 
+F56.north = (0.0pt, 73.53299pt)
+-- the same, named by a style:
+q 
+0 G 
+0 g 
+-83.02274 -73.05995 166.04549 146.11992 re 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+q 
+0.0 -59.77661 m 
+0.0 -65.0344 0.0 -68.00142 0.0 -73.2592 c 
+S 
+Q 
+G56.north = (0.0pt, 73.53299pt)
+-- the same, named by the value of a macro:
+q 
+0 G 
+0 g 
+-83.02274 -73.05995 166.04549 146.11992 re 
+S 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+q 
+0.0 -59.77661 m 
+0.0 -65.0344 0.0 -68.00142 0.0 -73.2592 c 
+S 
+Q 
+H56.north = (0.0pt, 73.53299pt)
+============================================================
+============================================================
+TEST 32: a style names the boundary of a call under a name prefix, and with a call in a picture in its label
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+0 G 
+0 g 
+0.3985 w 
+q 
+q 
+0 G 
+0 g 
+0.19925 -9.96277 19.92555 19.92555 re 
+S 
+Q 
+q 
+0 G 
+0 g 
+Q 
+q 
+10.16203 10.16203 m 
+10.16203 15.41982 10.16203 18.38684 10.16203 23.64464 c 
+S 
+Q 
+Q 
+n 
+Q 
+q 
+0 G 
+0 g 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+q 
+0.0 -59.77661 m 
+0.0 -65.0344 0.0 -68.00142 0.0 -73.2592 c 
+S 
+Q 
+L-F57.north = (0.0pt, 73.53299pt)
+L-F57.south = (0.0pt, -73.53299pt)
+============================================================
+============================================================
+TEST 33: a port beyond the count of a boundary named by a style is an error that shows the name
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+! Package string-diagrams Error: Node `@' (boundary `F58') has no port north.2, since its ports gave that side 1: give it more, as in ports={north=2}.
+Type <return> to continue.
+ ...                                              
+l. ...}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+0.0 59.77661 m 
+S 
+Q 
+============================================================
+============================================================
+TEST 34: a boundary that a style gives a name in use takes the name over
+============================================================
+q 
+0 G 
+0 g 
+Q 
+q 
+0.0 59.77661 m 
+0.0 65.0344 0.0 68.00142 0.0 73.2592 c 
+S 
+Q 
+F59.north = (0.0pt, 73.53299pt)
+============================================================
