@@ -307,4 +307,38 @@
   }
 }
 
+% NOTE: the whole drift would take both ends past the corner north west of the boundary (#41).
+\TEST{loose ends of two copies end apart, in their order}{
+  \PICTURE{
+    \node[dot] (p) at (0pt,0pt) {};
+    \node[dot] (q) at (20pt,0pt) {};
+    \path (0pt,60pt) coordinate (t);
+    \LOG{\wires{p.west = @.north, q.west = @.north, t.south = q.north}}
+  }
+}
+
+% NOTE: the handle at the source, the second point of the curve, is right below the end: farther out, the wire would swing past its end.
+\TEST{a wire that drifts doesn't swing past its end, from the boundary either}{
+  \PICTURE{
+    \node[dot] (p) at (0pt,0pt) {};
+    \path (0pt,100pt) coordinate (t);
+    \LOG{\wires{p.west = @.north, @.north = p.east, p.north = t.south}}
+    \TYPE{-- away from the side:}
+    \LOG{\wires[same boundary]{p.south west = @.north}}
+  }
+}
+
+\TEST{a looseness, a distance and an angle keep the handle of TikZ on a wire that drifts}{
+  \PICTURE{
+    \node[dot] (p) at (0pt,0pt) {};
+    \path (0pt,100pt) coordinate (t);
+    \LOG{\wires{
+      p.west = [looseness=2] @.north,
+      p.west = [out distance=30pt] @.north,
+      p.west = [in=-80] @.north,
+      p.north = t.south,
+    }}
+  }
+}
+
 \END

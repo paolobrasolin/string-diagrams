@@ -47,6 +47,15 @@
   \draw (i) to[wire] (g.west);
 \end{tikzpicture}
 
+%% CASE: loose ends of two copies, side by side
+\begin{tikzpicture}
+  \node[dot] (p) at (0,0) {};
+  \node[dot] (q) at (.6,0) {};
+  \node[box] (g) at (1.5,2) {g};
+  \wires{ p = { west = @.north, east = g.south.1 },
+          q = { west = @.north, east = g.south.2 }, g = { north = @.north } }
+\end{tikzpicture}
+
 %% CASE: two calls with same boundary
 \begin{tikzpicture}
   \node[box, ports={north=1, south=1}] (f) at (0,0) {f};

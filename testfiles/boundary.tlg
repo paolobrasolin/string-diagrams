@@ -15,43 +15,41 @@ a.west -> @.west = (-200.0pt, 10.0pt)
 ============================================================
 TEST 2: wires between sides at right angles bend
 ============================================================
-a.east -> @.north = (197.41928pt, 200.0pt)
-a.east -> @.south = (200.0pt, -200.0pt)
-a.west -> @.north = (-157.41928pt, 200.0pt)
-a.west -> @.south = (-169.7792pt, -200.0pt)
-a.north -> @.east = (200.0pt, 181.23932pt)
-a.north -> @.west = (-200.0pt, 200.0pt)
-a.south -> @.east = (200.0pt, -161.23932pt)
-a.south -> @.west = (-200.0pt, -185.95917pt)
+a.east -> @.north = (139.34799pt, 200.0pt)
+a.east -> @.south = (142.34927pt, -200.0pt)
+a.west -> @.north = (-107.72115pt, 200.0pt)
+a.west -> @.south = (-111.65712pt, -200.0pt)
+a.north -> @.east = (200.0pt, 129.94528pt)
+a.north -> @.west = (-200.0pt, 136.4566pt)
+a.south -> @.east = (200.0pt, -113.8723pt)
+a.south -> @.west = (-200.0pt, -121.31767pt)
 ============================================================
 ============================================================
-TEST 3: a bent wire ends at most at the corner of the boundary
+TEST 3: a bent wire ends short of the corner of the boundary
 ============================================================
-a.north -> @.west = (-200.0pt, 200.0pt)
+a.north -> @.west = (-200.0pt, 136.4566pt)
 ============================================================
 ============================================================
 TEST 4: wires from ports go like wires from their side
 ============================================================
 a.north.1 -> @.north = (20.0pt, 200.0pt)
-a.east.1 -> @.north = (197.41928pt, 200.0pt)
+a.east.1 -> @.north = (139.34799pt, 200.0pt)
 ============================================================
 ============================================================
 TEST 5: wires from corners end offset along their diagonal
 ============================================================
-a.north east -> @.north = (160.33951pt, 200.0pt)
-a.north east -> @.east = (200.0pt, 144.15955pt)
-a.south west -> @.west = (-200.0pt, -148.8794pt)
-a.north east -> @.west = (-200.0pt, 200.0pt)
-a.south west -> @.north = (-194.49905pt, 200.0pt)
-a.south east -> @.north = (200.0pt, 200.0pt)
-a.north west -> @.south = (-200.0pt, -200.0pt)
+a.north east -> @.north = (128.1222pt, 200.0pt)
+a.north east -> @.east = (200.0pt, 117.22179pt)
+a.south west -> @.west = (-200.0pt, -109.59499pt)
+a.north east -> @.west = (-200.0pt, 144.23178pt)
+a.south west -> @.north = (-118.60095pt, 200.0pt)
+a.south east -> @.north = (147.54099pt, 200.0pt)
+a.north west -> @.south = (-121.679pt, -200.0pt)
 ============================================================
 ============================================================
-TEST 6: wires involving other anchors end at the anchor of the boundary
+TEST 6: a wire from an anchor without a direction goes straight across
 ============================================================
-a.center -> @.north = (0.0pt, 200.0pt)
-a.north -> @.north east = (200.0pt, 200.0pt)
-a.north -> @.center = (0.0pt, 0.0pt)
+a.center -> @.north = (20.0pt, 200.0pt)
 ============================================================
 ============================================================
 TEST 7: ends facing inwards on a side are computed, others are anchors

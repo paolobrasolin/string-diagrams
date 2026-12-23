@@ -95,8 +95,8 @@
   }
 }
 
-% NOTE: the loose ends from north east and south east drift past the corners north east and south east of the disk, so they stop there, right of the one from north, as at the corners of a rectangle.
-\TEST{loose ends that drift past the corners of a disk stop there}{
+% NOTE: the whole drift would take the loose ends from north east and south east past the corners north east and south east of the disk, so they end short of them, as on a rectangle, right of the one from north.
+\TEST{loose ends that drift to the corners of a disk end short of them}{
   \PICTURE{
     \node[box, small] (f) at (30pt,0pt) {};
     \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
@@ -113,8 +113,8 @@
   }
 }
 
-% NOTE: the east side of the turned square has the same coordinate along its north side as its corner north east, so the loose end must stop at the corner itself.
-\TEST{a loose end that drifts past the corner of a turned square stops there}{
+% NOTE: the east side of the turned square has the same coordinate along its north side as its corner north east, so the loose end must stay on the north side.
+\TEST{a loose end that drifts to the corner of a turned square ends short of it}{
   \PICTURE{
     \node[box, small] (f) at (30pt,0pt) {};
     \node[boundary, rotate=20, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
@@ -128,6 +128,41 @@
     \node[circle, minimum size=30pt, inner sep=0pt] (f) at (57pt,0pt) {};
     \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
     \LOG{\wires[use boundary=B]{ f.0 = @.north, f.0 = @.south }}
+  }
+}
+
+\TEST{loose ends of two copies in a disk end apart, in their order}{
+  \PICTURE{
+    \node[dot] (p) at (-10pt,-40pt) {};
+    \node[dot] (q) at (10pt,-40pt) {};
+    \node[boundary, circle, minimum size=140pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ p.west = @.north, q.west = @.north }}
+  }
+}
+
+\TEST{loose ends of two copies end apart on a side of a turned boundary, on both ways}{
+  \PICTURE{
+    \node[dot] (p) at (-10pt,-30pt) {};
+    \node[dot] (q) at (10pt,-30pt) {};
+    \node[boundary, rotate=20, minimum size=120pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ p.west = @.north, q.west = @.north, p.east = @.north, q.east = @.north }}
+  }
+}
+
+% NOTE: f counts as inside the rectangle by the square between its anchors south west and north east, but its point at 0 degrees lies right of the rectangle.
+\TEST{a loose end from a point right of a rectangle goes to its corner}{
+  \PICTURE{
+    \node[circle, minimum size=50pt, inner sep=0pt] (f) at (0pt,0pt) {};
+    \node[boundary, minimum size=40pt, inner sep=0pt, fit={(0pt,0pt)}] (B) {};
+    \LOG{\wires[use boundary=B]{ f.0 = @.north }}
+  }
+}
+
+% NOTE: the nodes and the boundary stay upright on the page, so the ends are right above and right beside their sources.
+\TEST{in a rotated picture, a loose end that leaves straight goes straight across}{
+  \PICTURE[rotate=20]{
+    \node[box, small] (f) at (0pt,0pt) {};
+    \LOG{\wires{ f.north = @.north, f.east = @.east }}
   }
 }
 

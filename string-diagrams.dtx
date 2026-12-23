@@ -1036,6 +1036,11 @@
 %
 % \subsection{Changes from earlier versions}
 %
+% Version 0.8.0 changes a behavior of 0.7.0:
+% \begin{itemize}
+%   \item A loose end that leaves its node at a slant, or along the side, ends a little closer to its node. It could end at the corner of the boundary, where several loose ends became one.
+% \end{itemize}
+%
 % Version 0.7.0 changes some behaviors of 0.6.0:
 % \begin{itemize}
 %   \item Under \texttt{transform shape}, a boundary rotates, mirrors and scales with its picture, as other nodes do, and so do its margins. It stayed upright, so loose ends could run through the boxes.
@@ -3945,113 +3950,8 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_clamp_to_node:n}
-%   Moves the point in the internal \texttt{pgf} variables to the nearest point of the bounding rectangle of the given node, if it lies outside it.
-%    \begin{macrocode}
-\dim_new:N \l_@@_x_dim
-\dim_new:N \l_@@_y_dim
-\cs_new_protected:Nn \@@_clamp_to_node:n {
-  \dim_set:Nn \l_@@_x_dim { \pgf@x }
-  \dim_set:Nn \l_@@_y_dim { \pgf@y }
-  \pgfpointanchor { #1 } { north~east }
-  \dim_set:Nn \l_@@_x_dim { \dim_min:nn { \l_@@_x_dim } { \pgf@x } }
-  \dim_set:Nn \l_@@_y_dim { \dim_min:nn { \l_@@_y_dim } { \pgf@y } }
-  \pgfpointanchor { #1 } { south~west }
-  \dim_set:Nn \l_@@_x_dim { \dim_max:nn { \l_@@_x_dim } { \pgf@x } }
-  \dim_set:Nn \l_@@_y_dim { \dim_max:nn { \l_@@_y_dim } { \pgf@y } }
-  \pgfpoint { \l_@@_x_dim } { \l_@@_y_dim }
-}
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{macro}{\@@_point_across:nnnn,\@@_angle_x:n,\@@_angle_y:n,\@@_set_drift:n}
-%   Performs the core calculation for \cmd{\@@_end_coordinate:NnnnnN}: the point where a wire from an anchor reaches a side of a node that holds it.
-%   The result is stored in the internal \texttt{pgf} variables.
-%   The point is on the line of the side, across from the source.
-%   A wire that leaves its source along the side, or diagonally, drifts along the side as it goes: by \cs{c_@@_drift_tl} of the distance to the side, the golden ratio less one, towards the direction it leaves in.
-%   The direction is the angle the wire leaves its source at (see \cmd{\@@_outline_angle:Nnn}), as its two signs, which \cmd{\@@_angle_x:n} and \cmd{\@@_angle_y:n} expand to: a sign is 0 within about half a degree of square to its axis.
-%   A wire that leaves its source away from the side drifts as one that leaves it towards the side.
-%   On a box or a rectangle that isn't rotated, mirrored or scaled unevenly, a point past a corner of the node is moved to that corner.
-%   On any other node, the point moves along the side onto the border, as \cmd{\@@_onto_border:nn} does, which stops it at the corners of the side too.
-%   For that, the point straight across from the source, with no drift, goes to \cs{l_@@_sx_dim} and \cs{l_@@_sy_dim}.
-%   \begin{arguments}
-%     \item source node
-%     \item source anchor
-%     \item target node (can be boundary)
-%     \item target anchor, a side
-%   \end{arguments}
-%    \begin{macrocode}
-\tl_const:Nn \c_@@_drift_tl { .618 }
-\tl_new:N \l_@@_drift_tl
-\tl_new:N \l_@@_drift_angle_tl
-\cs_new:Nn \@@_angle_x:n
-  { \fp_eval:n { abs ( cosd ( #1 ) ) < 0.01 ? 0 : sign ( cosd ( #1 ) ) } }
-\cs_new:Nn \@@_angle_y:n
-  { \fp_eval:n { abs ( sind ( #1 ) ) < 0.01 ? 0 : sign ( sind ( #1 ) ) } }
-\cs_new_protected:Nn \@@_set_drift:n {
-  \tl_set:Ne \l_@@_drift_tl
-    { \int_case:nnF { #1 } { { 1 } { \c_@@_drift_tl } { -1 } { - \c_@@_drift_tl } } { 0 } }
-}
-\cs_new_protected:Nn \@@_point_across:nnnn {
-  \@@_outline_angle:Nnn \l_@@_drift_angle_tl { #1 } { #2 }
-  \pgfpointanchor{#1}{#2} \pgf@xa=\pgf@x \pgf@ya=\pgf@y
-  \pgfpointanchor{#3}{#4} \pgf@xb=\pgf@x \pgf@yb=\pgf@y
-  \dim_set:Nn \l_@@_sx_dim { \pgf@x }
-  \dim_set:Nn \l_@@_sy_dim { \pgf@y }
-  \tl_if_empty:NF \l_@@_drift_angle_tl
-    {
-      \str_case:nn { #4 }
-        {
-          { north }
-            {
-              \@@_set_drift:n { \@@_angle_x:V \l_@@_drift_angle_tl }
-              \@@_point_across_along_x:
-            }
-          { south }
-            {
-              \@@_set_drift:n { - \@@_angle_x:V \l_@@_drift_angle_tl }
-              \@@_point_across_along_x:
-            }
-          { east }
-            {
-              \@@_set_drift:n { \@@_angle_y:V \l_@@_drift_angle_tl }
-              \@@_point_across_along_y:
-            }
-          { west }
-            {
-              \@@_set_drift:n { - \@@_angle_y:V \l_@@_drift_angle_tl }
-              \@@_point_across_along_y:
-            }
-        }
-    }
-  \dim_set:Nn \l_@@_x_dim { \pgf@x }
-  \dim_set:Nn \l_@@_y_dim { \pgf@y }
-  \@@_set_center:n { #3 }
-  \@@_if_rectangle:nTF { #3 }
-    {
-      \pgf@x = \l_@@_x_dim
-      \pgf@y = \l_@@_y_dim
-      \@@_clamp_to_node:n { #3 }
-    }
-    { \@@_onto_border:nn { #3 } { #4 } }
-}
-\dim_new:N \l_@@_sx_dim
-\dim_new:N \l_@@_sy_dim
-\cs_new_protected:Nn \@@_point_across_along_x: {
-  \dim_set:Nn \l_@@_sx_dim { \pgf@xa }
-  \pgfpoint { \pgf@xa + \l_@@_drift_tl * ( \pgf@yb - \pgf@ya ) } { \pgf@yb }
-}
-\cs_new_protected:Nn \@@_point_across_along_y: {
-  \dim_set:Nn \l_@@_sy_dim { \pgf@ya }
-  \pgfpoint { \pgf@xb } { \pgf@ya + \l_@@_drift_tl * ( \pgf@xb - \pgf@xa ) }
-}
-\cs_generate_variant:Nn \@@_angle_x:n { V }
-\cs_generate_variant:Nn \@@_angle_y:n { V }
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{variable}{\l_@@_lo_fp,\l_@@_hi_fp,\l_@@_mid_fp,\l_@@_glo_fp,\l_@@_ghi_fp,\l_@@_gmid_fp,\l_@@_target_fp,\l_@@_ux_fp,\l_@@_uy_fp,\l_@@_straight_fp,\l_@@_corner_fp,\l_@@_at_corner_bool}
-%   Scratch variables for \cmd{\@@_onto_border:nn}.
+% \begin{variable}{\l_@@_lo_fp,\l_@@_hi_fp,\l_@@_mid_fp,\l_@@_glo_fp,\l_@@_ghi_fp,\l_@@_gmid_fp,\l_@@_target_fp,\l_@@_ux_fp,\l_@@_uy_fp,\l_@@_straight_fp,\l_@@_drift_fp,\l_@@_corner_fp,\l_@@_rectangle_bool,\l_@@_drift_angle_tl,\l_@@_from_x_dim,\l_@@_from_y_dim}
+%   Scratch variables for \cmd{\@@_point_across:nnnn}.
 %    \begin{macrocode}
 \fp_new:N \l_@@_lo_fp
 \fp_new:N \l_@@_hi_fp
@@ -4063,79 +3963,132 @@
 \fp_new:N \l_@@_ux_fp
 \fp_new:N \l_@@_uy_fp
 \fp_new:N \l_@@_straight_fp
+\fp_new:N \l_@@_drift_fp
 \fp_new:N \l_@@_corner_fp
-\bool_new:N \l_@@_at_corner_bool
+\bool_new:N \l_@@_rectangle_bool
+\tl_new:N \l_@@_drift_angle_tl
+\dim_new:N \l_@@_from_x_dim
+\dim_new:N \l_@@_from_y_dim
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_onto_border:nn,\@@_onto_border_search:n,\@@_along:N,\@@_stop_at_corner:nn}
-%   Moves the point in \cs{l_@@_x_dim} and \cs{l_@@_y_dim} along a side of a node onto its border, and stores it in the internal \texttt{pgf} variables.
-%   The side runs square to the line from the center of the node to the anchor of the side: so on a node that isn't turned, along $x$ for the north and south sides and along $y$ for the others.
-%   A point that has drifted past a corner of the side, as \texttt{north east} for the north side, stops at that corner, as on a rectangle (see \cmd{\@@_point_across:nnnn}).
-%   Else it could go round the border: on a disk, an end that drifts past the right of the disk reaches its east point, beside its source, and its wire loops.
-%   \cmd{\@@_stop_at_corner:nn} checks each corner of the side that the shape has, as its coordinate along the side, against the point straight across from the source, in \cs{l_@@_sx_dim} and \cs{l_@@_sy_dim}.
-%   If that point lies past the corner already, as from a node near the rim of a disk, the drift doesn't take the end further out than it: the wire goes straight.
-%   Otherwise, the point keeps its coordinate along the side, and goes to the point of the border with that coordinate, on the half of the border around the anchor of the side.
-%   That half runs from 90 degrees before the anchor to 90 degrees after it, seen from the center; along it, the coordinate goes one way on a convex node, so halving the range 18 times finds the point, within a thousandth of a degree.
-%   A point straight across from the anchor takes the anchor itself, and a coordinate past the ends of the half takes the nearer end, as from the border of a round node that sticks out of the boundary although its box is inside, or on a shape without corner anchors.
-%   It reads the center of the node that \cmd{\@@_set_center:n} set.
+% \begin{macro}{\@@_point_across:nnnn,\@@_shorten_drift:nn,\@@_towards_corner:nnn,\@@_onto_border_search:n,\@@_along:N}
+%   Performs the core calculation for \cmd{\@@_end_coordinate:NnnnnN}: the point where a wire from an anchor reaches a side of a node that holds it.
+%   The result is stored in the internal \texttt{pgf} variables.
+%   The side runs square to the line from the center of the node to the anchor of the side, whichever way the node or the picture is turned; \cmd{\@@_along:N} gives the coordinate of a point along it, from the center.
+%   \begin{itemize}
+%     \item \emph{Drift.}
+%       The point is across from the source, with the same coordinate along the side.
+%       A wire that leaves its source along the side, or diagonally, drifts along the side as it goes: by \cs{c_@@_drift_fp} of its distance to the side, the golden ratio less one, the way it leaves.
+%       The way is the sign of the sine of the angle from the direction of the side to the one the wire leaves its source at (see \cmd{\@@_outline_angle:Nnn}): it is 0 within about half a degree of square to the side.
+%       A wire that leaves its source away from the side drifts as one that leaves it towards the side.
+%     \item \emph{Corners.}
+%       The drift is shortened, so that the end doesn't reach the corner of the side that it drifts to, as \texttt{north east} for the north side, if the shape has that corner; \cmd{\@@_shorten_drift:nn} does it for a corner, and \cmd{\@@_towards_corner:nnn} expands to the new coordinate.
+%       The end comes closer to the corner as the drift grows, and never gets there: with a drift $d$, and the room $r$ from the point straight across to the corner, it moves by $dr/(d+r)$.
+%       So ends that leave alike, side by side, end apart and in the order of their sources, however long the drift; stopped at the corner, they would all end there.
+%       If the point straight across lies past the corner already, as from a node near the rim of a disk, there is no room, and the wire goes straight; on a rectangle it goes to the corner.
+%     \item \emph{Border.}
+%       On a box or a rectangle that isn't rotated, mirrored or scaled unevenly, the point is on the line of the side.
+%       On any other node, it is the point of the border with its coordinate, on the half of the border around the anchor of the side.
+%       That half runs from 90 degrees before the anchor to 90 degrees after it, seen from the center; along it, the coordinate goes one way on a convex node, so halving the range 18 times finds the point, within a thousandth of a degree.
+%       A point straight across from the anchor takes the anchor itself, and a coordinate past the ends of the half takes the nearer end, as from the border of a round node that sticks out of the boundary although its box is inside, or on a shape without corner anchors.
+%     \item \emph{Handle.}
+%       The handle of a wire that drifts is then set by \cmd{\@@_find_handle:nn}.
+%   \end{itemize}
 %   \begin{arguments}
-%     \item node
-%     \item side
+%     \item source node
+%     \item source anchor
+%     \item target node (can be boundary)
+%     \item target anchor, a side
 %   \end{arguments}
 %    \begin{macrocode}
-\cs_new_protected:Nn \@@_onto_border:nn {
+\fp_const:Nn \c_@@_drift_fp { .618 }
+\cs_new_protected:Nn \@@_point_across:nnnn {
+  \@@_outline_angle:Nnn \l_@@_drift_angle_tl { #1 } { #2 }
   \pgfpointanchor { #1 } { #2 }
+  \dim_set:Nn \l_@@_from_x_dim { \pgf@x }
+  \dim_set:Nn \l_@@_from_y_dim { \pgf@y }
+  \@@_set_center:n { #3 }
+  \pgfpointanchor { #3 } { #4 }
   \@@_polar:nn { \pgf@x } { \pgf@y }
   \fp_set:Nn \l_@@_ux_fp { - sind ( \l_@@_theta_fp ) }
   \fp_set:Nn \l_@@_uy_fp { cosd ( \l_@@_theta_fp ) }
-  \pgf@x = \l_@@_sx_dim
-  \pgf@y = \l_@@_sy_dim
+  \pgf@x = \l_@@_from_x_dim
+  \pgf@y = \l_@@_from_y_dim
   \@@_along:N \l_@@_straight_fp
-  \pgf@x = \l_@@_x_dim
-  \pgf@y = \l_@@_y_dim
-  \@@_along:N \l_@@_target_fp
-  \bool_set_false:N \l_@@_at_corner_bool
+  \fp_zero:N \l_@@_drift_fp
+  \tl_if_empty:NF \l_@@_drift_angle_tl
+    {
+      \fp_compare:nF { abs ( sind ( \l_@@_drift_angle_tl - \l_@@_theta_fp ) ) < 0.01 }
+        {
+          \fp_set:Nn \l_@@_drift_fp
+            {
+              \c_@@_drift_fp * sign ( sind ( \l_@@_drift_angle_tl - \l_@@_theta_fp ) )
+              * (
+                  \l_@@_radius_fp
+                  - \dim_to_fp:n { \l_@@_from_x_dim - \l_@@_cx_dim } * \l_@@_uy_fp
+                  + \dim_to_fp:n { \l_@@_from_y_dim - \l_@@_cy_dim } * \l_@@_ux_fp
+                )
+            }
+        }
+    }
+  \fp_set:Nn \l_@@_target_fp { \l_@@_straight_fp + \l_@@_drift_fp }
+  \@@_if_rectangle:nTF { #3 }
+    { \bool_set_true:N \l_@@_rectangle_bool }
+    { \bool_set_false:N \l_@@_rectangle_bool }
   % the corners of a side are those whose names hold the side
   \clist_map_inline:nn { north~west , north~east , south~west , south~east }
     {
-      \str_if_in:nnT { ##1 } { #2 }
-        { \@@_stop_at_corner:nn { #1 } { ##1 } }
+      \str_if_in:nnT { ##1 } { #4 }
+        { \@@_shorten_drift:nn { #3 } { ##1 } }
     }
-  \bool_if:NTF \l_@@_at_corner_bool
-    { \pgfpoint { \l_@@_x_dim } { \l_@@_y_dim } }
+  \bool_if:NTF \l_@@_rectangle_bool
+    {
+      \pgfpoint
+        {
+          \l_@@_cx_dim + \fp_to_dim:n
+            { \l_@@_radius_fp * \l_@@_uy_fp + \l_@@_target_fp * \l_@@_ux_fp }
+        }
+        {
+          \l_@@_cy_dim + \fp_to_dim:n
+            { \l_@@_target_fp * \l_@@_uy_fp - \l_@@_radius_fp * \l_@@_ux_fp }
+        }
+    }
     {
       \fp_compare:nNnTF { abs ( \l_@@_target_fp ) } < { 0.01 }
-        { \pgfpointanchor { #1 } { #2 } }
-        { \@@_onto_border_search:n { #1 } }
+        { \pgfpointanchor { #3 } { #4 } }
+        { \@@_onto_border_search:n { #3 } }
     }
+  \fp_compare:nNnF { \l_@@_drift_fp } = { 0 }
+    { \@@_find_handle:nn { #3 } { #4 } }
 }
-\cs_new_protected:Nn \@@_stop_at_corner:nn {
+\cs_new_protected:Nn \@@_shorten_drift:nn {
   \cs_if_exist:cT { pgf@anchor@ \use:c { pgf@sh@ns@ #1 } @ #2 }
     {
       \pgfpointanchor { #1 } { #2 }
       \@@_along:N \l_@@_corner_fp
-      \fp_compare:nNnT
-        { \l_@@_corner_fp * ( \l_@@_target_fp - \l_@@_corner_fp ) } > { 0 }
+      \fp_compare:nNnT { \l_@@_corner_fp * \l_@@_drift_fp } > { 0 }
         {
-          \fp_compare:nNnTF
-            { \l_@@_corner_fp * ( \l_@@_corner_fp - \l_@@_straight_fp ) } < { 0 }
+          \fp_set:Nn \l_@@_target_fp
             {
-              \fp_set:Nn \l_@@_target_fp
-                {
-                  \l_@@_corner_fp > 0
-                    ? min ( \l_@@_target_fp , \l_@@_straight_fp )
-                    : max ( \l_@@_target_fp , \l_@@_straight_fp )
-                }
+              \@@_towards_corner:nnn
+                { \l_@@_straight_fp } { \l_@@_target_fp } { \l_@@_corner_fp }
             }
-            {
-              \bool_set_true:N \l_@@_at_corner_bool
-              \dim_set:Nn \l_@@_x_dim { \pgf@x }
-              \dim_set:Nn \l_@@_y_dim { \pgf@y }
-            }
+        }
+      \bool_if:NT \l_@@_rectangle_bool
+        {
+          \fp_compare:nNnT
+            { \l_@@_corner_fp * ( \l_@@_target_fp - \l_@@_corner_fp ) } > { 0 }
+            { \fp_set_eq:NN \l_@@_target_fp \l_@@_corner_fp }
         }
     }
 }
+\cs_new:Nn \@@_towards_corner:nnn
+  {
+    \fp_compare:nTF { ( #2 - #1 ) * ( #3 - #1 ) > 0 }
+      { #1 + ( #2 - #1 ) * ( #3 - #1 ) / ( #2 + #3 - 2 * #1 ) }
+      { #1 }
+  }
 \cs_new_protected:Nn \@@_onto_border_search:n {
   \fp_set:Nn \l_@@_lo_fp { -90 }
   \fp_set:Nn \l_@@_hi_fp { 90 }
@@ -4176,6 +4129,64 @@
       + \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } * \l_@@_uy_fp
     }
 }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_find_handle:nn,\@@_set_handle:nn}
+%   A wire that lands nearer than its drift could swing past its end, and come back to it: \TikZ\ puts the handle of the curve at its source at .3915 of the length of the wire, which can be farther out than the end.
+%   \cmd{\@@_find_handle:nn} finds, for a wire that drifts, how far its handle can go: to the line on which the wire arrives, which runs through its end square to the side.
+%   It reads the end in the internal \texttt{pgf} variables, and leaves them as they are; the distance goes to \cs{l_@@_handle_tl}, which stays empty if the wire leaves along that line or away from it.
+%   \cmd{\@@_set_handle:nn} gives the distance to \TikZ, as \texttt{out max distance} or \texttt{in max distance}: only if the wire has the looseness and the distances that \TikZ\ begins with, in \cs{c_@@_handle_tl}, so that these keys override it.
+%   \begin{arguments}
+%     \item node that the wire reaches
+%     \item side of it
+%   \end{arguments}
+%    \begin{macrocode}
+\dim_new:N \l_@@_x_dim
+\dim_new:N \l_@@_y_dim
+\tl_new:N \l_@@_handle_tl
+\tl_new:N \l_@@_start_handle_tl
+\tl_new:N \l_@@_end_handle_tl
+\tl_new:N \l_@@_side_angle_tl
+\tl_const:Ne \c_@@_handle_tl
+  { \tikz@to@out@looseness / \tikz@to@out@min / \tikz@to@out@max }
+\cs_new_protected:Nn \@@_find_handle:nn {
+  \dim_set:Nn \l_@@_x_dim { \pgf@x }
+  \dim_set:Nn \l_@@_y_dim { \pgf@y }
+  \@@_outline_angle:Nnn \l_@@_side_angle_tl { #1 } { #2 }
+  \fp_compare:nT
+    { abs ( sind ( \l_@@_side_angle_tl - \l_@@_drift_angle_tl ) ) > 0.01 }
+    {
+      \tl_set:Ne \l_@@_handle_tl
+        {
+          \fp_to_dim:n
+            {
+              (
+                \dim_to_fp:n { \l_@@_x_dim - \l_@@_from_x_dim } * sind ( \l_@@_side_angle_tl )
+                - \dim_to_fp:n { \l_@@_y_dim - \l_@@_from_y_dim } * cosd ( \l_@@_side_angle_tl )
+              ) / sind ( \l_@@_side_angle_tl - \l_@@_drift_angle_tl )
+            }
+        }
+      \dim_compare:nNnT { \l_@@_handle_tl } < { 0pt }
+        { \tl_clear:N \l_@@_handle_tl }
+    }
+  \pgfpoint { \l_@@_x_dim } { \l_@@_y_dim }
+}
+\cs_new_protected:Nn \@@_set_handle:nn {
+  \bool_lazy_and:nnT
+    { ! \tl_if_empty_p:n { #2 } }
+    {
+      \str_if_eq_p:eV
+        {
+          \use:c { tikz@to@ #1 @looseness } / \use:c { tikz@to@ #1 @min }
+          / \use:c { tikz@to@ #1 @max }
+        }
+        \c_@@_handle_tl
+    }
+    { \cs_set:cpn { tikz@to@ #1 @max } { #2 } }
+}
+\cs_generate_variant:Nn \@@_set_handle:nn { nV }
+\prg_generate_conditional_variant:Nnn \str_if_eq:nn { eV } { p }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -4246,6 +4257,7 @@
 %     \item \emph{Angles.}
 %       \TikZ's own \texttt{out} and \texttt{in} draw the curve.
 %       The code sets them only if keys after \texttt{wire} haven't.
+%       With both angles its own, it also shortens the handle of a wire that drifts (see \cmd{\@@_find_handle:nn}).
 %     \item \emph{Inwards.}
 %       An end faces inwards when its node holds the other, as \cmd{\@@_faces_inwards:} tells.
 %       Then its angle turns round, and a side without a port is reached straight across, as on the boundary.
@@ -4276,6 +4288,13 @@
   \bool_if:NTF \l_@@_wire_drawn_bool
     {
       \tl_set_eq:NN \tikztotarget \l_@@_target_tl
+      \str_if_eq:eeT
+        { \exp_not:o { \tikz@to@out } \exp_not:o { \tikz@to@in } }
+        { \exp_not:N \s_@@_auto \exp_not:N \s_@@_auto }
+        {
+          \@@_set_handle:nV { out } \l_@@_start_handle_tl
+          \@@_set_handle:nV { in } \l_@@_end_handle_tl
+        }
       \str_if_eq:eeT { \exp_not:o { \tikz@to@out } } { \exp_not:N \s_@@_auto }
         { \cs_set:Npe \tikz@to@out { \tl_use:N \l_@@_start_angle_tl } }
       \str_if_eq:eeT { \exp_not:o { \tikz@to@in } } { \exp_not:N \s_@@_auto }
@@ -4318,12 +4337,16 @@
         { \tl_set:Ne \l_@@_start_angle_tl { \int_eval:n { \l_@@_start_angle_tl - 180 } } }
       \bool_if:NT \l_@@_end_in_bool
         { \tl_set:Ne \l_@@_end_angle_tl { \int_eval:n { \l_@@_end_angle_tl - 180 } } }
+      \tl_clear:N \l_@@_handle_tl
       \@@_end_coordinate:NVVVVN \l_@@_source_tl
         \l_@@_start_node_tl \l_@@_start_anchor_tl
         \l_@@_end_node_tl \l_@@_end_anchor_tl \l_@@_start_in_bool
+      \tl_set_eq:NN \l_@@_end_handle_tl \l_@@_handle_tl
+      \tl_clear:N \l_@@_handle_tl
       \@@_end_coordinate:NVVVVN \l_@@_target_tl
         \l_@@_end_node_tl \l_@@_end_anchor_tl
         \l_@@_start_node_tl \l_@@_start_anchor_tl \l_@@_end_in_bool
+      \tl_set_eq:NN \l_@@_start_handle_tl \l_@@_handle_tl
       \bool_lazy_and:nnT { \l_@@_start_in_bool } { \@@_if_side_name_p:V \l_@@_start_anchor_tl }
         { \bool_set_true:N \l_@@_start_moved_bool }
     }

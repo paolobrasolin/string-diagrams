@@ -64,8 +64,8 @@
   }
 }
 
-% NOTE: a.north is at y=70pt, so the end would sit at y=205.95917pt, above the top of the boundary at y=200pt.
-\TEST{a bent wire ends at most at the corner of the boundary}{
+% NOTE: a.north is at y=70pt, so the whole drift would take the end to y=205.95917pt, above the top of the boundary at y=200pt.
+\TEST{a bent wire ends short of the corner of the boundary}{
   \PICTURE{
     \SETUP
     \TARGET{a}{north}{west}
@@ -94,13 +94,11 @@
   }
 }
 
-% NOTE: \wires stops wires from anchors without a direction before they get here (see wires.lvt); wires to other anchors of the boundary, such as its corners, end at them.
-\TEST{wires involving other anchors end at the anchor of the boundary}{
+% NOTE: \wires stops wires from anchors without a direction before they get here (see wires.lvt).
+\TEST{a wire from an anchor without a direction goes straight across}{
   \PICTURE{
     \SETUP
     \TARGET{a}{center}{north}
-    \TARGET{a}{north}{north east}
-    \TARGET{a}{north}{center}
   }
 }
 
