@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Expand the end of a wire as a whole, as TikZ does with a coordinate, so that a macro, as the variable of a `\foreach`, can hold the node and the anchor together: with `\s` set to `f.north`, `\draw (g.south) to[wire] (\s);`, `\wires{ g.south = \s }` and `\wires{ \s = g.south }` gave "Wire end `\s' is on a node that doesn't exist", since the package looked for the dot before it expanded `\s`. A macro that holds only a node or only an anchor worked already, except `@` where a call has to recognize it, as in `\wires{ f = \s }`. The errors about a wrong end now show the value of the macro, not its name.
+
 ## [0.7.0] - 2026-12-22
 
 ### Changed

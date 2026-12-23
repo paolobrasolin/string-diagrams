@@ -27,6 +27,17 @@
   \draw[dashed] (f) to[wire, bend left] (g);
 \end{tikzpicture}
 
+%% CASE: whole wire ends in the variables of a foreach, in a call and on a path
+\begin{tikzpicture}
+  \node[box] (f) at (0,0) {f};
+  \node[box] (g) at (0,1.5) {g};
+  \node[box] (h) at (2,1.5) {h};
+  \foreach \s/\t in {f.north west/g.south west, f.north east/g.south east}
+    { \wires{ \s = \t } }
+  \foreach \s in {h.south, h.south west}
+    { \draw (f.east) to[wire] (\s); }
+\end{tikzpicture}
+
 %% CASE: two calls with same boundary
 \begin{tikzpicture}
   \node[box, ports={north=1, south=1}] (f) at (0,0) {f};

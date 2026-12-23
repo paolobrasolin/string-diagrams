@@ -229,10 +229,13 @@
   \MAP{a = { {north, south} = b.south }}
 }
 
-% NOTE: the string of the control symbol \, has a comma, that of \= an equals sign, and that of \{ a brace, but none of them is a character that makes a group: the regular expression decides, so these are names.
+% NOTE: the string of the control symbol \, has a comma, that of \= an equals sign, and that of \{ a brace, but none of them is a character that makes a group: the regular expression decides, so these are names. A name is expanded before it is read, so the three are made unexpandable here.
 \TEST{a name with a control symbol of a comma, an equals sign or a brace is a name}{
-  \MAP{a\,b.north = c\=d.south}
-  \MAP{e\{f.north = g.south}
+  \begingroup
+    \let\,\relax \let\=\relax \let\{\relax
+    \MAP{a\,b.north = c\=d.south}
+    \MAP{e\{f.north = g.south}
+  \endgroup
 }
 
 \TEST{keys followed by nothing are an error}{

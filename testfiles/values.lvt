@@ -115,4 +115,54 @@
   }
 }
 
+% NOTE: TikZ expands a coordinate as a whole before it looks for its dot, so the variable of a \foreach can hold a node and its anchor together. The next three tests draw each wire twice, with the variables and with the ends written out, and the two must log the same. Before, each variable was taken for the name of a node, which doesn't exist.
+\TEST{the wire key takes a whole target from the variable of a foreach}{
+  \PICTURE{
+    \node[box, square] (v21) at (0pt,0pt) {};
+    \node[box, square] (v22) at (200pt,100pt) {};
+    \foreach \e in {v22.south west} {
+      \LOG{\draw (v21.north) to[wire] (\e);}
+      \LOG{\path (v21) edge[wire] (\e);}
+    }
+    \LOG{\draw (v21.north) to[wire] (v22.south west);}
+    \LOG{\path (v21) edge[wire] (v22.south west);}
+  }
+}
+
+\TEST{a call takes whole ends from the variables of a foreach, in groups too}{
+  \PICTURE{
+    \node[box, square] (v23) at (0pt,0pt) {};
+    \node[box, square] (v24) at (200pt,100pt) {};
+    \foreach \e/\f in {v23.north.1/v24.south.1} {
+      \LOG{\wires[boundary=none]{ \e = \f }}
+      \LOG{\wires[boundary=none]{ v23 = { \f }, \e = { v24.west, [bend left] \f } }}
+    }
+    \LOG{\wires[boundary=none]{ v23.north.1 = v24.south.1 }}
+    \LOG{\wires[boundary=none]{ v23 = { v24.south.1 }, v23.north.1 = { v24.west, [bend left] v24.south.1 } }}
+  }
+}
+
+\TEST{a call takes a whole loose end from the variable of a foreach}{
+  \PICTURE{
+    \node[box, square] (v25) at (0pt,0pt) {};
+    \node[box, square] (v26) at (200pt,0pt) {};
+    \foreach \e in {@.north} {
+      \LOG{\wires{ v25.north east = \e, \e = v26.north }}
+    }
+    \LOG{\wires{ v25.north east = @.north, @.north = v26.north }}
+  }
+}
+
+\TEST{a wrong end from a variable is an error that shows the end}{
+  \PICTURE{
+    \node[box, square] (v27) at (0pt,0pt) {};
+    \foreach \e in {v28.north, v27.nowhere, @.north, {v27.east, v27.west}} {
+      \wires[boundary=none]{ v27.north = \e }
+    }
+    \foreach \e in {v28.north, v27.nowhere, {0,1}} {
+      \draw (v27.north) to[wire] (\e);
+    }
+  }
+}
+
 \END

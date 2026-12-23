@@ -319,7 +319,7 @@
 %
 % \subsection{Wires}
 %
-% \begin{function}[added=2023-05-31,updated=2026-12-22]{\wires}
+% \begin{function}[added=2023-05-31,updated=2026-12-23]{\wires}
 %   \begin{syntax}
 %     \cs{wires}\oarg{\TikZ\ keys}\marg{wires}
 %   \end{syntax}
@@ -348,6 +348,10 @@
 % \end{itemize}
 % Wires leave the border square: sides and ports straight out, corners diagonally.
 % Anchors inside a node, such as \texttt{center}, aren't on its border, so wires can't start or end there.
+%
+% As in \TikZ, a macro can hold the node of a wire end, its anchor, or both.
+% For example, the variable of a \cs{foreach} can hold \texttt{f.north east}.
+% A macro can't hold keys in brackets, or a list of ends.
 %
 % Each call of \cmd\wires\ gives counts to the sides whose ports it uses.
 % A side without a count gets the highest number of a port of it in the call, so boxes need no \texttt{ports} key for \cmd\wires.
@@ -701,7 +705,7 @@
 %
 % \subsection{The wire key}
 %
-% \begin{function}[added=2026-11-11,updated=2026-12-22]{/tikz/wire,/tikz/every wire}
+% \begin{function}[added=2026-11-11,updated=2026-12-23]{/tikz/wire,/tikz/every wire}
 %   \begin{syntax}
 %     \cs{draw} (\meta{node}.\meta{anchor}) to[wire] (\meta{node}.\meta{anchor});
 %     \cs{path} (\meta{node}.\meta{anchor}) edge[wire] (\meta{node}.\meta{anchor});
@@ -3322,7 +3326,7 @@
 %       A point is looked up among the anchors resolved in the picture, which pgf records under the full names of their nodes.
 %     \item \emph{The text that was written,} such as \texttt{g.south.1}.
 %       A name is resolved as \TikZ\ resolves it, with the name prefix and suffix in force.
-%       An anchor may hold a macro, as the variable of a \cs{foreach}, so it is expanded, as pgf expands it: the code after this compares it with the names of sides and corners.
+%       \cmd{\@@_wire:} has expanded it, so any macro in it has given its text before the dot is looked for, and before the anchor is compared with the names of sides and corners.
 %   \end{itemize}
 %   The errors:
 %   \begin{itemize}
@@ -3367,7 +3371,6 @@
     {
       \@@_split_node_anchor:NNn #2 #3 { #1 }
       \tl_set:Ne #2 { \@@_resolve:V #2 }
-      \tl_set:Ne #3 { #3 }
     }
   \tl_if_empty:NTF #2
     {
@@ -4207,7 +4210,7 @@
 % \end{macro}
 %
 % \begin{variable}{\l_@@_wire_bool,\l_@@_wire_drawn_bool,\l_@@_start_moved_bool,\l_@@_given_target_tl,\l_@@_wire_anchors_int,\s_@@_auto}
-%   Scratch variables for the \texttt{wire} key: whether the to path at hand is a wire, whether it is drawn, which any error in it sets false, whether its start moves, its target as \TikZ\ gave it, and the count of recorded anchors as the wire begins; and the scan mark that stands for the angles the key computes.
+%   Scratch variables for the \texttt{wire} key: whether the to path at hand is a wire, whether it is drawn, which any error in it sets false, whether its start moves, its target as \TikZ\ gave it, expanded, and the count of recorded anchors as the wire begins; and the scan mark that stands for the angles the key computes.
 %    \begin{macrocode}
 \bool_new:N \l_@@_wire_bool
 \bool_new:N \l_@@_wire_drawn_bool
@@ -4231,6 +4234,9 @@
 %   \begin{itemize}
 %     \item \emph{Late.}
 %       The code runs after all the keys of the path, so that \texttt{wire flow} counts wherever it is set.
+%     \item \emph{Expanded.}
+%       \TikZ\ gives the target as it was written, and would expand it as a whole to read it as a coordinate.
+%       So it is expanded here in the same way, before it is read: a macro, as the variable of a \cs{foreach}, can hold a node, an anchor or both.
 %     \item \emph{Two hooks.}
 %       \TikZ\ computes a curve bent by \texttt{bend left} or \texttt{bend right} apart, from angles relative to the line between its ends.
 %       So both computations are hooked, with \cmd{\@@_curve_begins:} and \cmd{\@@_curve_ends:}: the ends are resolved alike, and a bent wire keeps its angles.
@@ -4258,6 +4264,7 @@
   \bool_set_true:N \l_@@_wire_drawn_bool
   \bool_set_false:N \l_@@_end_missing_bool
   \bool_set_false:N \l_@@_start_moved_bool
+  \tl_set:Ne \tikztotarget { \tikztotarget }
   \tl_set_eq:NN \l_@@_given_target_tl \tikztotarget
   \@@_wire_end:VNNN \tikztostart \l_@@_start_node_tl \l_@@_start_anchor_tl \c_true_bool
   \@@_wire_end:VNNN \tikztotarget \l_@@_end_node_tl \l_@@_end_anchor_tl \c_false_bool
@@ -4660,6 +4667,21 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}{\@@_parse_name:n}
+%   Reads the rest of a piece, in \cs{l_@@_parse_rest_tl}, as a name, and runs code if it can be one.
+%   The name is expanded first, once and as a whole, as \TikZ\ expands a coordinate, before anything looks for its dot: so a macro, as the variable of a \cs{foreach}, can hold a node, an anchor or both.
+%   Keys and lists aren't expanded, so a macro can't hold them.
+%   \begin{arguments}
+%     \item code
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_parse_name:n {
+  \tl_set:Ne \l_@@_parse_rest_tl { \l_@@_parse_rest_tl }
+  \@@_parse_if_name:VT \l_@@_parse_rest_tl { #1 }
+}
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}{\@@_parse_wires:nn,\@@_parse_top_alone:n}
 %   Unrolls the list given to \cmd\wires\ into wires and stores them, in order, with \cmd{\@@_store_wire:nnnnn}.
 %   Each wire is stored with the given list of \TikZ\ keys and its two ends, each as a node and an anchor.
@@ -4685,7 +4707,7 @@
 }
 \cs_new_protected:Nn \@@_parse_top_alone:n {
   \@@_parse_piece:nn { } { #1 }
-  \@@_parse_if_name:VT \l_@@_parse_rest_tl
+  \@@_parse_name:n
     {
       \tl_if_in:VnTF \l_@@_parse_rest_tl { . }
         {
@@ -4710,7 +4732,7 @@
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_parse_source:nnn {
   \@@_parse_piece:nn { #1 } { #2 }
-  \@@_parse_if_name:VT \l_@@_parse_rest_tl { \@@_parse_source_name:n { #3 } }
+  \@@_parse_name:n { \@@_parse_source_name:n { #3 } }
 }
 \cs_new_protected:Nn \@@_parse_source_name:n {
   \tl_if_in:VnTF \l_@@_parse_rest_tl { . }
@@ -4734,7 +4756,7 @@
 }
 \cs_new_protected:Nn \@@_parse_node_item:nnnn {
   \@@_parse_piece:nn { #1 } { #3 }
-  \@@_parse_if_name:VT \l_@@_parse_rest_tl
+  \@@_parse_name:n
     { \@@_parse_targets:VnVn \l_@@_parse_keys_tl { #2 } \l_@@_parse_rest_tl { #4 } }
 }
 \cs_generate_variant:Nn \@@_split_node_anchor:NNn { NNV }
@@ -4764,7 +4786,7 @@
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_parse_node_alone:nnn {
   \@@_parse_piece:nn { #1 } { #3 }
-  \@@_parse_if_name:VT \l_@@_parse_rest_tl { \@@_parse_node_alone_name:n { #2 } }
+  \@@_parse_name:n { \@@_parse_node_alone_name:n { #2 } }
 }
 \cs_new_protected:Nn \@@_parse_node_alone_name:n {
   \@@_split_node_anchor:NNV \l_@@_parse_node_tl \l_@@_parse_anchor_tl \l_@@_parse_rest_tl
@@ -4822,12 +4844,12 @@
 }
 \cs_new_protected:Nn \@@_parse_target_alone:nnnn {
   \@@_parse_piece:nn { #1 } { #4 }
-  \@@_parse_if_name:VT \l_@@_parse_rest_tl
+  \@@_parse_name:n
     { \@@_parse_wire:VnnV \l_@@_parse_keys_tl { #2 } { #3 } \l_@@_parse_rest_tl }
 }
 \cs_new_protected:Nn \@@_parse_target_node:nnnnn {
   \@@_parse_piece:nn { #1 } { #4 }
-  \@@_parse_if_name:VT \l_@@_parse_rest_tl
+  \@@_parse_name:n
     { \@@_parse_target_node_name:nnn { #2 } { #3 } { #5 } }
 }
 \cs_new_protected:Nn \@@_parse_target_node_name:nnn {
@@ -4849,7 +4871,7 @@
 }
 \cs_new_protected:Nn \@@_parse_target_anchor:nnnnn {
   \@@_parse_piece:nn { #1 } { #5 }
-  \@@_parse_if_name:VT \l_@@_parse_rest_tl
+  \@@_parse_name:n
     { \@@_store_wire:VnnnV \l_@@_parse_keys_tl { #2 } { #3 } { #4 } \l_@@_parse_rest_tl }
 }
 \cs_generate_variant:Nn \@@_parse_targets:nnnn { VVV , VnV }
@@ -5184,7 +5206,7 @@
 % \begin{macro}{\@@_draw_wire:nnnnn,\@@_draw_wire_from:nnnnn,\@@_draw_wire_edge:nnnnn,\@@_wire_coordinate:nn}
 %   Draws a wire as an edge with the \texttt{wire} key, followed by the keys of the call, so that it is drawn as on any path of \TikZ: the key sets its angles and moves its ends on the boundary, and raises an error for each end without an angle.
 %   The edge is an implementation detail, so it gets \TikZ's default \texttt{every edge}, which only draws it: the wires of \cmd\wires\ are styled by \texttt{every wire} and the keys of the call, not by the \texttt{every edge} of the picture.
-%   The coordinates are expanded first, since \TikZ\ hands the target to the key as written; an end without an anchor is a bare node.
+%   The coordinates are expanded first, so that \TikZ\ gets them as a user would write them; an end without an anchor is a bare node.
 %   \TikZ\ resolves the start of a path while reading it, before any key, so a start on a node that doesn't exist, or at an anchor its node lacks, would get only the error of pgf, which for an anchor is about a mathematical function: the start is resolved and checked first, and such a wire is reported and not drawn.
 %   \begin{arguments}
 %     \item \TikZ\ keys
