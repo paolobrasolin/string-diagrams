@@ -1073,6 +1073,8 @@
 %
 % \section{Implementation}
 %
+% \subsection{Setup}
+%
 % Open the \pkg{DocStrip} guards and set the internal namespace prefix (as per \LaTeX3 \pkg{DocStrip} convention).
 %    \begin{macrocode}
 %<*package>
@@ -1105,6 +1107,34 @@
 \cs_new:Nn \@@_sq:n { ( #1 ) * ( #1 ) }
 %    \end{macrocode}
 % \end{macro}
+%
+% \begin{macro}[EXP]{\@@_compass_angle:n,\@@_compass:n}
+%   The compass: the angles of the four sides and the four corners, in degrees.
+%   \cmd{\@@_compass_angle:n} expands to the angle of a name, from $-135$ to 180, and to nothing for any other name.
+%   \cmd{\@@_compass:n} expands to the name of an angle, an integer expression from $-720$ up, and to nothing for an angle that isn't a multiple of 45.
+%   So the side or corner opposite a direction is the name of the direction plus 180.
+%    \begin{macrocode}
+\cs_new:Nn \@@_compass_angle:n
+  {
+    \str_case:nn { #1 }
+      {
+        { east } { 0 } { north~east } { 45 } { north } { 90 } { north~west } { 135 }
+        { west } { 180 } { south~west } { -135 } { south } { -90 } { south~east } { -45 }
+      }
+  }
+\cs_generate_variant:Nn \@@_compass_angle:n { V , e }
+\cs_new:Nn \@@_compass:n
+  {
+    \int_case:nn { \int_mod:nn { #1 + 720 } { 360 } }
+      {
+        { 0 } { east } { 45 } { north~east } { 90 } { north } { 135 } { north~west }
+        { 180 } { west } { 225 } { south~west } { 270 } { south } { 315 } { south~east }
+      }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
+% \subsection{Boxes and dots}
 %
 % \begin{macro}[no-user-doc]{box}
 %   Define a rectangular shape: its ports are those of any node (see \cmd{\@@_port:nnn}).
@@ -1255,265 +1285,117 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_clamp_to_node:n}
-%   Moves the point in the internal \texttt{pgf} variables to the nearest point of the bounding rectangle of the given node, if it lies outside it.
-%    \begin{macrocode}
-\dim_new:N \l_@@_x_dim
-\dim_new:N \l_@@_y_dim
-\cs_new_protected:Nn \@@_clamp_to_node:n {
-  \dim_set:Nn \l_@@_x_dim { \pgf@x }
-  \dim_set:Nn \l_@@_y_dim { \pgf@y }
-  \pgfpointanchor { #1 } { north~east }
-  \dim_set:Nn \l_@@_x_dim { \dim_min:nn { \l_@@_x_dim } { \pgf@x } }
-  \dim_set:Nn \l_@@_y_dim { \dim_min:nn { \l_@@_y_dim } { \pgf@y } }
-  \pgfpointanchor { #1 } { south~west }
-  \dim_set:Nn \l_@@_x_dim { \dim_max:nn { \l_@@_x_dim } { \pgf@x } }
-  \dim_set:Nn \l_@@_y_dim { \dim_max:nn { \l_@@_y_dim } { \pgf@y } }
-  \pgfpoint { \l_@@_x_dim } { \l_@@_y_dim }
-}
-%    \end{macrocode}
-% \end{macro}
+% \subsection{Nodes}
 %
-% \begin{macro}{\@@_point_across:nnnn,\@@_angle_x:n,\@@_angle_y:n,\@@_set_drift:n}
-%   Performs the core calculation for \cmd{\@@_end_coordinate:NnnnnN}: the point where a wire from an anchor reaches a side of a node that holds it.
-%   The result is stored in the internal \texttt{pgf} variables.
-%   The point is on the line of the side, across from the source.
-%   A wire that leaves its source along the side, or diagonally, drifts along the side as it goes: by \cs{c_@@_drift_tl} of the distance to the side, the golden ratio less one, towards the direction it leaves in.
-%   The direction is the angle the wire leaves its source at (see \cmd{\@@_outline_angle:Nnn}), as its two signs, which \cmd{\@@_angle_x:n} and \cmd{\@@_angle_y:n} expand to: a sign is 0 within about half a degree of square to its axis.
-%   A wire that leaves its source away from the side drifts as one that leaves it towards the side.
-%   On a box or a rectangle that isn't rotated, mirrored or scaled unevenly, a point past a corner of the node is moved to that corner.
-%   On any other node, the point moves along the side onto the border, as \cmd{\@@_onto_border:nn} does, which stops it at the corners of the side too.
-%   For that, the point straight across from the source, with no drift, goes to \cs{l_@@_sx_dim} and \cs{l_@@_sy_dim}.
-%   \begin{arguments}
-%     \item source node
-%     \item source anchor
-%     \item target node (can be boundary)
-%     \item target anchor, a side
-%   \end{arguments}
+% \begin{variable}{\g_@@_node_int,\g_@@_making_int,\l_@@_node_tl,\l_@@_node_shape_tl}
+%   Each node with a name gets a number when pgf makes it, kept in its record: the saved macros that pgf runs before it computes any anchor of the node set \cs{l_@@_node_tl} to it.
+%   What the package finds out about a node, such as its corners, it keeps under that number.
+%   An alias copies the record of its node, so it shares the number; a later node with the same name gets a new number, so nothing of the earlier node reaches it.
+%   A node that pgf has not made, as a coordinate of \cs{pgfcoordinate}, has no number, and nothing is kept for it.
+%   While pgf makes a node, the node has no number yet: \cs{g_@@_making_int} counts the nodes that pgf starts to make, so it tells them apart.
+%   \cs{l_@@_node_tl} is the number of the node at hand, and \cs{l_@@_node_shape_tl} its shape.
 %    \begin{macrocode}
-\tl_const:Nn \c_@@_drift_tl { .618 }
-\tl_new:N \l_@@_drift_tl
-\tl_new:N \l_@@_drift_angle_tl
-\cs_new:Nn \@@_angle_x:n
-  { \fp_eval:n { abs ( cosd ( #1 ) ) < 0.01 ? 0 : sign ( cosd ( #1 ) ) } }
-\cs_new:Nn \@@_angle_y:n
-  { \fp_eval:n { abs ( sind ( #1 ) ) < 0.01 ? 0 : sign ( sind ( #1 ) ) } }
-\cs_new_protected:Nn \@@_set_drift:n {
-  \tl_set:Ne \l_@@_drift_tl
-    { \int_case:nnF { #1 } { { 1 } { \c_@@_drift_tl } { -1 } { - \c_@@_drift_tl } } { 0 } }
-}
-\cs_new_protected:Nn \@@_point_across:nnnn {
-  \@@_outline_angle:Nnn \l_@@_drift_angle_tl { #1 } { #2 }
-  \pgfpointanchor{#1}{#2} \pgf@xa=\pgf@x \pgf@ya=\pgf@y
-  \pgfpointanchor{#3}{#4} \pgf@xb=\pgf@x \pgf@yb=\pgf@y
-  \dim_set:Nn \l_@@_sx_dim { \pgf@x }
-  \dim_set:Nn \l_@@_sy_dim { \pgf@y }
-  \tl_if_empty:NF \l_@@_drift_angle_tl
-    {
-      \str_case:nn { #4 }
-        {
-          { north }
-            {
-              \@@_set_drift:n { \@@_angle_x:V \l_@@_drift_angle_tl }
-              \@@_point_across_along_x:
-            }
-          { south }
-            {
-              \@@_set_drift:n { - \@@_angle_x:V \l_@@_drift_angle_tl }
-              \@@_point_across_along_x:
-            }
-          { east }
-            {
-              \@@_set_drift:n { \@@_angle_y:V \l_@@_drift_angle_tl }
-              \@@_point_across_along_y:
-            }
-          { west }
-            {
-              \@@_set_drift:n { - \@@_angle_y:V \l_@@_drift_angle_tl }
-              \@@_point_across_along_y:
-            }
-        }
-    }
-  \dim_set:Nn \l_@@_x_dim { \pgf@x }
-  \dim_set:Nn \l_@@_y_dim { \pgf@y }
-  \@@_set_center:n { #3 }
-  \@@_if_rectangle:nTF { #3 }
-    {
-      \pgf@x = \l_@@_x_dim
-      \pgf@y = \l_@@_y_dim
-      \@@_clamp_to_node:n { #3 }
-    }
-    { \@@_onto_border:nn { #3 } { #4 } }
-}
-\dim_new:N \l_@@_sx_dim
-\dim_new:N \l_@@_sy_dim
-\cs_new_protected:Nn \@@_point_across_along_x: {
-  \dim_set:Nn \l_@@_sx_dim { \pgf@xa }
-  \pgfpoint { \pgf@xa + \l_@@_drift_tl * ( \pgf@yb - \pgf@ya ) } { \pgf@yb }
-}
-\cs_new_protected:Nn \@@_point_across_along_y: {
-  \dim_set:Nn \l_@@_sy_dim { \pgf@ya }
-  \pgfpoint { \pgf@xb } { \pgf@ya + \l_@@_drift_tl * ( \pgf@xb - \pgf@xa ) }
-}
-\cs_generate_variant:Nn \@@_angle_x:n { V }
-\cs_generate_variant:Nn \@@_angle_y:n { V }
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{variable}{\l_@@_lo_fp,\l_@@_hi_fp,\l_@@_mid_fp,\l_@@_glo_fp,\l_@@_ghi_fp,\l_@@_gmid_fp,\l_@@_target_fp,\l_@@_ux_fp,\l_@@_uy_fp,\l_@@_straight_fp,\l_@@_corner_fp,\l_@@_at_corner_bool}
-%   Scratch variables for \cmd{\@@_onto_border:nn}.
-%    \begin{macrocode}
-\fp_new:N \l_@@_lo_fp
-\fp_new:N \l_@@_hi_fp
-\fp_new:N \l_@@_mid_fp
-\fp_new:N \l_@@_glo_fp
-\fp_new:N \l_@@_ghi_fp
-\fp_new:N \l_@@_gmid_fp
-\fp_new:N \l_@@_target_fp
-\fp_new:N \l_@@_ux_fp
-\fp_new:N \l_@@_uy_fp
-\fp_new:N \l_@@_straight_fp
-\fp_new:N \l_@@_corner_fp
-\bool_new:N \l_@@_at_corner_bool
+\int_new:N \g_@@_node_int
+\int_new:N \g_@@_making_int
+\tl_new:N \l_@@_node_tl
+\tl_new:N \l_@@_node_shape_tl
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}{\@@_onto_border:nn,\@@_onto_border_search:n,\@@_along:N,\@@_stop_at_corner:nn}
-%   Moves the point in \cs{l_@@_x_dim} and \cs{l_@@_y_dim} along a side of a node onto its border, and stores it in the internal \texttt{pgf} variables.
-%   The side runs square to the line from the center of the node to the anchor of the side: so on a node that isn't turned, along $x$ for the north and south sides and along $y$ for the others.
-%   A point that has drifted past a corner of the side, as \texttt{north east} for the north side, stops at that corner, as on a rectangle (see \cmd{\@@_point_across:nnnn}).
-%   Else it could go round the border: on a disk, an end that drifts past the right of the disk reaches its east point, beside its source, and its wire loops.
-%   \cmd{\@@_stop_at_corner:nn} checks each corner of the side that the shape has, as its coordinate along the side, against the point straight across from the source, in \cs{l_@@_sx_dim} and \cs{l_@@_sy_dim}.
-%   If that point lies past the corner already, as from a node near the rim of a disk, the drift doesn't take the end further out than it: the wire goes straight.
-%   Otherwise, the point keeps its coordinate along the side, and goes to the point of the border with that coordinate, on the half of the border around the anchor of the side.
-%   That half runs from 90 degrees before the anchor to 90 degrees after it, seen from the center; along it, the coordinate goes one way on a convex node, so halving the range 18 times finds the point, within a thousandth of a degree.
-%   A point straight across from the anchor takes the anchor itself, and a coordinate past the ends of the half takes the nearer end, as from the border of a round node that sticks out of the boundary although its box is inside, or on a shape without corner anchors.
-%   It reads the center of the node that \cmd{\@@_set_center:n} set.
+% \begin{macro}{\@@_node_made:n}
+%   Gives a node its number, after pgf has made it and before \TikZ\ makes its aliases, and keeps the order of its ports, and the counts of the ports given to it (see \cmd{\@@_ports_keep:nnn}).
+%   A node that pgf places later, as graph drawing does, has its record under another name until pgf places it, and pgf then copies the record.
+%   A node without a name has no record.
 %   \begin{arguments}
 %     \item node
-%     \item side
 %   \end{arguments}
 %    \begin{macrocode}
-\cs_new_protected:Nn \@@_onto_border:nn {
-  \pgfpointanchor { #1 } { #2 }
-  \@@_polar:nn { \pgf@x } { \pgf@y }
-  \fp_set:Nn \l_@@_ux_fp { - sind ( \l_@@_theta_fp ) }
-  \fp_set:Nn \l_@@_uy_fp { cosd ( \l_@@_theta_fp ) }
-  \pgf@x = \l_@@_sx_dim
-  \pgf@y = \l_@@_sy_dim
-  \@@_along:N \l_@@_straight_fp
-  \pgf@x = \l_@@_x_dim
-  \pgf@y = \l_@@_y_dim
-  \@@_along:N \l_@@_target_fp
-  \bool_set_false:N \l_@@_at_corner_bool
-  % the corners of a side are those whose names hold the side
-  \clist_map_inline:nn { north~west , north~east , south~west , south~east }
+\tl_new:N \l_@@_record_tl
+\cs_new_protected:Nn \@@_node_made:n {
+  \tl_if_empty:nF { #1 }
     {
-      \str_if_in:nnT { ##1 } { #2 }
-        { \@@_stop_at_corner:nn { #1 } { ##1 } }
-    }
-  \bool_if:NTF \l_@@_at_corner_bool
-    { \pgfpoint { \l_@@_x_dim } { \l_@@_y_dim } }
-    {
-      \fp_compare:nNnTF { abs ( \l_@@_target_fp ) } < { 0.01 }
-        { \pgfpointanchor { #1 } { #2 } }
-        { \@@_onto_border_search:n { #1 } }
-    }
-}
-\cs_new_protected:Nn \@@_stop_at_corner:nn {
-  \cs_if_exist:cT { pgf@anchor@ \use:c { pgf@sh@ns@ #1 } @ #2 }
-    {
-      \pgfpointanchor { #1 } { #2 }
-      \@@_along:N \l_@@_corner_fp
-      \fp_compare:nNnT
-        { \l_@@_corner_fp * ( \l_@@_target_fp - \l_@@_corner_fp ) } > { 0 }
+      \tl_set:Ne \l_@@_record_tl
+        { \legacy_if:nT { pgflatenodepositioning } { not~yet~positionedPGFINTERNAL } #1 }
+      \int_gincr:N \g_@@_node_int
+      \tl_gput_right:ce { pgf@sh@ma@ \l_@@_record_tl }
         {
-          \fp_compare:nNnTF
-            { \l_@@_corner_fp * ( \l_@@_corner_fp - \l_@@_straight_fp ) } < { 0 }
-            {
-              \fp_set:Nn \l_@@_target_fp
-                {
-                  \l_@@_corner_fp > 0
-                    ? min ( \l_@@_target_fp , \l_@@_straight_fp )
-                    : max ( \l_@@_target_fp , \l_@@_straight_fp )
-                }
-            }
-            {
-              \bool_set_true:N \l_@@_at_corner_bool
-              \dim_set:Nn \l_@@_x_dim { \pgf@x }
-              \dim_set:Nn \l_@@_y_dim { \pgf@y }
-            }
+          \tl_set:Nn \exp_not:N \l_@@_node_tl { \int_use:N \g_@@_node_int }
+          \bool_if:NTF \l_@@_port_ccw_bool
+            { \exp_not:N \bool_set_true:N } { \exp_not:N \bool_set_false:N }
+            \exp_not:N \l_@@_port_ccw_bool
         }
+      \tl_if_blank:VF \l_@@_ports_tl
+        { \@@_ports_keep:VVn \l_@@_record_tl \l_@@_ports_tl { #1 } }
     }
 }
-\cs_new_protected:Nn \@@_onto_border_search:n {
-  \fp_set:Nn \l_@@_lo_fp { -90 }
-  \fp_set:Nn \l_@@_hi_fp { 90 }
-  \@@_border_point:nn { #1 } { \l_@@_lo_fp }
-  \@@_along:N \l_@@_glo_fp
-  \@@_border_point:nn { #1 } { \l_@@_hi_fp }
-  \@@_along:N \l_@@_ghi_fp
-  \fp_compare:nTF
-    { ( \l_@@_glo_fp - \l_@@_target_fp ) * ( \l_@@_ghi_fp - \l_@@_target_fp ) > 0 }
-    {
-      \fp_compare:nTF
-        { abs ( \l_@@_glo_fp - \l_@@_target_fp ) < abs ( \l_@@_ghi_fp - \l_@@_target_fp ) }
-        { \fp_set_eq:NN \l_@@_mid_fp \l_@@_lo_fp }
-        { \fp_set_eq:NN \l_@@_mid_fp \l_@@_hi_fp }
-    }
-    {
-      \prg_replicate:nn { 18 }
-        {
-          \fp_set:Nn \l_@@_mid_fp { ( \l_@@_lo_fp + \l_@@_hi_fp ) / 2 }
-          \@@_border_point:nn { #1 } { \l_@@_mid_fp }
-          \@@_along:N \l_@@_gmid_fp
-          \fp_compare:nTF
-            { ( \l_@@_gmid_fp - \l_@@_target_fp ) * ( \l_@@_glo_fp - \l_@@_target_fp ) > 0 }
-            {
-              \fp_set_eq:NN \l_@@_lo_fp \l_@@_mid_fp
-              \fp_set_eq:NN \l_@@_glo_fp \l_@@_gmid_fp
-            }
-            { \fp_set_eq:NN \l_@@_hi_fp \l_@@_mid_fp }
-        }
-      \fp_set:Nn \l_@@_mid_fp { ( \l_@@_lo_fp + \l_@@_hi_fp ) / 2 }
-    }
-  \@@_border_point:nn { #1 } { \l_@@_mid_fp }
-}
-\cs_new_protected:Npn \@@_along:N #1 {
-  \fp_set:Nn #1
-    {
-        \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } * \l_@@_ux_fp
-      + \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } * \l_@@_uy_fp
-    }
+\cs_generate_variant:Nn \@@_node_made:n { e }
+\cs_generate_variant:Nn \tl_gput_right:Nn { ce }
+\AddToHookWithArguments { cmd/pgfmultipartnode/before } { \@@_port_making:nn {#1} {#2} }
+\AddToHookWithArguments { cmd/pgfmultipartnode/after } { \@@_node_made:e {#3} }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_with_node:nn}
+%   Runs code with the record of a node in force, as \cs{pgfpointanchor} does before it computes an anchor: code there can compute anchors of the node in its own frame (see \cmd{\@@_anchor:nn}).
+%   The number of the node is cleared first, so that a node without one doesn't take the number of another.
+%   The code also finds the shape of the node, in \cs{l_@@_node_shape_tl}.
+%   \begin{arguments}
+%     \item node
+%     \item code
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_with_node:nn {
+  \group_begin:
+    \cs_set:Npe \pgfreferencednodename { #1 }
+    \tl_clear:N \l_@@_node_tl
+    \tl_set:Ne \l_@@_node_shape_tl { \use:c { pgf@sh@ns@ #1 } }
+    \use:c { pgf@sh@ma@ #1 }
+    \use:c { pgf@sh@np@ #1 }
+    #2
+  \group_end:
 }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}[EXP]{\@@_compass_angle:n,\@@_compass:n}
-%   The compass: the angles of the four sides and the four corners, in degrees.
-%   \cmd{\@@_compass_angle:n} expands to the angle of a name, from $-135$ to 180, and to nothing for any other name.
-%   \cmd{\@@_compass:n} expands to the name of an angle, an integer expression from $-720$ up, and to nothing for an angle that isn't a multiple of 45.
-%   So the side or corner opposite a direction is the name of the direction plus 180.
+% \begin{macro}{\@@_anchor:nn}
+%   Gives an anchor of the node at hand, in its own frame, in the internal \texttt{pgf} variables, as \cs{pgfpointanchor} computes it before it moves it: in a group, so that an anchor that ends with an assignment, as \texttt{east} of a diamond, ends it there.
+%   \begin{arguments}
+%     \item shape
+%     \item anchor
+%   \end{arguments}
 %    \begin{macrocode}
-\cs_new:Nn \@@_compass_angle:n
-  {
-    \str_case:nn { #1 }
-      {
-        { east } { 0 } { north~east } { 45 } { north } { 90 } { north~west } { 135 }
-        { west } { 180 } { south~west } { -135 } { south } { -90 } { south~east } { -45 }
-      }
-  }
-\cs_generate_variant:Nn \@@_compass_angle:n { V , e }
-\cs_new:Nn \@@_compass:n
-  {
-    \int_case:nn { \int_mod:nn { #1 + 720 } { 360 } }
-      {
-        { 0 } { east } { 45 } { north~east } { 90 } { north } { 135 } { north~west }
-        { 180 } { west } { 225 } { south~west } { 270 } { south } { 315 } { south~east }
-      }
-  }
+\cs_new_protected:Nn \@@_anchor:nn { \pgf@process { \pgf@sh@reanchor { #1 } { #2 } } }
 %    \end{macrocode}
 % \end{macro}
+%
+% \begin{macro}[pTF]{\@@_if_rectangle_shape:n}
+%   Tests whether a shape is a rectangle or a box: then its corners are its four corner anchors, and its sides its compass anchors \texttt{north}, \texttt{west}, \texttt{south} and \texttt{east}, in that order.
+%    \begin{macrocode}
+\prg_new_conditional:Nnn \@@_if_rectangle_shape:n { p , TF , F }
+  {
+    \str_case:nnTF { #1 } { { rectangle } { } { string~diagrams~box } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_rectangle_shape:n { V } { p , F }
+\prg_generate_conditional_variant:Nnn \@@_if_rectangle_shape:n { e } { TF }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_resolve:n}
+%   Expands to the name of a node as \TikZ\ resolves it: with the \texttt{name prefix} and \texttt{name suffix} in force, if such a node exists, else as written.
+%   \TikZ\ sets a prefix for the nodes of a \texttt{pic}, for example.
+%    \begin{macrocode}
+\cs_new:Nn \@@_resolve:n
+  {
+    \cs_if_exist:cTF { pgf@sh@ns@ \tikz@pp@name { #1 } }
+      { \tikz@pp@name { #1 } }
+      { \exp_not:n { #1 } }
+  }
+\cs_generate_variant:Nn \@@_resolve:n { V }
+%    \end{macrocode}
+% \end{macro}
+%
+% \subsection{The angles of wires}
 %
 % \begin{macro}{\@@_anchor_to_angle:Nn,\@@_anchor_angle:n}
 %   Calculates the angle of an anchor from its name: sides and their ports point straight out, and corners diagonally; other anchors have no angle, and leave the variable empty.
@@ -1848,75 +1730,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\g_@@_node_int,\g_@@_making_int,\l_@@_node_tl,\l_@@_node_shape_tl}
-%   Each node with a name gets a number when pgf makes it, kept in its record: the saved macros that pgf runs before it computes any anchor of the node set \cs{l_@@_node_tl} to it.
-%   What the package finds out about a node, such as its corners, it keeps under that number.
-%   An alias copies the record of its node, so it shares the number; a later node with the same name gets a new number, so nothing of the earlier node reaches it.
-%   A node that pgf has not made, as a coordinate of \cs{pgfcoordinate}, has no number, and nothing is kept for it.
-%   While pgf makes a node, the node has no number yet: \cs{g_@@_making_int} counts the nodes that pgf starts to make, so it tells them apart.
-%   \cs{l_@@_node_tl} is the number of the node at hand, and \cs{l_@@_node_shape_tl} its shape.
-%    \begin{macrocode}
-\int_new:N \g_@@_node_int
-\int_new:N \g_@@_making_int
-\tl_new:N \l_@@_node_tl
-\tl_new:N \l_@@_node_shape_tl
-%    \end{macrocode}
-% \end{variable}
-%
-% \begin{macro}{\@@_node_made:n}
-%   Gives a node its number, after pgf has made it and before \TikZ\ makes its aliases, and keeps the order of its ports, and the counts of the ports given to it (see \cmd{\@@_ports_keep:nnn}).
-%   A node that pgf places later, as graph drawing does, has its record under another name until pgf places it, and pgf then copies the record.
-%   A node without a name has no record.
-%   \begin{arguments}
-%     \item node
-%   \end{arguments}
-%    \begin{macrocode}
-\tl_new:N \l_@@_record_tl
-\cs_new_protected:Nn \@@_node_made:n {
-  \tl_if_empty:nF { #1 }
-    {
-      \tl_set:Ne \l_@@_record_tl
-        { \legacy_if:nT { pgflatenodepositioning } { not~yet~positionedPGFINTERNAL } #1 }
-      \int_gincr:N \g_@@_node_int
-      \tl_gput_right:ce { pgf@sh@ma@ \l_@@_record_tl }
-        {
-          \tl_set:Nn \exp_not:N \l_@@_node_tl { \int_use:N \g_@@_node_int }
-          \bool_if:NTF \l_@@_port_ccw_bool
-            { \exp_not:N \bool_set_true:N } { \exp_not:N \bool_set_false:N }
-            \exp_not:N \l_@@_port_ccw_bool
-        }
-      \tl_if_blank:VF \l_@@_ports_tl
-        { \@@_ports_keep:VVn \l_@@_record_tl \l_@@_ports_tl { #1 } }
-    }
-}
-\cs_generate_variant:Nn \@@_node_made:n { e }
-\cs_generate_variant:Nn \tl_gput_right:Nn { ce }
-\AddToHookWithArguments { cmd/pgfmultipartnode/before } { \@@_port_making:nn {#1} {#2} }
-\AddToHookWithArguments { cmd/pgfmultipartnode/after } { \@@_node_made:e {#3} }
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{macro}{\@@_with_node:nn}
-%   Runs code with the record of a node in force, as \cs{pgfpointanchor} does before it computes an anchor: code there can compute anchors of the node in its own frame (see \cmd{\@@_anchor:nn}).
-%   The number of the node is cleared first, so that a node without one doesn't take the number of another.
-%   The code also finds the shape of the node, in \cs{l_@@_node_shape_tl}.
-%   \begin{arguments}
-%     \item node
-%     \item code
-%   \end{arguments}
-%    \begin{macrocode}
-\cs_new_protected:Nn \@@_with_node:nn {
-  \group_begin:
-    \cs_set:Npe \pgfreferencednodename { #1 }
-    \tl_clear:N \l_@@_node_tl
-    \tl_set:Ne \l_@@_node_shape_tl { \use:c { pgf@sh@ns@ #1 } }
-    \use:c { pgf@sh@ma@ #1 }
-    \use:c { pgf@sh@np@ #1 }
-    #2
-  \group_end:
-}
-%    \end{macrocode}
-% \end{macro}
+% \subsection{The corners and sides of shapes}
 %
 % \begin{variable}{\l_@@_corners_seq,\l_@@_sides_seq,\g_@@_corners_seq,\g_@@_sides_seq,\l_@@_geometry_tl,\l_@@_known_bool,\g_@@_known_bool,\l_@@_geo_cx_fp,\l_@@_geo_cy_fp,\l_@@_geo_r_fp,\l_@@_geo_bx_fp,\l_@@_geo_by_fp,\l_@@_geo_px_fp,\l_@@_geo_py_fp,\l_@@_geo_ux_fp,\l_@@_geo_uy_fp,\l_@@_geo_vx_fp,\l_@@_geo_vy_fp,\l_@@_geo_t_fp,\l_@@_geo_a_fp,\l_@@_geo_span_fp,\l_@@_geo_tmp_fp,\l_@@_geo_theta_fp,\l_@@_geo_len_fp,\l_@@_geo_acc_fp,\l_@@_geo_found_bool,\l_@@_geo_straight_bool,\l_@@_geo_m_int,\l_@@_geo_n_int,\l_@@_geo_points_tl,\g_@@_found_seq}
 %   The corners and sides of a node, in its own frame, and scratch variables to find them.
@@ -1961,30 +1775,6 @@
 \seq_new:N \g_@@_found_seq
 %    \end{macrocode}
 % \end{variable}
-%
-% \begin{macro}{\@@_anchor:nn}
-%   Gives an anchor of the node at hand, in its own frame, in the internal \texttt{pgf} variables, as \cs{pgfpointanchor} computes it before it moves it: in a group, so that an anchor that ends with an assignment, as \texttt{east} of a diamond, ends it there.
-%   \begin{arguments}
-%     \item shape
-%     \item anchor
-%   \end{arguments}
-%    \begin{macrocode}
-\cs_new_protected:Nn \@@_anchor:nn { \pgf@process { \pgf@sh@reanchor { #1 } { #2 } } }
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{macro}[pTF]{\@@_if_rectangle_shape:n}
-%   Tests whether a shape is a rectangle or a box: then its corners are its four corner anchors, and its sides its compass anchors \texttt{north}, \texttt{west}, \texttt{south} and \texttt{east}, in that order.
-%    \begin{macrocode}
-\prg_new_conditional:Nnn \@@_if_rectangle_shape:n { p , TF , F }
-  {
-    \str_case:nnTF { #1 } { { rectangle } { } { string~diagrams~box } { } }
-      { \prg_return_true: } { \prg_return_false: }
-  }
-\prg_generate_conditional_variant:Nnn \@@_if_rectangle_shape:n { V } { p , F }
-\prg_generate_conditional_variant:Nnn \@@_if_rectangle_shape:n { e } { TF }
-%    \end{macrocode}
-% \end{macro}
 %
 % \begin{macro}{\@@_geometry:n,\@@_geometry_key:}
 %   Sets the corners and sides of the node at hand: the node whose record is in force, as in \cs{pgfpointanchor} or \cmd{\@@_with_node:nn}, or else the node that pgf is making, whose saved anchors are in force.
@@ -2496,6 +2286,8 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \subsection{Ports}
+%
 % \begin{variable}{\l_@@_ports_tl,\l_@@_port_anchor_tl,\l_@@_port_count_tl,\l_@@_port_split_tl,\l_@@_port_seq,\l_@@_port_side_int,\l_@@_port_count_int,\l_@@_port_status_int,\l_@@_port_item_int,\g_@@_port_status_int,\g_@@_port_count_int,\l_@@_port_who_tl,\l_@@_port_sides_prop,\l_@@_ports_value_tl,\l_@@_port_ccw_bool,\l_@@_port_flip_bool,\l_@@_port_run_fp,\l_@@_port_level_fp}
 %   The ports of nodes, and scratch variables for them.
 %   \begin{itemize}
@@ -2976,80 +2768,7 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}{\l_@@_start_angle_tl,\l_@@_end_angle_tl,\l_@@_source_tl,\l_@@_target_tl}
-%   Initialize scratch variables required by \cmd{\@@_wire:}.
-%    \begin{macrocode}
-\tl_new:N \l_@@_start_angle_tl
-\tl_new:N \l_@@_end_angle_tl
-\tl_new:N \l_@@_source_tl
-\tl_new:N \l_@@_target_tl
-%    \end{macrocode}
-% \end{variable}
-%
-% \begin{macro}{\@@_resolve:n}
-%   Expands to the name of a node as \TikZ\ resolves it: with the \texttt{name prefix} and \texttt{name suffix} in force, if such a node exists, else as written.
-%   \TikZ\ sets a prefix for the nodes of a \texttt{pic}, for example.
-%    \begin{macrocode}
-\cs_new:Nn \@@_resolve:n
-  {
-    \cs_if_exist:cTF { pgf@sh@ns@ \tikz@pp@name { #1 } }
-      { \tikz@pp@name { #1 } }
-      { \exp_not:n { #1 } }
-  }
-\cs_generate_variant:Nn \@@_resolve:n { V }
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{macro}{\@@_draw_wire:nnnnn,\@@_draw_wire_from:nnnnn,\@@_draw_wire_edge:nnnnn,\@@_wire_coordinate:nn}
-%   Draws a wire as an edge with the \texttt{wire} key, followed by the keys of the call, so that it is drawn as on any path of \TikZ: the key sets its angles and moves its ends on the boundary, and raises an error for each end without an angle.
-%   The edge is an implementation detail, so it gets \TikZ's default \texttt{every edge}, which only draws it: the wires of \cmd\wires\ are styled by \texttt{every wire} and the keys of the call, not by the \texttt{every edge} of the picture.
-%   The coordinates are expanded first, since \TikZ\ hands the target to the key as written; an end without an anchor is a bare node.
-%   \TikZ\ resolves the start of a path while reading it, before any key, so a start on a node that doesn't exist, or at an anchor its node lacks, would get only the error of pgf, which for an anchor is about a mathematical function: the start is resolved and checked first, and such a wire is reported and not drawn.
-%   \begin{arguments}
-%     \item \TikZ\ keys
-%     \item source node
-%     \item source anchor
-%     \item target node
-%     \item target anchor
-%   \end{arguments}
-%    \begin{macrocode}
-\cs_new_protected:Nn \@@_draw_wire:nnnnn {
-  \use:e
-    {
-      \exp_not:N \@@_draw_wire_from:nnnnn
-        { \exp_not:n { #1 } } { \@@_resolve:n { #2 } } { \exp_not:n { #3 } }
-        { \exp_not:n { #4 } } { \exp_not:n { #5 } }
-    }
-}
-\cs_new_protected:Nn \@@_draw_wire_from:nnnnn {
-  \cs_if_exist:cTF { pgf@sh@ns@ #2 }
-    {
-      \tl_if_empty:nTF { #3 }
-        { \@@_draw_wire_edge:nnnnn { #1 } { #2 } { #3 } { #4 } { #5 } }
-        {
-          \@@_if_anchor:nnTF { #2 } { #3 }
-            { \@@_draw_wire_edge:nnnnn { #1 } { #2 } { #3 } { #4 } { #5 } }
-            { \@@_no_anchor:nn { #2 } { #3 } }
-        }
-    }
-    {
-      \msg_error:nne { string-diagrams } { end-no-node }
-        { \@@_wire_coordinate:nn { #2 } { #3 } }
-    }
-}
-\cs_new_protected:Nn \@@_draw_wire_edge:nnnnn {
-  \use:e
-    {
-      \exp_not:N \path [ every~edge/.style = { draw } ]
-        ( \@@_wire_coordinate:nn { #2 } { #3 } )
-        edge [ /tikz/string~diagrams/wire, \exp_not:n { #1 } ]
-        ( \@@_wire_coordinate:nn { #4 } { #5 } ) ;
-    }
-}
-\cs_new:Nn \@@_wire_coordinate:nn
-  { \exp_not:n { #1 } \tl_if_blank:nF { #2 } { . \exp_not:n { #2 } } }
-%    \end{macrocode}
-% \end{macro}
+% \subsection{Boundaries}
 %
 % \begin{macro}[pTF]{\@@_if_node_in_picture:n}
 %   Tests whether the current picture has a node of the given name, resolved as \TikZ\ resolves it, by the picture that pgf records for each node: node names outlive their pictures.
@@ -3353,6 +3072,8 @@
 }
 %    \end{macrocode}
 % \end{macro}
+%
+% \subsection{The ends of wires}
 %
 % \begin{macro}{\@@_split_node_anchor:NNn,\@@_split_at_dot:NNw}
 %   Parses a token list into a node/anchor pair: the node ends at the first dot, and the anchor is the rest.
@@ -3698,6 +3419,8 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \subsection{Wires}
+%
 % \begin{variable}{\l_@@_start_node_tl,\l_@@_start_anchor_tl,\l_@@_end_node_tl,\l_@@_end_anchor_tl,\l_@@_start_x_dim,\l_@@_start_y_dim,\l_@@_end_x_dim,\l_@@_end_y_dim,\l_@@_start_in_bool,\l_@@_end_in_bool}
 %   Scratch variables for \cmd{\@@_wire:}: the two ends of a wire, their points, and whether each faces inwards.
 %    \begin{macrocode}
@@ -3711,6 +3434,16 @@
 \dim_new:N \l_@@_end_y_dim
 \bool_new:N \l_@@_start_in_bool
 \bool_new:N \l_@@_end_in_bool
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{variable}{\l_@@_start_angle_tl,\l_@@_end_angle_tl,\l_@@_source_tl,\l_@@_target_tl}
+%   Initialize scratch variables required by \cmd{\@@_wire:}.
+%    \begin{macrocode}
+\tl_new:N \l_@@_start_angle_tl
+\tl_new:N \l_@@_end_angle_tl
+\tl_new:N \l_@@_source_tl
+\tl_new:N \l_@@_target_tl
 %    \end{macrocode}
 % \end{variable}
 %
@@ -4206,6 +3939,240 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}{\@@_clamp_to_node:n}
+%   Moves the point in the internal \texttt{pgf} variables to the nearest point of the bounding rectangle of the given node, if it lies outside it.
+%    \begin{macrocode}
+\dim_new:N \l_@@_x_dim
+\dim_new:N \l_@@_y_dim
+\cs_new_protected:Nn \@@_clamp_to_node:n {
+  \dim_set:Nn \l_@@_x_dim { \pgf@x }
+  \dim_set:Nn \l_@@_y_dim { \pgf@y }
+  \pgfpointanchor { #1 } { north~east }
+  \dim_set:Nn \l_@@_x_dim { \dim_min:nn { \l_@@_x_dim } { \pgf@x } }
+  \dim_set:Nn \l_@@_y_dim { \dim_min:nn { \l_@@_y_dim } { \pgf@y } }
+  \pgfpointanchor { #1 } { south~west }
+  \dim_set:Nn \l_@@_x_dim { \dim_max:nn { \l_@@_x_dim } { \pgf@x } }
+  \dim_set:Nn \l_@@_y_dim { \dim_max:nn { \l_@@_y_dim } { \pgf@y } }
+  \pgfpoint { \l_@@_x_dim } { \l_@@_y_dim }
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_point_across:nnnn,\@@_angle_x:n,\@@_angle_y:n,\@@_set_drift:n}
+%   Performs the core calculation for \cmd{\@@_end_coordinate:NnnnnN}: the point where a wire from an anchor reaches a side of a node that holds it.
+%   The result is stored in the internal \texttt{pgf} variables.
+%   The point is on the line of the side, across from the source.
+%   A wire that leaves its source along the side, or diagonally, drifts along the side as it goes: by \cs{c_@@_drift_tl} of the distance to the side, the golden ratio less one, towards the direction it leaves in.
+%   The direction is the angle the wire leaves its source at (see \cmd{\@@_outline_angle:Nnn}), as its two signs, which \cmd{\@@_angle_x:n} and \cmd{\@@_angle_y:n} expand to: a sign is 0 within about half a degree of square to its axis.
+%   A wire that leaves its source away from the side drifts as one that leaves it towards the side.
+%   On a box or a rectangle that isn't rotated, mirrored or scaled unevenly, a point past a corner of the node is moved to that corner.
+%   On any other node, the point moves along the side onto the border, as \cmd{\@@_onto_border:nn} does, which stops it at the corners of the side too.
+%   For that, the point straight across from the source, with no drift, goes to \cs{l_@@_sx_dim} and \cs{l_@@_sy_dim}.
+%   \begin{arguments}
+%     \item source node
+%     \item source anchor
+%     \item target node (can be boundary)
+%     \item target anchor, a side
+%   \end{arguments}
+%    \begin{macrocode}
+\tl_const:Nn \c_@@_drift_tl { .618 }
+\tl_new:N \l_@@_drift_tl
+\tl_new:N \l_@@_drift_angle_tl
+\cs_new:Nn \@@_angle_x:n
+  { \fp_eval:n { abs ( cosd ( #1 ) ) < 0.01 ? 0 : sign ( cosd ( #1 ) ) } }
+\cs_new:Nn \@@_angle_y:n
+  { \fp_eval:n { abs ( sind ( #1 ) ) < 0.01 ? 0 : sign ( sind ( #1 ) ) } }
+\cs_new_protected:Nn \@@_set_drift:n {
+  \tl_set:Ne \l_@@_drift_tl
+    { \int_case:nnF { #1 } { { 1 } { \c_@@_drift_tl } { -1 } { - \c_@@_drift_tl } } { 0 } }
+}
+\cs_new_protected:Nn \@@_point_across:nnnn {
+  \@@_outline_angle:Nnn \l_@@_drift_angle_tl { #1 } { #2 }
+  \pgfpointanchor{#1}{#2} \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+  \pgfpointanchor{#3}{#4} \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+  \dim_set:Nn \l_@@_sx_dim { \pgf@x }
+  \dim_set:Nn \l_@@_sy_dim { \pgf@y }
+  \tl_if_empty:NF \l_@@_drift_angle_tl
+    {
+      \str_case:nn { #4 }
+        {
+          { north }
+            {
+              \@@_set_drift:n { \@@_angle_x:V \l_@@_drift_angle_tl }
+              \@@_point_across_along_x:
+            }
+          { south }
+            {
+              \@@_set_drift:n { - \@@_angle_x:V \l_@@_drift_angle_tl }
+              \@@_point_across_along_x:
+            }
+          { east }
+            {
+              \@@_set_drift:n { \@@_angle_y:V \l_@@_drift_angle_tl }
+              \@@_point_across_along_y:
+            }
+          { west }
+            {
+              \@@_set_drift:n { - \@@_angle_y:V \l_@@_drift_angle_tl }
+              \@@_point_across_along_y:
+            }
+        }
+    }
+  \dim_set:Nn \l_@@_x_dim { \pgf@x }
+  \dim_set:Nn \l_@@_y_dim { \pgf@y }
+  \@@_set_center:n { #3 }
+  \@@_if_rectangle:nTF { #3 }
+    {
+      \pgf@x = \l_@@_x_dim
+      \pgf@y = \l_@@_y_dim
+      \@@_clamp_to_node:n { #3 }
+    }
+    { \@@_onto_border:nn { #3 } { #4 } }
+}
+\dim_new:N \l_@@_sx_dim
+\dim_new:N \l_@@_sy_dim
+\cs_new_protected:Nn \@@_point_across_along_x: {
+  \dim_set:Nn \l_@@_sx_dim { \pgf@xa }
+  \pgfpoint { \pgf@xa + \l_@@_drift_tl * ( \pgf@yb - \pgf@ya ) } { \pgf@yb }
+}
+\cs_new_protected:Nn \@@_point_across_along_y: {
+  \dim_set:Nn \l_@@_sy_dim { \pgf@ya }
+  \pgfpoint { \pgf@xb } { \pgf@ya + \l_@@_drift_tl * ( \pgf@xb - \pgf@xa ) }
+}
+\cs_generate_variant:Nn \@@_angle_x:n { V }
+\cs_generate_variant:Nn \@@_angle_y:n { V }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{variable}{\l_@@_lo_fp,\l_@@_hi_fp,\l_@@_mid_fp,\l_@@_glo_fp,\l_@@_ghi_fp,\l_@@_gmid_fp,\l_@@_target_fp,\l_@@_ux_fp,\l_@@_uy_fp,\l_@@_straight_fp,\l_@@_corner_fp,\l_@@_at_corner_bool}
+%   Scratch variables for \cmd{\@@_onto_border:nn}.
+%    \begin{macrocode}
+\fp_new:N \l_@@_lo_fp
+\fp_new:N \l_@@_hi_fp
+\fp_new:N \l_@@_mid_fp
+\fp_new:N \l_@@_glo_fp
+\fp_new:N \l_@@_ghi_fp
+\fp_new:N \l_@@_gmid_fp
+\fp_new:N \l_@@_target_fp
+\fp_new:N \l_@@_ux_fp
+\fp_new:N \l_@@_uy_fp
+\fp_new:N \l_@@_straight_fp
+\fp_new:N \l_@@_corner_fp
+\bool_new:N \l_@@_at_corner_bool
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{macro}{\@@_onto_border:nn,\@@_onto_border_search:n,\@@_along:N,\@@_stop_at_corner:nn}
+%   Moves the point in \cs{l_@@_x_dim} and \cs{l_@@_y_dim} along a side of a node onto its border, and stores it in the internal \texttt{pgf} variables.
+%   The side runs square to the line from the center of the node to the anchor of the side: so on a node that isn't turned, along $x$ for the north and south sides and along $y$ for the others.
+%   A point that has drifted past a corner of the side, as \texttt{north east} for the north side, stops at that corner, as on a rectangle (see \cmd{\@@_point_across:nnnn}).
+%   Else it could go round the border: on a disk, an end that drifts past the right of the disk reaches its east point, beside its source, and its wire loops.
+%   \cmd{\@@_stop_at_corner:nn} checks each corner of the side that the shape has, as its coordinate along the side, against the point straight across from the source, in \cs{l_@@_sx_dim} and \cs{l_@@_sy_dim}.
+%   If that point lies past the corner already, as from a node near the rim of a disk, the drift doesn't take the end further out than it: the wire goes straight.
+%   Otherwise, the point keeps its coordinate along the side, and goes to the point of the border with that coordinate, on the half of the border around the anchor of the side.
+%   That half runs from 90 degrees before the anchor to 90 degrees after it, seen from the center; along it, the coordinate goes one way on a convex node, so halving the range 18 times finds the point, within a thousandth of a degree.
+%   A point straight across from the anchor takes the anchor itself, and a coordinate past the ends of the half takes the nearer end, as from the border of a round node that sticks out of the boundary although its box is inside, or on a shape without corner anchors.
+%   It reads the center of the node that \cmd{\@@_set_center:n} set.
+%   \begin{arguments}
+%     \item node
+%     \item side
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_onto_border:nn {
+  \pgfpointanchor { #1 } { #2 }
+  \@@_polar:nn { \pgf@x } { \pgf@y }
+  \fp_set:Nn \l_@@_ux_fp { - sind ( \l_@@_theta_fp ) }
+  \fp_set:Nn \l_@@_uy_fp { cosd ( \l_@@_theta_fp ) }
+  \pgf@x = \l_@@_sx_dim
+  \pgf@y = \l_@@_sy_dim
+  \@@_along:N \l_@@_straight_fp
+  \pgf@x = \l_@@_x_dim
+  \pgf@y = \l_@@_y_dim
+  \@@_along:N \l_@@_target_fp
+  \bool_set_false:N \l_@@_at_corner_bool
+  % the corners of a side are those whose names hold the side
+  \clist_map_inline:nn { north~west , north~east , south~west , south~east }
+    {
+      \str_if_in:nnT { ##1 } { #2 }
+        { \@@_stop_at_corner:nn { #1 } { ##1 } }
+    }
+  \bool_if:NTF \l_@@_at_corner_bool
+    { \pgfpoint { \l_@@_x_dim } { \l_@@_y_dim } }
+    {
+      \fp_compare:nNnTF { abs ( \l_@@_target_fp ) } < { 0.01 }
+        { \pgfpointanchor { #1 } { #2 } }
+        { \@@_onto_border_search:n { #1 } }
+    }
+}
+\cs_new_protected:Nn \@@_stop_at_corner:nn {
+  \cs_if_exist:cT { pgf@anchor@ \use:c { pgf@sh@ns@ #1 } @ #2 }
+    {
+      \pgfpointanchor { #1 } { #2 }
+      \@@_along:N \l_@@_corner_fp
+      \fp_compare:nNnT
+        { \l_@@_corner_fp * ( \l_@@_target_fp - \l_@@_corner_fp ) } > { 0 }
+        {
+          \fp_compare:nNnTF
+            { \l_@@_corner_fp * ( \l_@@_corner_fp - \l_@@_straight_fp ) } < { 0 }
+            {
+              \fp_set:Nn \l_@@_target_fp
+                {
+                  \l_@@_corner_fp > 0
+                    ? min ( \l_@@_target_fp , \l_@@_straight_fp )
+                    : max ( \l_@@_target_fp , \l_@@_straight_fp )
+                }
+            }
+            {
+              \bool_set_true:N \l_@@_at_corner_bool
+              \dim_set:Nn \l_@@_x_dim { \pgf@x }
+              \dim_set:Nn \l_@@_y_dim { \pgf@y }
+            }
+        }
+    }
+}
+\cs_new_protected:Nn \@@_onto_border_search:n {
+  \fp_set:Nn \l_@@_lo_fp { -90 }
+  \fp_set:Nn \l_@@_hi_fp { 90 }
+  \@@_border_point:nn { #1 } { \l_@@_lo_fp }
+  \@@_along:N \l_@@_glo_fp
+  \@@_border_point:nn { #1 } { \l_@@_hi_fp }
+  \@@_along:N \l_@@_ghi_fp
+  \fp_compare:nTF
+    { ( \l_@@_glo_fp - \l_@@_target_fp ) * ( \l_@@_ghi_fp - \l_@@_target_fp ) > 0 }
+    {
+      \fp_compare:nTF
+        { abs ( \l_@@_glo_fp - \l_@@_target_fp ) < abs ( \l_@@_ghi_fp - \l_@@_target_fp ) }
+        { \fp_set_eq:NN \l_@@_mid_fp \l_@@_lo_fp }
+        { \fp_set_eq:NN \l_@@_mid_fp \l_@@_hi_fp }
+    }
+    {
+      \prg_replicate:nn { 18 }
+        {
+          \fp_set:Nn \l_@@_mid_fp { ( \l_@@_lo_fp + \l_@@_hi_fp ) / 2 }
+          \@@_border_point:nn { #1 } { \l_@@_mid_fp }
+          \@@_along:N \l_@@_gmid_fp
+          \fp_compare:nTF
+            { ( \l_@@_gmid_fp - \l_@@_target_fp ) * ( \l_@@_glo_fp - \l_@@_target_fp ) > 0 }
+            {
+              \fp_set_eq:NN \l_@@_lo_fp \l_@@_mid_fp
+              \fp_set_eq:NN \l_@@_glo_fp \l_@@_gmid_fp
+            }
+            { \fp_set_eq:NN \l_@@_hi_fp \l_@@_mid_fp }
+        }
+      \fp_set:Nn \l_@@_mid_fp { ( \l_@@_lo_fp + \l_@@_hi_fp ) / 2 }
+    }
+  \@@_border_point:nn { #1 } { \l_@@_mid_fp }
+}
+\cs_new_protected:Npn \@@_along:N #1 {
+  \fp_set:Nn #1
+    {
+        \dim_to_fp:n { \pgf@x - \l_@@_cx_dim } * \l_@@_ux_fp
+      + \dim_to_fp:n { \pgf@y - \l_@@_cy_dim } * \l_@@_uy_fp
+    }
+}
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}{\@@_end_coordinate:NnnnnN}
 %   Calculates where a wire ends at an anchor: the anchor itself, unless the end faces inwards and the anchor is a side without a port, which the wire reaches straight across from the other end, as \cmd{\@@_point_across:nnnn} finds.
 %   The result is stored in the given token list variable, as a point or as \meta{node}\texttt{.}\meta{anchor}.
@@ -4391,6 +4358,8 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \subsection{Labels}
+%
 % \begin{macro}{\@@_side_turn:nn}
 %   Expands to its first argument for a label to the left of a path, and to its second for one to the right, as \texttt{swap} sets.
 %    \begin{macrocode}
@@ -4480,6 +4449,8 @@
 }
 %    \end{macrocode}
 % \end{macro}
+%
+% \subsection{The parser of \texorpdfstring{\cmd\wires}{\textbackslash wires}}
 %
 % \begin{variable}{\l_@@_parse_node_tl,\l_@@_parse_anchor_tl,\l_@@_target_node_tl,\l_@@_target_anchor_tl}
 %   Scratch variables for the parser of \cmd\wires: the two parts of an end, and of a target.
@@ -4904,6 +4875,8 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \subsection{A call of \texorpdfstring{\cmd\wires}{\textbackslash wires}}
+%
 % \begin{macro}{\@@_with_boundary:nn}
 %   Runs code with \texttt{@} as the boundary of a call: the name that \texttt{@} resolves to, with the name prefix and suffix in force, becomes an alias of the boundary, as with the \texttt{alias} key of \TikZ, and the boundary of the call.
 %   A node that the user named so is saved first, in the variables \cs{l_@@_saved_ns_tl} and the like, one for each record that pgf keeps of a node, and put back after; otherwise the alias is removed, so that \texttt{@} means nothing outside \cmd\wires.
@@ -5208,6 +5181,57 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}{\@@_draw_wire:nnnnn,\@@_draw_wire_from:nnnnn,\@@_draw_wire_edge:nnnnn,\@@_wire_coordinate:nn}
+%   Draws a wire as an edge with the \texttt{wire} key, followed by the keys of the call, so that it is drawn as on any path of \TikZ: the key sets its angles and moves its ends on the boundary, and raises an error for each end without an angle.
+%   The edge is an implementation detail, so it gets \TikZ's default \texttt{every edge}, which only draws it: the wires of \cmd\wires\ are styled by \texttt{every wire} and the keys of the call, not by the \texttt{every edge} of the picture.
+%   The coordinates are expanded first, since \TikZ\ hands the target to the key as written; an end without an anchor is a bare node.
+%   \TikZ\ resolves the start of a path while reading it, before any key, so a start on a node that doesn't exist, or at an anchor its node lacks, would get only the error of pgf, which for an anchor is about a mathematical function: the start is resolved and checked first, and such a wire is reported and not drawn.
+%   \begin{arguments}
+%     \item \TikZ\ keys
+%     \item source node
+%     \item source anchor
+%     \item target node
+%     \item target anchor
+%   \end{arguments}
+%    \begin{macrocode}
+\cs_new_protected:Nn \@@_draw_wire:nnnnn {
+  \use:e
+    {
+      \exp_not:N \@@_draw_wire_from:nnnnn
+        { \exp_not:n { #1 } } { \@@_resolve:n { #2 } } { \exp_not:n { #3 } }
+        { \exp_not:n { #4 } } { \exp_not:n { #5 } }
+    }
+}
+\cs_new_protected:Nn \@@_draw_wire_from:nnnnn {
+  \cs_if_exist:cTF { pgf@sh@ns@ #2 }
+    {
+      \tl_if_empty:nTF { #3 }
+        { \@@_draw_wire_edge:nnnnn { #1 } { #2 } { #3 } { #4 } { #5 } }
+        {
+          \@@_if_anchor:nnTF { #2 } { #3 }
+            { \@@_draw_wire_edge:nnnnn { #1 } { #2 } { #3 } { #4 } { #5 } }
+            { \@@_no_anchor:nn { #2 } { #3 } }
+        }
+    }
+    {
+      \msg_error:nne { string-diagrams } { end-no-node }
+        { \@@_wire_coordinate:nn { #2 } { #3 } }
+    }
+}
+\cs_new_protected:Nn \@@_draw_wire_edge:nnnnn {
+  \use:e
+    {
+      \exp_not:N \path [ every~edge/.style = { draw } ]
+        ( \@@_wire_coordinate:nn { #2 } { #3 } )
+        edge [ /tikz/string~diagrams/wire, \exp_not:n { #1 } ]
+        ( \@@_wire_coordinate:nn { #4 } { #5 } ) ;
+    }
+}
+\cs_new:Nn \@@_wire_coordinate:nn
+  { \exp_not:n { #1 } \tl_if_blank:nF { #2 } { . \exp_not:n { #2 } } }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}{\@@_store_wire:nnnnn,\@@_draw_wires:N,\@@_draw_wire_unbounded:nnnnn,\@@_draw_wire_inner:nnnnn}
 %   \cmd{\@@_store_wire:nnnnn} keeps a wire that the parser reads, to draw it once the call has its boundary.
 %   \cmd{\@@_draw_wires:N} draws the wires of a call with a function.
@@ -5364,6 +5388,8 @@
 \cs_generate_variant:Nn \@@_parse_wires:nn { VV }
 %    \end{macrocode}
 % \end{macro}
+%
+% \subsection{Pictures before the document}
 %
 % \begin{macro}[no-user-doc]{\pgfpicture}
 % \begin{macro}{\@@_preamble_picture:,\@@_preamble_wrap:NNN,\@@_preamble_endpicture:,\@@_preamble_node:nnnn,\@@_preamble_anchor:nn,\@@_preamble_interrupt:,\@@_preamble_endinterrupt:,\@@_preamble_compute:,\@@_preamble_compute_relative:,\l_@@_preamble_bool}
