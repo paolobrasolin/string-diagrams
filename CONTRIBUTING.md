@@ -8,7 +8,7 @@ The Nix flake supplies all the tools. `nix develop` gives you a TeX Live with l3
 
 | Command | What it does |
 | --- | --- |
-| `nix run .#watch` | Build the documentation (`string-diagrams.pdf`) again each time the sources change |
+| `nix run .#watch` | Build the manual and the implementation again each time the sources change |
 | `l3build check` | Run the regression tests in `testfiles/` |
 | `l3build save <test>` | Record the expected output of a test |
 | `nix run .#coverage` | Run the regression tests with probes, and list the code that no test runs |
@@ -53,7 +53,10 @@ When you add code, run `nix run .#coverage`, and add tests for the new code in t
 
 ## Documentation
 
-The manual is the documentation part of `string-diagrams.dtx`. `l3build doc` builds it.
+`string-diagrams.dtx` holds the manual and the implementation. `l3build doc` makes a PDF of each:
+
+- `string-diagrams.pdf` is the manual, from the documentation part.
+- `string-diagrams-code.pdf` is the implementation. `string-diagrams-code.tex` prints it: `string-diagrams.ins` makes that file, so it is not in the repository.
 
 Write the manual with the writing rules of [ASD-STE100](https://www.asd-ste100.org/) (Simplified Technical English), without its dictionary:
 

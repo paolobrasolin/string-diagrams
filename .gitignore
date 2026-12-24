@@ -21,3 +21,5 @@ build/
 *.sty
 *.zip
 *.curlopt
+
+string-diagrams-code.tex

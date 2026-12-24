@@ -178,7 +178,8 @@ The examples of the manual start with a full diagram:
 
 ## Links
 
-- [Manual]({{site_url}}string-diagrams.pdf): the full documentation, with the implementation (PDF)
+- [Manual]({{site_url}}string-diagrams.pdf): the full documentation (PDF)
+- [Implementation]({{site_url}}string-diagrams-code.pdf): the code of the package, with comments (PDF)
 - [Package]({{site_url}}string-diagrams.sty): the current string-diagrams.sty
 - [CTAN](https://ctan.org/pkg/string-diagrams)
 - [Source and issue tracker](https://github.com/paolobrasolin/string-diagrams)

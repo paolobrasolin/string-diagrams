@@ -10,7 +10,10 @@ tagfiles = { "*.dtx", "*.ins" }
 -- NOTE: listed explicitly so no other Markdown file ends up on CTAN by accident.
 textfiles = { "README.md", "CHANGELOG.md" }
 
--- NOTE: this makes the PDF reproducible, along with SOURCE_DATE_EPOCH and FORCE_SOURCE_DATE (see https://texdoc.org/serve/pdftex-a.pdf/0)
+-- NOTE: in this order, since the implementation takes the pages of the manual from its aux file.
+typesetfiles = { "string-diagrams.dtx", "string-diagrams-code.tex" }
+
+-- NOTE: this makes the PDFs reproducible, along with SOURCE_DATE_EPOCH and FORCE_SOURCE_DATE (see https://texdoc.org/serve/pdftex-a.pdf/0)
 typesetcmds = "\\pdftrailerid{}"
 
 function update_tag(filename, content, tagname, tagdate)

@@ -24,8 +24,10 @@
 %%                                  CHANGELOG.md,
 %%                                  string-diagrams.dtx,
 %%                                  string-diagrams.ins,
-%% and the derived files            string-diagrams.sty, and
-%%                                  string-diagrams.pdf.
+%% and the derived files            string-diagrams.sty,
+%%                                  string-diagrams-code.tex,
+%%                                  string-diagrams.pdf, and
+%%                                  string-diagrams-code.pdf.
 %%
 %% =============================================================================
 %%
@@ -75,21 +77,39 @@
   },
 }}
 
+^^A This file prints the manual. Through string-diagrams-code.tex, which string-diagrams.ins makes and which defines \stridicode, it prints the implementation.
+\ifdefined\stridicode
+  \DisableDocumentation
+  \externaldocument{string-diagrams}[string-diagrams.pdf]
+\else
+  \DisableImplementation
+\fi
+
 \begin{document}
-  \DocInput{\jobname.dtx}
+  \DocInput{string-diagrams.dtx}
   ^^A The index starts on a new page: multicol can't start it at the bottom of one.
   \clearpage
   \PrintIndex
 \end{document}
 %</driver>
 %
+% %%%=[ DRIVER OF THE IMPLEMENTATION ]==========================================
+%
+%<*code>
+% Prints the implementation of string-diagrams, as string-diagrams-code.pdf.
+% Print the manual first, from string-diagrams.dtx: this file takes page numbers from its aux file.
+\RequirePackage{xr-hyper}
+\newcommand\stridicode{}
+\input{string-diagrams.dtx}
+%</code>
+%
 % \fi
 %
-% \GetFileInfo{\jobname.sty}
+% \GetFileInfo{string-diagrams.sty}
 %
 % \title{^^A
-%   The \pkg{\jobname} package\\^^A
-%   \fileinfo^^A
+%   The \pkg{string-diagrams} package\\^^A
+%   \ifdefined\stridicode Implementation\else\fileinfo\fi^^A
 % }
 %
 % \author{^^A
@@ -144,6 +164,7 @@
 % Load the package with \cs{usepackage}\texttt{\{string-diagrams\}}.
 % It loads \TikZ, with its \texttt{fit} and \texttt{quotes} libraries.
 % The examples below need nothing else, unless they say otherwise.
+% The code of the package, with comments, is in \texttt{string-diagrams-code.pdf}.
 %
 % \subsection{Boxes}
 %
@@ -1081,6 +1102,9 @@
 % \begin{implementation}
 %
 % \section{Implementation}
+%
+% This is the code of the package, with comments.
+% The manual is \texttt{string-diagrams.pdf}: where a definition says on which page it is documented, that is a page of the manual.
 %
 % \subsection{Setup}
 %

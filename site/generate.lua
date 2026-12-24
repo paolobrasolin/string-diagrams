@@ -194,7 +194,9 @@ run(work_dir, "pdflatex -interaction=nonstopmode -halt-on-error og.tex > /dev/nu
 run(work_dir, "pdftocairo -png -singlefile -scale-to-x 1200 -scale-to-y 630 og.pdf " .. quote(out_dir .. "/og"))
 
 write(out_dir .. "/string-diagrams.sty", sty)
-write(out_dir .. "/string-diagrams.pdf", read(build_dir .. "/doc/string-diagrams.pdf"))
+for _, file in ipairs({ "string-diagrams.pdf", "string-diagrams-code.pdf" }) do
+  write(out_dir .. "/" .. file, read(build_dir .. "/doc/" .. file))
+end
 for _, file in ipairs({ "style.css", "playground.js", "favicon.svg" }) do
   write(out_dir .. "/" .. file, read(site_dir .. "/" .. file))
 end

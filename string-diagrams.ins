@@ -23,8 +23,10 @@
 %%                                  CHANGELOG.md,
 %%                                  string-diagrams.dtx,
 %%                                  string-diagrams.ins,
-%% and the derived files            string-diagrams.sty, and
-%%                                  string-diagrams.pdf.
+%% and the derived files            string-diagrams.sty,
+%%                                  string-diagrams-code.tex,
+%%                                  string-diagrams.pdf, and
+%%                                  string-diagrams-code.pdf.
 %%
 %% =============================================================================
 %%
@@ -38,5 +40,8 @@
 
 \usedir{tex/latex/string-diagrams}
 \generate{\file{\jobname.sty}{\from{\jobname.dtx}{package}}}
+
+\usedir{doc/latex/string-diagrams}
+\generate{\file{\jobname-code.tex}{\from{\jobname.dtx}{code}}}
 
 \endbatchfile
