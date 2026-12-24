@@ -279,7 +279,7 @@ l. ...}
 LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
-p5 is a box: string diagrams box
+p5 is a box: rectangle
 p7.north east = (23.533pt, 13.53299pt)
 ============================================================
 ============================================================

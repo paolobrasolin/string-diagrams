@@ -12,6 +12,7 @@ In version 0.7.0, a boundary turns, mirrors and scales with its picture if you s
 
 - `\node[box] (f) {f};` draws a box. The label of the box is in math mode: write `{f}`, not `{$f$}`, because `{$f$}` breaks the node. For a label in text, use `box math=false` on the box, on a scope or on the picture.
 - `every box` is a style that `box` applies after its own keys. It is empty at first. Set it to style all the boxes of a picture, a scope or the document, as in `every box/.style={rounded corners, box math=false}`. It does not apply to a boundary.
+- The shape of a box is `rectangle`. Thus the `every rectangle node` style of TikZ also applies to boxes. Version 0.8.0 removes the shape `string diagrams box`, which boxes had before: write `shape=rectangle`.
 - `ports={north=<n>, east=<n>, south=<n>, west=<n>}` opens `<n>` ports on each side that it names, as in `\node[box, ports={north=1, south=2}] (f) {f};`. Write only the sides that have ports. You can also leave out `ports`: a `\wires` command gives counts to the sides whose ports it uses (see "Ports on other shapes").
 - Version 0.6.0 removes `box=<north>/<east>/<south>/<west>` and the `box ports` keys. For `box=1/0/1/0`, write `box, ports={north=1, south=1}`, or only `box` if `\wires` commands use the ports. To open ports on all the boxes of a picture, set `ports` in `every box`. `ports` is only for a node: on a picture or a scope, it is an error.
 - Ports are anchors: `A.east.1` is the first port on the east side of `A`. On the north and south sides, the ports go from left to right. On the east and west sides, they go from top to bottom.
@@ -116,7 +117,6 @@ In version 0.7.0, a boundary turns, mirrors and scales with its picture if you s
 - A picture inside a label, such as a `\tikz` command, gets the keys of the path around it, as in TikZ: on a wire, its `to` paths are wires too. Draw the picture in a box before the diagram with `\savebox`, and write `\usebox` in the label.
 - Each key of the package also has a long name, with `string diagrams/` before the short name. For example, `string diagrams/box`, `string diagrams/dot`, `string diagrams/wire`, `string diagrams/boundary`, `string diagrams/ports` and `string diagrams/port order`. The package itself uses only the long names. Thus, if a different package or one of your styles changes a short name, for example `dot`, `\wires` still draws correctly, and `string diagrams/dot` still gives the dot of this package.
 - The styles `every box`, `every wire` and `every boundary` are different: set them with their short names. The package applies the long names, and the long names apply the short names.
-- The shape of a box has only a long name: `string diagrams box`.
 
 ### Errors
 

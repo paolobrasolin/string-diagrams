@@ -60,19 +60,19 @@
 \TEST{port counts set on a picture are an error, and reach no node}{
   \PICTURE[ports={north=2, east=2, south=2, west=2}]{
     \node[box, square] (a) at (0pt,0pt) {};
-    \node[shape=string diagrams box, square] (b) at (0pt,0pt) {};
+    \node[shape=rectangle, square] (b) at (0pt,0pt) {};
     \SHOWANCHOR{a}{north.1}
     \SHOWANCHOR{b}{north.1}
   }
 }
 
-\TEST{the box shape alone has no ports}{
-  \PICTURE{
-    \node[shape=string diagrams box, square] (a) at (0pt,0pt) {};
-    \SHOWANCHOR{a}{north.1}
-    \SHOWANCHOR{a}{east.1}
-    \SHOWANCHOR{a}{south.1}
-    \SHOWANCHOR{a}{west.1}
+% NOTE: TikZ applies this style after the keys of the node, so its size replaces that of square.
+\TEST{every rectangle node styles a box, as a node with draw}{
+  \PICTURE[every rectangle node/.style={minimum size=80pt}]{
+    \node[draw, square] (a) at (0pt,0pt) {};
+    \node[box, square] (b) at (0pt,0pt) {};
+    \SHOWANCHOR{a}{north east}
+    \SHOWANCHOR{b}{north east}
   }
 }
 

@@ -78,40 +78,10 @@ If that doesn't work, type X <return> to quit.
 b.north.1 = (0.0pt, 60.0pt)
 ============================================================
 ============================================================
-TEST 5: the box shape alone has no ports
+TEST 5: every rectangle node styles a box, as a node with draw
 ============================================================
-! Package string-diagrams Error: Node `a' has no port north.1, since that side has no count of ports: give it one, as in ports={north=1}.
-Type <return> to continue.
- ...                                              
-l. ...}
-LaTeX does not know anything more about this error, sorry.
-Try typing <return> to proceed.
-If that doesn't work, type X <return> to quit.
-a.north.1 = (0.0pt, 60.0pt)
-! Package string-diagrams Error: Node `a' has no port east.1, since that side has no count of ports: give it one, as in ports={east=1}.
-Type <return> to continue.
- ...                                              
-l. ...}
-LaTeX does not know anything more about this error, sorry.
-Try typing <return> to proceed.
-If that doesn't work, type X <return> to quit.
-a.east.1 = (60.0pt, 0.0pt)
-! Package string-diagrams Error: Node `a' has no port south.1, since that side has no count of ports: give it one, as in ports={south=1}.
-Type <return> to continue.
- ...                                              
-l. ...}
-LaTeX does not know anything more about this error, sorry.
-Try typing <return> to proceed.
-If that doesn't work, type X <return> to quit.
-a.south.1 = (0.0pt, -60.0pt)
-! Package string-diagrams Error: Node `a' has no port west.1, since that side has no count of ports: give it one, as in ports={west=1}.
-Type <return> to continue.
- ...                                              
-l. ...}
-LaTeX does not know anything more about this error, sorry.
-Try typing <return> to proceed.
-If that doesn't work, type X <return> to quit.
-a.west.1 = (-60.0pt, 0.0pt)
+a.north east = (40.0pt, 40.0pt)
+b.north east = (40.0pt, 40.0pt)
 ============================================================
 ============================================================
 TEST 6: ports work in TikZ coordinates

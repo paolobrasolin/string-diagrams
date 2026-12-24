@@ -12,7 +12,7 @@ r1 (rectangle): 4 corners
   side 2: straight
   side 3: straight
   side 4: straight
-b1 (string diagrams box): 4 corners
+b1 (rectangle): 4 corners
   corner 1: (40,20) at 26.6
   corner 2: (-40,20) at 153.4
   corner 3: (-40,-20) at 206.6

@@ -168,7 +168,7 @@
 %
 % \subsection{Boxes}
 %
-% \begin{function}[added=2023-05-31,updated=2026-11-30]{/tikz/box}
+% \begin{function}[added=2023-05-31,updated=2026-12-23]{/tikz/box}
 %
 %   To draw a box, use this style on a node.
 %   Its label is in math mode already, so write it without dollars: \texttt{\{f\}}, since \texttt{\{\$f\$\}} breaks the node.
@@ -915,7 +915,7 @@
 % Wires attach to nodes of any shape of \TikZ, at any anchor on their border: an angle, as in \texttt{s.120}, or an anchor of the shape, as the \texttt{apex} of an \texttt{isosceles triangle}.
 % They leave the border square, and leave a corner along the line halfway between its two sides.
 %
-% The \texttt{ports} key opens ports on the sides of the shapes whose corners the package knows: \texttt{rectangle}, the box, \texttt{diamond}, \texttt{regular polygon}, \texttt{star}, \texttt{isosceles triangle}, \texttt{trapezium}, \texttt{kite}, \texttt{semicircle}, \texttt{circular sector} up to 180 degrees, \texttt{chamfered rectangle}, \texttt{cylinder} and \texttt{dart}.
+% The \texttt{ports} key opens ports on the sides of the shapes whose corners the package knows: \texttt{rectangle} (the shape of a box), \texttt{diamond}, \texttt{regular polygon}, \texttt{star}, \texttt{isosceles triangle}, \texttt{trapezium}, \texttt{kite}, \texttt{semicircle}, \texttt{circular sector} up to 180 degrees, \texttt{chamfered rectangle}, \texttt{cylinder} and \texttt{dart}.
 % A side runs from one corner to the next, and can be curved, as the arc of a semicircle: its ports spread along its length.
 % A \texttt{circle}, an \texttt{ellipse} and a \texttt{rounded rectangle} have no corners, so no sides, and the package doesn't know the sides of other shapes: on them, use angles.
 % The triangle below is in the \texttt{shapes.geometric} library of \TikZ: load it with \cs{usetikzlibrary}\texttt{\{shapes.geometric\}}.
@@ -992,7 +992,6 @@
 %   So if you redefine \texttt{dot}, say, \cmd\wires\ still works, and \texttt{string diagrams/dot} still gives the dot of this package.
 %   The styles \texttt{every wire}, \texttt{every box} and \texttt{every boundary} go the other way: the package applies \texttt{string diagrams/every wire}, \texttt{string diagrams/every box} and \texttt{string diagrams/every boundary}, which call the short names unless you redefine them.
 %   The \texttt{ports} and \texttt{port order} keys have the long names \texttt{string diagrams/ports} and \texttt{string diagrams/port order} too.
-%   The shape of a box has a long name only, \texttt{string diagrams box}.
 %
 %   \begin{tcblisting}{example=long-names}
 %     \begin{tikzpicture}[dot/.style={circle, draw, red}]
@@ -1057,9 +1056,10 @@
 %
 % \subsection{Changes from earlier versions}
 %
-% Version 0.8.0 changes a behavior of 0.7.0:
+% Version 0.8.0 changes some behaviors of 0.7.0:
 % \begin{itemize}
 %   \item A loose end that leaves its node at a slant, or along the side, ends a little closer to its node. It could end at the corner of the boundary, where several loose ends became one.
+%   \item A box has the shape \texttt{rectangle}, so \texttt{every rectangle node} reaches it, as it reaches any other rectangle. It had a shape of its own, \texttt{string diagrams box}, which is gone: write \texttt{shape=rectangle}.
 % \end{itemize}
 %
 % Version 0.7.0 changes some behaviors of 0.6.0:
@@ -1082,7 +1082,6 @@
 %   \item \texttt{@} is the boundary of a call, and means nothing outside \cmd\wires: to reach a boundary by hand, name it.
 %   \item The margins of the boundary no longer scale with the picture.
 %   \item The \texttt{box ports} keys are under \texttt{/tikz/}, not \texttt{/pgf/}: in the keys of a picture or a node they work as before, but \cs{pgfset} no longer finds them.
-%   \item The shape of a box is \texttt{string diagrams box}, not \texttt{box}: the \texttt{box} key works as before.
 % \end{itemize}
 %
 % Version 0.4.0 changes some behaviors of 0.3.0:
@@ -1169,31 +1168,9 @@
 %
 % \subsection{Boxes and dots}
 %
-% \begin{macro}[no-user-doc]{box}
-%   Define a rectangular shape: its ports are those of any node (see \cmd{\@@_port:nnn}).
-%    \begin{macrocode}
-\pgfdeclareshape{string~diagrams~box}{
-
-  % Inherit all the structure of rectangle
-  \inheritsavedanchors[from=rectangle]
-  \clist_map_inline:nn
-    {
-      north~west,  north, north~east,
-            west, center,       east,
-        mid~west,    mid,   mid~east,
-       base~west,   base,  base~east,
-      south~west,  south, south~east,
-    }
-    { \inheritanchor[from=rectangle]{#1} }
-  \inheritanchorborder[from=rectangle]
-  \inheritbackgroundpath[from=rectangle]
-
-}
-%    \end{macrocode}
-% \end{macro}
-%
 % \begin{macro}{/tikz/box,/tikz/every box,\@@_box_value:n}
 %   Define style to draw boxes.
+%   A box is a \texttt{rectangle}, and its ports are those of any node (see \cmd{\@@_port:nnn}).
 %   The style is defined under \texttt{string diagrams/}, and the short name calls it, as for the other keys with short names: the package uses the long names only, so that it works when a short name is redefined.
 %   The \texttt{every box} style applies after the keys of the box; on a boundary, where \texttt{box} does nothing, it doesn't apply.
 %   Up to version 0.5.0, the style took the counts of ports of the four sides, as in \texttt{box=1/0/1/0}: \cmd{\@@_box_value:n} reports a value with the \texttt{ports} key that replaces it, and the box gets no ports.
@@ -1213,7 +1190,7 @@
   string~diagrams/box/.default = {},
   string~diagrams/box/.style = {
     /utils/exec = { \@@_box_value:n { #1 } },
-    shape = string~diagrams~box,
+    shape = rectangle,
     draw,
     inner~sep = .5em,
     minimum~width = 2em,
@@ -1402,11 +1379,11 @@
 % \end{macro}
 %
 % \begin{macro}[pTF]{\@@_if_rectangle_shape:n}
-%   Tests whether a shape is a rectangle or a box: then its corners are its four corner anchors, and its sides its compass anchors \texttt{north}, \texttt{west}, \texttt{south} and \texttt{east}, in that order.
+%   Tests whether a shape is \texttt{rectangle}: then its corners are its four corner anchors, and its sides its compass anchors \texttt{north}, \texttt{west}, \texttt{south} and \texttt{east}, in that order.
 %    \begin{macrocode}
 \prg_new_conditional:Nnn \@@_if_rectangle_shape:n { p , TF , F }
   {
-    \str_case:nnTF { #1 } { { rectangle } { } { string~diagrams~box } { } }
+    \str_if_eq:nnTF { #1 } { rectangle }
       { \prg_return_true: } { \prg_return_false: }
   }
 \prg_generate_conditional_variant:Nnn \@@_if_rectangle_shape:n { V } { p , F }
@@ -1497,7 +1474,7 @@
 % \end{macro}
 %
 % \begin{macro}[TF]{\@@_if_plain:n}
-%   Tests whether the name of an anchor of a node gives the angle that the border gives: whether the node is a box, a rectangle or a round circle, and neither it nor the picture is rotated, mirrored or scaled unevenly.
+%   Tests whether the name of an anchor of a node gives the angle that the border gives: whether the node is a rectangle or a round circle, and neither it nor the picture is rotated, mirrored or scaled unevenly.
 %   On such a node, a side and its ports are square to the name's direction, and a corner is at 45 degrees from both sides.
 %   \begin{itemize}
 %     \item \emph{The picture.} The current transformation scales the two axes alike, and doesn't turn or mirror them.
@@ -1590,7 +1567,7 @@
 %       An anchor at the center of its node, as on a coordinate, which has no border, takes the angle of its name.
 %     \item \emph{Shortcut.}
 %       Asking pgf for the border is slow, and most wires end at boxes and dots, where the name gives the same angle.
-%       So a side, port or corner of a box, a rectangle or a round circle takes the angle of its name, if neither the node nor the picture is rotated, mirrored or scaled unevenly (see \cmd{\@@_if_plain:n}).
+%       So a side, port or corner of a rectangle or a round circle takes the angle of its name, if neither the node nor the picture is rotated, mirrored or scaled unevenly (see \cmd{\@@_if_plain:n}).
 %   \end{itemize}
 %   The angle is rounded to a degree, as the angles of names are whole degrees.
 %   Each end of a wire is checked before its angle is used, so the angles of the current wire are kept in \cs{l_@@_angles_prop}, which \cmd{\@@_wire:} empties.
@@ -1892,7 +1869,7 @@
 %   Finds the corners and sides of a shape, in \cs{g_@@_corners_seq} and \cs{g_@@_sides_seq}, from the corner anchors of the shape.
 %   Shapes name their corners with no common convention, so the package knows them shape by shape:
 %   \begin{itemize}
-%     \item a rectangle and a box: \texttt{north east}, \texttt{north west}, \texttt{south west}, \texttt{south east};
+%     \item a rectangle: \texttt{north east}, \texttt{north west}, \texttt{south west}, \texttt{south east};
 %     \item a diamond: \texttt{east}, \texttt{north}, \texttt{west}, \texttt{south};
 %     \item a regular polygon: \texttt{corner }$i$, for each of its sides, which it keeps in \cs{sides};
 %     \item a star: \texttt{outer point }$i$ and \texttt{inner point }$i$, for each of its points, which it keeps twice over in \cs{totalstarpoints};
@@ -2128,7 +2105,7 @@
 %     \item $-6$, the package doesn't know the corners of the shape (see \cmd{\@@_find_corners:n}).
 %   \end{itemize}
 %   It uses the corners that \cmd{\@@_geometry:n} set, and keeps the answer for each node.
-%   On a rectangle or a box, the name gives the answer.
+%   On a rectangle, the name gives the answer.
 %   \begin{arguments}
 %     \item shape
 %     \item anchor
@@ -2593,8 +2570,8 @@
 %   A side with $n$ ports has port $k$ at $(2k-1)/2n$ of its length, counterclockwise from its first corner, or from its last corner if \cmd{\@@_port_flip:nn} flips it.
 %   In reading order, \cmd{\@@_port_flip:nn} flips a side whose corners, counterclockwise, run more to the left than down: (\textit{dx}$-$\textit{dy}) is below $-0.001$ times (|\textit{dx}|$+$|\textit{dy}|), about 0.06 degrees from 45 degrees.
 %   A side within that of 45 degrees, where \textit{dx} and \textit{dy} are nearly equal, rises to the right, so left to right and top to bottom disagree on it: it has no reading order, and if it has two ports or more, \cmd{\@@_port_tie:n} reports it, once for each side of a node, and the side runs counterclockwise: it keeps the sides it reported where \cmd{\@@_geometry:n} keeps the corners, which is never nothing here, since a side has a count only under the number of its node, or while pgf makes it.
-%   On a rectangle or a box, the point lies between the corner anchors at the ends of the side, so the corners aren't looked for.
-%   \cmd{\@@_port_status:nnn} sets the status, side and count of a port (see \cs{l_@@_port_status_int}); on a rectangle or a box, the names of the sides are enough, so it doesn't look for the corners, which only the point of a port needs.
+%   On a rectangle, the point lies between the corner anchors at the ends of the side, so the corners aren't looked for.
+%   \cmd{\@@_port_status:nnn} sets the status, side and count of a port (see \cs{l_@@_port_status_int}); on a rectangle, the names of the sides are enough, so it doesn't look for the corners, which only the point of a port needs.
 %   A port the node lacks is an error, and gives the middle of its side, or the anchor of its name, or the center.
 %   For a port beyond the count of its side, the error says where the count came from, as \cmd{\@@_port_origin:} expands it: the call that gave it, which \cmd{\@@_count_ports:} keeps under the number of the node, or else \texttt{its ports}, as while pgf makes the node.
 %   The node is named in the error, except while pgf makes it: pgf doesn't define \cs{pgfreferencednodename} then.
@@ -3574,7 +3551,7 @@
 % \end{macro}
 %
 % \begin{macro}[TF]{\@@_if_rectangle:n}
-%   Tests whether a node is a box or a rectangle that neither it nor the picture rotates, mirrors or scales unevenly (see \cmd{\@@_if_plain:n}): then its box is its outline.
+%   Tests whether a node is a rectangle that neither it nor the picture rotates, mirrors or scales unevenly (see \cmd{\@@_if_plain:n}): then its box is its outline.
 %   It reads the center of the node that \cmd{\@@_set_center:n} set.
 %    \begin{macrocode}
 \prg_new_protected_conditional:Nnn \@@_if_rectangle:n { TF }
@@ -3590,7 +3567,7 @@
 % \begin{macro}{\@@_holds:nnN,\@@_corner_inside:nnnN}
 %   Sets a boolean to whether the node of an end of a wire, \texttt{start} or \texttt{end}, holds the node of the other.
 %   \begin{itemize}
-%     \item \emph{Rectangles.} On a box or a rectangle that isn't rotated, mirrored or scaled unevenly, the box of the other node lies within its box, a shared border counting as inside (see \cmd{\@@_if_box_within_p:nn}).
+%     \item \emph{Rectangles.} On a rectangle that isn't rotated, mirrored or scaled unevenly, the box of the other node lies within its box, a shared border counting as inside (see \cmd{\@@_if_box_within_p:nn}).
 %     \item \emph{Other nodes.} On any other node, the four corners of the box of the other node lie inside its border: pgf gives the point of the border on the ray from the center through a corner, and the corner is inside if it is no farther from the center, within 0.01pt.
 %   \end{itemize}
 %   The node held counts by its box, the rectangle between its south west and north east anchors, so a circle counts by the square inside it.
@@ -4012,7 +3989,7 @@
 %       So ends that leave alike, side by side, end apart and in the order of their sources, however long the drift; stopped at the corner, they would all end there.
 %       If the point straight across lies past the corner already, as from a node near the rim of a disk, there is no room, and the wire goes straight; on a rectangle it goes to the corner.
 %     \item \emph{Border.}
-%       On a box or a rectangle that isn't rotated, mirrored or scaled unevenly, the point is on the line of the side.
+%       On a rectangle that isn't rotated, mirrored or scaled unevenly, the point is on the line of the side.
 %       On any other node, it is the point of the border with its coordinate, on the half of the border around the anchor of the side.
 %       That half runs from 90 degrees before the anchor to 90 degrees after it, seen from the center; along it, the coordinate goes one way on a convex node, so halving the range 18 times finds the point, within a thousandth of a degree.
 %       A point straight across from the anchor takes the anchor itself, and a coordinate past the ends of the half takes the nearer end, as from the border of a round node that sticks out of the boundary although its box is inside, or on a shape without corner anchors.
