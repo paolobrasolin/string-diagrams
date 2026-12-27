@@ -127,7 +127,7 @@ It needs network, since TikZJax comes from jsDelivr. Add a case to `dev/check-de
 CI deploys the site to GitHub Pages when you push a release tag. To deploy it at another time, run the CI workflow by hand from the Actions tab of the repository:
 
 - From a tag, it deploys that release again.
-- From a branch, it deploys the development version.
+- From `main`, it deploys the development version. GitHub refuses to deploy from any other branch.
 
 Set up Pages one time, in the settings of the repository: make GitHub Actions the source, and let release tags (`v*`) deploy to the `github-pages` environment.
 
