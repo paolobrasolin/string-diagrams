@@ -172,7 +172,7 @@ Each example is the body of a document that loads the package and the TikZ libra
 
 <!-- showcase -->
 
-The examples of the manual start with a full diagram:
+These examples are from the reference of the manual:
 
 <!-- manual examples -->
 
