@@ -46,6 +46,7 @@
 \usetikzlibrary{calc}
 \usetikzlibrary{shapes.geometric}
 \usetikzlibrary{decorations.markings}
+\usetikzlibrary{backgrounds}
 ^^A l3doc makes " and | short verbatim characters, which breaks the quotes and the paths of TikZ in the examples.
 \AtBeginDocument{\DeleteShortVerb\"\DeleteShortVerb\|}
 
@@ -57,7 +58,7 @@
   basicstyle=\MacroFont,
   columns=flexible,
   texcsstyle=*\color{violet},
-  moretexcs={node,wires,draw,path,foreach,side,n},
+  moretexcs={node,wires,draw,path,foreach,side,n,coordinate,fill},
   breaklines=true,
 }
 
@@ -78,7 +79,7 @@
 }}
 
 ^^A The tutorial draws one picture in steps, and each step shows only a part of its code.
-^^A So a step has a name of its own kind, step=<name>: llms.txt of the site takes only the examples, which are whole pictures.
+^^A So a step has a name of its own kind, step=<name>, and so does a diagram of the gallery, gallery=<name>: llms.txt of the site takes only the examples of the reference.
 ^^A In the code of a step, exclamation marks go around what is new: the listing colors it, and the picture ignores them.
 \lstdefinestyle{step}{
   xleftmargin=-1.6em,
@@ -98,14 +99,35 @@
   before={\par\vspace{1pt}\noindent},
   after={\par},
 }}
+^^A \begin{labeled}{<label in the margin>} keeps the text and the code of a diagram on one page.
+\newenvironment{labeled}[1]
+  {%
+    \par\noindent\begin{minipage}{\textwidth}\setlength\parskip{5pt}%
+    \leavevmode\llap{\smash{\parbox[t]{32mm}{\raggedleft\small\bfseries #1}}\hspace{5mm}}\ignorespaces
+  }
+  {\end{minipage}\par\vspace{7pt plus 6pt}}
 ^^A \begin{step}{<label in the margin>}{<content of the picture>} goes around the text and the code of a step.
 \newenvironment{step}[2]
   {%
     \def\steppicture{{\catcode`\!=9 \begin{tikzpicture}#2\end{tikzpicture}}}%
-    \par\noindent\begin{minipage}{\textwidth}\setlength\parskip{5pt}%
-    \leavevmode\llap{\small\bfseries #1\hspace{5mm}}\ignorespaces
+    \begin{labeled}{#1}%
   }
-  {\end{minipage}\par\vspace{7pt plus 6pt}}
+  {\end{labeled}}
+^^A \begin{diagram}{<name>}{<what it shows>} goes around a diagram of the gallery.
+\newenvironment{diagram}[2]
+  {\begin{labeled}{#1\\\normalfont\footnotesize\itshape #2}}
+  {\end{labeled}}
+^^A The pictures of the gallery are centered, and those of codes with long lines go under the code.
+\tcbset{
+  gallery/.style={
+    example={#1},
+    listing file={\jobname-gallery-#1.tex},
+    halign lower=center,
+    before={\par\vspace{1pt}\noindent},
+    after={\par},
+  },
+  wide/.style={sidebyside=false, listing above text, center lower, middle=6pt},
+}
 \newcommand\stepcode[1]{\input{\jobname-step-#1.tex}}
 \newcommand\stepplain{
   \node[draw] (f) at (0,0) {$f$};
@@ -312,6 +334,391 @@
 %     }
 % \end{tcblisting}
 % \end{step}
+%
+% \clearpage
+% \section{Gallery}
+%
+% Each diagram shows something that the tutorial leaves out, named in the margin, and may use what the earlier ones show.
+%
+% \begin{diagram}{Copying a map}{one boundary for each \textbackslash wires}
+% Each \cs{wires} has its own boundary, so an equation takes two of them.
+% The equals sign is a node.
+% Here, to copy the result of $f$ is the same as to apply $f$ to each copy.
+% \begin{tcblisting}{gallery=copying-a-map}
+%     \begin{tikzpicture}[wire flow=north]
+%       \node[box] (f) at (0,0) {f};
+%       \node[dot] (d) at (0,1) {};
+%       \wires{
+%         @ = f,
+%         f = d,
+%         d = { north west = @, north east = @ },
+%       }
+%       \node at (0.8,0.5) {$=$};
+%       \node[dot] (e) at (2,0) {};
+%       \node[box] (g) at (1.5,1) {f};
+%       \node[box] (h) at (2.5,1) {f};
+%       \wires{
+%         @ = e,
+%         e = { north west = g, north east = h },
+%         g = @,
+%         h = @,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{The zigzag equation}{coordinates, caps and cups}
+% A wire can go through a \cs{coordinate}, which draws nothing, but has the four sides of a box.
+% Between two north sides a wire is a cap, and between two south sides it is a cup.
+% The curve on the left is one line for the reader, and four wires in the code.
+% \begin{tcblisting}{gallery=zigzag-equation}
+%     \begin{tikzpicture}
+%       \coordinate (a) at (0,0);
+%       \coordinate (b) at (0.8,0);
+%       \coordinate (c) at (1.6,0);
+%       \wires{
+%         @.south = a.south,
+%         a.north = b.north,
+%         b.south = c.south,
+%         c.north = @.north,
+%       }
+%       \node at (2.3,0) {$=$};
+%       \coordinate (d) at (3,0);
+%       \wires{
+%         @.south = d.south,
+%         d.north = @.north,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{The grammar of a sentence}{cups between ports, words as labels}
+% Cups join ports in the same way.
+% With \texttt{box math=false}, the labels are text, and \texttt{minimum width} makes room for three ports.
+% The verb takes a noun $n$ on each side, and gives a sentence $s$.
+% \begin{tcblisting}{gallery=grammar-of-a-sentence,wide}
+%     \begin{tikzpicture}[box math=false]
+%       \node[box] (a) at (0,0) {Alice};
+%       \node[box, minimum width=2cm] (l) at (2.4,0) {loves};
+%       \node[box] (b) at (4.8,0) {Bob};
+%       \wires{
+%         a.south = ["$n$"'] l.south.1,
+%         l.south.2 = ["$s$" beyond end] @.south,
+%         l.south.3 = ["$n$"'] b.south,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{Spider fusion}{angles, sides of equal height}
+% On a circle, any angle is an anchor.
+% A list in braces gives many wires the same start, here the boundary.
+% The two boundaries would differ in height, as their nodes do: \texttt{every boundary} gives them the same.
+% In the ZX-calculus, two spiders with a wire between them become one, and their phases add up.
+% \begin{tcblisting}{gallery=spider-fusion}
+%     \begin{tikzpicture}[
+%         every boundary/.style={
+%           minimum height=3cm},
+%         spider/.style={draw, circle,
+%           fill=green!25, minimum size=0.8cm,
+%           inner sep=0pt}]
+%       \node[spider] (a) at (0,0) {$\alpha$};
+%       \node[spider] (b) at (1,1.1) {$\beta$};
+%       \wires{
+%         @.south = { a.240, a.300, b.300 },
+%         a.45 = b.225,
+%         @.north = { a.120, b.120, b.60 },
+%       }
+%       \node at (1.95,0.55) {$=$};
+%       \node[spider] (c) at (3,0.55)
+%         {$\alpha{+}\beta$};
+%       \wires{
+%         @.south = { c.240, c.270, c.300 },
+%         @.north = { c.120, c.90, c.60 },
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{Sliding a map round a cup}{shapes other than boxes}
+% A wire meets the border of any shape of \TikZ\ at a right angle.
+% This one is a \texttt{trapezium}, from the library \texttt{shapes.geometric}, and \texttt{shape border rotate} turns it over.
+% Its slanted side shows which way up the map is: when $f$ slides round the cup, it turns by 180 degrees.
+% \begin{tcblisting}{gallery=sliding-a-map}
+%     \begin{tikzpicture}[map/.style={draw,
+%         trapezium, trapezium left angle=90,
+%         trapezium right angle=65,
+%         minimum height=0.7cm}]
+%       \node[map] (f) at (0,0) {$f$};
+%       \coordinate (r) at (1.1,0);
+%       \wires{
+%         @.north = { f.north, r.north },
+%         f.south = r.south,
+%       }
+%       \node at (1.8,0) {$=$};
+%       \coordinate (l) at (2.5,0);
+%       \node[map, shape border rotate=180]
+%         (g) at (3.6,0) {$f$};
+%       \wires{
+%         @.north = { l.north, g.north },
+%         l.south = g.south,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{The counit of an adjunction}{a boundary with a name}
+% The rest of the picture can use a boundary that has a name: here \cs{fill} takes the corners of \texttt{B}, to color the regions.
+% The second \cs{fill} follows the wire, since \texttt{to[wire]} draws a wire on any path of \TikZ.
+% A larger \texttt{inner ysep} leaves room above the cap.
+% Load the libraries \texttt{backgrounds} and \texttt{decorations.markings}.
+% \begin{tcblisting}{gallery=counit-of-an-adjunction,wide}
+%     \begin{tikzpicture}[mid/.style={postaction={decorate,
+%         decoration={markings, mark=at position 0.5 with {\arrow{>}}}}}]
+%       \coordinate (a) at (0,0);
+%       \coordinate (b) at (1.4,0);
+%       \wires[boundary={name=B, inner ysep=0.9cm}]{
+%         @.south = ["$F$" beyond start] a.south,
+%         a.north = [mid] b.north,
+%         b.south = ["$G$" beyond end] @.south,
+%       }
+%       \begin{scope}[on background layer]
+%         \fill[orange!25] (B.south west) rectangle (B.north east);
+%         \fill[cyan!25] (B.south -| a) -- (a.north) to[wire] (b.north)
+%           -- (B.south -| b);
+%       \end{scope}
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{A comb}{a shape of your own}
+% If no shape fits, draw the outline as a path, and put a coordinate at each place where a wire meets it.
+% The wires stop at the coordinates, so they seem to stop at the outline.
+% \begin{tcblisting}{gallery=comb}
+%     \begin{tikzpicture}[wire flow=north]
+%       \draw (-0.4,-1.2) -| (1.3,1.2)
+%         -| (-0.4,0.8) -| (0.8,-0.8) -| cycle;
+%       \node at (1.05,0) {$c$};
+%       \node[box] (f) at (0,0) {f};
+%       \coordinate (p) at (0,-1.2);
+%       \coordinate (q) at (0,-0.8);
+%       \coordinate (r) at (0,0.8);
+%       \coordinate (s) at (0,1.2);
+%       \wires{
+%         @ = ["$A$" beyond start] p,
+%         q = f,
+%         f = r,
+%         s = ["$B$" beyond end] @,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{Inside a full adder}{a boundary as a box}
+% For the wires outside it, a boundary with ports is a box.
+% The first half adder $H$ is open: the wires inside go to the ports of \texttt{@}, and those outside to the same ports of \texttt{H}.
+% So a diagram can take the place of a box, with no change to the wires around it.
+% \begin{tcblisting}{gallery=full-adder,wide}
+%     \begin{tikzpicture}[wire flow=east]
+%       \node[dot] (a) at (0,0.55) {}; \node[dot] (b) at (0,-0.55) {};
+%       \node[box] (x) at (1.6,0.55) {\oplus}; \node[box] (n) at (1.6,-0.55) {\wedge};
+%       \wires[boundary={name=H, draw, dashed, inner ysep=0.2cm}]{
+%         @.west.1 = a, @.west.2 = b, x = @.east.1, n = @.east.2,
+%         a = { north east = x.west.1, south east = n.west.1 },
+%         b = { north east = x.west.2, south east = n.west.2 },
+%       }
+%       \node[box, minimum size=1.2cm] (K) at (4.5,1.4) {H};
+%       \node[box] (o) at (6.3,-0.37) {\vee};
+%       \wires{
+%         @ = { ["$c$" beyond start] K.west.1,
+%               ["$a$" beyond start] H.west.1, ["$b$" beyond start] H.west.2 },
+%         H = { east.1 = K.west.2, east.2 = o.west.2 },
+%         K = { east.1 = ["sum" beyond end] @, east.2 = o.west.1 },
+%         o = ["carry" beyond end] @,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{Quantum teleportation}{keys for a group, ports on a triangle}
+% Keys before a group are for all its wires: here they double the lines that carry bits.
+% The \texttt{isosceles triangle} is from the library \texttt{shapes.geometric}, and its sides have ports as those of a box do.
+% Alice measures $\psi$, and tells Bob how to correct his half of $\Phi$.
+% \begin{tcblisting}{gallery=quantum-teleportation}
+%     \begin{tikzpicture}[state/.style={draw,
+%         isosceles triangle, inner sep=1pt,
+%         isosceles triangle stretches,
+%         shape border rotate=-90,
+%         minimum width=1.6cm,
+%         minimum height=0.8cm}]
+%       \node[state] (s) at (1.6,0) {$\Phi$};
+%       \node[box, minimum width=1.4cm]
+%         (m) at (0.3,1.4) {M};
+%       \node[box, minimum width=1cm]
+%         (u) at (2,2.9) {U};
+%       \wires{
+%         @.south = ["$\psi$" beyond start]
+%           m.south.1,
+%         s = { north.1 = m.south.2,
+%               north.2 = u.south.2 },
+%         m = [double distance=2pt]
+%             { north.1 = @.north,
+%               north.2 = u.south.1 },
+%         u.north = ["$\psi$" beyond end] @.north,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{The Fibonacci numbers}{feedback}
+% A wire can go back to an earlier box: it leaves a dot to the east, and comes in from the south, at a port of its own.
+% The box $z$ delays a sequence by one step, so each number is the sum of the last two.
+% \begin{tcblisting}{gallery=fibonacci-numbers}
+%     \begin{tikzpicture}
+%       \node[box, minimum width=1.4cm]
+%         (sum) at (0,0) {+};
+%       \node[dot] (d) at (0,1.2) {};
+%       \node[box] (z1) at (1.4,0.5) {z};
+%       \node[dot] (e) at (1.4,-0.4) {};
+%       \node[box] (z2) at (2.4,-0.9) {z};
+%       \wires{
+%         @.south = ["{$1, 0, 0, \dots$}"
+%           beyond start] sum.south.1,
+%         sum.north = d.south,
+%         d.north = ["{$1, 1, 2, 3, 5, \dots$}"
+%           beyond end] @.north,
+%         d.east = z1.north, z1.south = e.north,
+%         e.south = sum.south.3,
+%         e.east = z2.north,
+%         z2.south = sum.south.2,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{Backpropagation}{one boundary for two \textbackslash wires, arrows}
+% Values go right, and derivatives come back.
+% The keys after \cs{wires} are for all its wires, so each kind of wire has a \cs{wires} of its own.
+% With \texttt{same boundary}, the second one takes the boundary of the first, and the wires of both end at the same place.
+% \begin{tcblisting}{gallery=backpropagation,wide}
+%     \begin{tikzpicture}
+%       \node[dot] (x) at (0,1.2) {};
+%       \node[box] (f) at (1.2,1.2) {f};
+%       \node[dot] (y) at (2.4,1.2) {};
+%       \node[box] (g) at (3.6,1.2) {g};
+%       \node[box] (df) at (0,0) {f'};
+%       \node[box] (dg) at (2.4,0) {g'};
+%       \wires{
+%         @.west = ["$x$" beyond start] x.west,
+%         x = { east = f.west, south = df.north },
+%         f.east = y.west,
+%         y = { east = g.west, south = dg.north },
+%         g.east = ["$z$" beyond end] @.east,
+%       }
+%       \wires[same boundary, ->, teal]{
+%         @.east = ["$dz$" beyond start] dg.east,
+%         dg.west = ["$dy$"] df.east,
+%         df.west = ["$dx$" beyond end] @.west,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{The Yang--Baxter equation}{the order of the wires, a boundary of a given size}
+% \cs{wires} draws in the order of the list, so each wire passes over the earlier ones.
+% The style \texttt{over} draws a wide white line under a wire, to cut a gap in those below it.
+% The boundary takes its size from \texttt{fit}, and only the middle wire needs a coordinate.
+% \begin{tcblisting}{gallery=yang-baxter-equation}
+%     \begin{tikzpicture}[
+%         every wire/.style=thick,
+%         over/.style={preaction={
+%           draw=white, line width=5pt}}]
+%       \foreach \x/\m in {0/0.2, 2.6/4.2} {
+%         \coordinate (m) at (\m,1);
+%         \wires[boundary={inner sep=0pt,
+%             fit={(\x,0) (\x+1.8,2)}}]{
+%           @.south.3 = @.north.1,
+%           @.south.2 = [over, teal] m.south,
+%           m.north = [over, teal] @.north.2,
+%           @.south.1 = [over] @.north.3,
+%         }
+%       }
+%       \node at (2.2,1) {$=$};
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{A hidden Markov model}{\textbackslash wires in a loop}
+% Names can hold the variables of a \cs{foreach}, in nodes and in wires.
+% Each turn draws one step, and joins it to the one before.
+% The triangle needs the library \texttt{shapes.geometric}.
+% \begin{tcblisting}{gallery=hidden-markov-model,wide}
+%     \begin{tikzpicture}[state/.style={draw, isosceles triangle,
+%         isosceles triangle stretches, shape border rotate=180,
+%         minimum width=1cm, minimum height=0.7cm, inner sep=1pt}]
+%       \node[state] (f0) at (0,0) {$p$};
+%       \foreach \i/\j in {0/1, 1/2, 2/3} {
+%         \node[dot] (d\j) at (1.9*\j-0.9,0) {};
+%         \node[box] (g\j) at (1.9*\j-0.9,1) {g};
+%         \node[box] (f\j) at (1.9*\j,0) {f};
+%         \wires{
+%           f\i.east = d\j.west,
+%           d\j = { north = g\j.south, east = f\j.west },
+%           g\j.north = ["$Y_\j$" beyond end] @.north,
+%         }
+%       }
+%       \wires{ f3.east = ["$X_4$" beyond end] @.east }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{The trefoil knot}{a grid of coordinates, closed wires}
+% The first loops make a grid of coordinates, and the next one draws a crossing in each row.
+% The last \cs{wires} closes the braid, so no wire goes to \texttt{@}.
+% \begin{tcblisting}{gallery=trefoil-knot}
+%     \begin{tikzpicture}[
+%         every wire/.style=thick,
+%         over/.style={preaction={
+%           draw=white, line width=5pt}}]
+%       \foreach \n/\x in
+%           {a/0, b/0.7, c/1.4, d/2.1}
+%         \foreach \y in {0,...,3}
+%           \coordinate (\n\y) at (\x,0.8*\y);
+%       \foreach \y/\z in {0/1, 1/2, 2/3} {
+%         \wires{
+%           b\y.north = a\z.south,
+%           a\y.north = [over] b\z.south,
+%         }
+%       }
+%       \wires{
+%         a3.north = d3.north, b3.north = c3.north,
+%         a0.south = d0.south, b0.south = c0.south,
+%         c0.north = c3.south, d0.north = d3.south,
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
+%
+% \begin{diagram}{A butterfly network}{ports in a loop}
+% Variables can stand for the numbers of ports too.
+% A box has two digits in its name: from the box \cs{i}\cs{j}, the wire at port \cs{p} goes to the box \cs{j}\cs{p}, at port \cs{i}.
+% Each \cs{wires} uses only one port of a side, so \texttt{ports} says first how many there are.
+% This is the wiring of the fast Fourier transform on eight inputs.
+% \begin{tcblisting}{gallery=butterfly-network,wide}
+%     \begin{tikzpicture}[every box/.style={ports={west=2, east=2}}]
+%       \foreach \i in {1,2} \foreach \j in {1,2} {
+%         \foreach \n/\x in {a/0, b/2.6, c/5.2}
+%           \node[box] (\n\i\j) at (\x,-2.2*\i-1.1*\j) {\times};
+%         \wires{ @ = { a\i\j.west.1, a\i\j.west.2 } }
+%         \wires{ c\i\j = { east.1 = @, east.2 = @ } }
+%       }
+%       \foreach \m/\n in {a/b, b/c}
+%         \foreach \i in {1,2} \foreach \j in {1,2} \foreach \p in {1,2} {
+%           \wires{ \m\i\j.east.\p = \n\j\p.west.\i }
+%         }
+%     \end{tikzpicture}
+% \end{tcblisting}
+% \end{diagram}
 %
 % \clearpage
 % \section{Reference}

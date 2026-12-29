@@ -3,7 +3,7 @@
 --   texlua site/generate.lua <l3build build dir> <output dir> [<version>]
 --
 -- The page shows the examples of site/showcase, rendered to SVG with dvisvgm, as tabs.
--- llms.txt has them too, along with the examples of the manual, which the build dir holds
+-- llms.txt has them too, along with the examples of the reference in the manual, which the build dir holds
 -- as string-diagrams-example-<name>.tex.
 
 local build_dir, out_dir, version = arg[1], arg[2], arg[3] or "dev"
@@ -170,7 +170,7 @@ index = index
   :gsub("{{site_data}}", function() return site_data end)
 write(out_dir .. "/index.html", fill_variables(index))
 
--- llms.txt has the showcase, then the examples of the manual in the order they appear in it.
+-- llms.txt has the showcase, then the examples of the reference in the manual, in their order. The steps of the tutorial and the diagrams of the gallery have names with other keys, so it doesn't have them.
 local manual = {}
 for name in read(site_dir .. "/../string-diagrams.dtx"):gmatch("\\begin{tcblisting}{example=([%w%-]+)") do
   local title = name:gsub("%-", " "):gsub("^%l", string.upper)

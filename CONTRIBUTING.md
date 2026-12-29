@@ -69,9 +69,11 @@ Write the manual with the writing rules of [ASD-STE100](https://www.asd-ste100.o
 
 This guide follows the same rules.
 
-Every example in the manual has a name, as in `\begin{tcblisting}{example=box}`. `l3build doc` fails if an example does not compile.
+Every example in the manual has a name, and `l3build doc` fails if an example does not compile. The key for the name depends on the part of the manual:
 
-The tutorial at the start of the manual draws one picture in steps. A step has its name in `step=`, as in `\begin{tcblisting}{step=ports}`, since it shows only a part of the code. `llms.txt` gets the examples, but not the steps.
+- `step=`, as in `\begin{tcblisting}{step=ports}`, for a step of the tutorial. The tutorial draws one picture in steps, and each step shows only a part of the code.
+- `gallery=`, as in `\begin{tcblisting}{gallery=comb}`, for a diagram of the gallery.
+- `example=`, as in `\begin{tcblisting}{example=box}`, for an example of the reference. Only these examples go to `llms.txt`.
 
 Record each change in the commit that makes it:
 
@@ -105,7 +107,7 @@ The project site is https://paolobrasolin.github.io/string-diagrams/. Its source
 - `showcase/` has the examples of the live demo.
 - `generate.lua` builds the site from a build of the documentation.
 
-The page lists the showcase in a comment, with one example on each line: its name, tab label, caption and alt text. `llms.txt` also gets the examples of the manual, in their order. Each one has a name in the manual, as in `\begin{tcblisting}{example=box}`.
+The page lists the showcase in a comment, with one example on each line: its name, tab label, caption and alt text. `llms.txt` also gets the examples of the reference in the manual, in their order. Each one has a name there, as in `\begin{tcblisting}{example=box}`.
 
 The page and `llms.txt` are written by hand, apart from the examples. When the package changes what users write or see, update them too:
 
