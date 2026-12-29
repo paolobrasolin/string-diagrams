@@ -77,6 +77,48 @@
   },
 }}
 
+^^A The tutorial draws one picture in steps, and each step shows only a part of its code.
+^^A So a step has a name of its own kind, step=<name>: llms.txt of the site takes only the examples, which are whole pictures.
+^^A In the code of a step, exclamation marks go around what is new: the listing colors it, and the picture ignores them.
+\lstdefinestyle{step}{
+  xleftmargin=-1.6em,
+  aboveskip=0pt,
+  belowskip=0pt,
+  moredelim=**[is][\color{teal}]{!}{!},
+}
+\tcbset{step/.style={
+  example={#1},
+  listing file={\jobname-step-#1.tex},
+  listing options={style=step},
+  listing and comment,
+  comment={\steppicture},
+  lefthand ratio=0.68,
+  halign lower=center,
+  boxsep=1.5pt,
+  before={\par\vspace{1pt}\noindent},
+  after={\par},
+}}
+^^A \begin{step}{<label in the margin>}{<content of the picture>} goes around the text and the code of a step.
+\newenvironment{step}[2]
+  {%
+    \def\steppicture{{\catcode`\!=9 \begin{tikzpicture}#2\end{tikzpicture}}}%
+    \par\noindent\begin{minipage}{\textwidth}\setlength\parskip{5pt}%
+    \leavevmode\llap{\small\bfseries #1\hspace{5mm}}\ignorespaces
+  }
+  {\end{minipage}\par\vspace{7pt plus 6pt}}
+\newcommand\stepcode[1]{\input{\jobname-step-#1.tex}}
+\newcommand\stepplain{
+  \node[draw] (f) at (0,0) {$f$};
+  \node[draw] (g) at (1.2,0) {$g$};
+  \node[draw] (h) at (0.6,1.3) {$h$};
+}
+\newcommand\stepnodes{
+  \node[box] (f) at (0,0) {f};
+  \node[box] (g) at (1.2,0) {g};
+  \node[box] (h) at (0.6,1.3) {h};
+  \node[dot] (d) at (0.6,-0.9) {};
+}
+
 ^^A This file prints the manual. Through string-diagrams-code.tex, which string-diagrams.ins makes and which defines \stridicode, it prints the implementation.
 \ifdefined\stridicode
   \DisableDocumentation
@@ -137,34 +179,142 @@
 % \end{tcolorbox}
 %
 %
-% \section{Documentation}
-%
 % A string diagram is a picture of boxes joined by wires, as used for the maps of a monoidal category, for circuits and for processes.
 % This package draws string diagrams with \TikZ.
-% You place the boxes as nodes, open ports on their sides, and list the wires between them.
-% The package finds the direction of each wire from the sides of its ends, and draws the loose ends of the diagram to a boundary around it.
+% You place the boxes and list the wires, and the package draws the curves.
 % In plain \TikZ\ you give each wire its two angles, and each loose end its coordinates.
-%
-% \begin{tcblisting}{example=intro}
-%     \begin{tikzpicture}[wire flow=north]
-%       \node[box] (f) at (0,0) {f};
-%       \node[box] (g) at (-.6,1.5) {g};
-%       \node[box] (h) at (.6,1.5) {h};
-%       \wires{
-%         @ = f,
-%         f = { north.1 = g, north.2 = h },
-%         g = @,
-%         h = @,
-%       }
-%     \end{tikzpicture}
-% \end{tcblisting}
-%
-% The sections below explain each part: boxes and their ports, wires and how to write them, ends without anchors, boundaries, the \texttt{wire} key, labels and dots.
 %
 % Load the package with \cs{usepackage}\texttt{\{string-diagrams\}}.
 % It loads \TikZ, with its \texttt{fit} and \texttt{quotes} libraries.
-% The examples below need nothing else, unless they say otherwise.
+% The examples in this manual need nothing else, unless they say otherwise.
 % The code of the package, with comments, is in \texttt{string-diagrams-code.pdf}.
+%
+% ^^A In two columns and without the skips of parskip, the contents fit under the introduction.
+% \setlength\columnsep{2em}
+% \begin{multicols}{2}
+%   \hypersetup{linkcolor=.}
+%   \setlength\parskip{0pt}
+%   \tableofcontents
+% \end{multicols}
+%
+% ^^A The tutorial has two pages of its own, and the first needs one more line.
+% \clearpage
+% \enlargethispage{\baselineskip}
+% \section{Tutorial}
+%
+% This section draws the map $x \mapsto h(f(x), g(x))$, where $f\colon A \to B$, $g\colon A \to C$ and \mbox{$h\colon B \times C \to D$}, one step at a time.
+% Each step shows in color what is new in the code.
+% \par\vspace{7pt}
+%
+% \begin{step}{Wires}{\stepplain\wires{ f.north = h.south, g.north = h.south }}
+% Draw $f$, $g$ and $h$ as nodes of a \TikZ\ picture, and join them with \cs{wires}.
+% A wire has two anchors, with an equals sign between them.
+% It meets its nodes at right angles.
+% \begin{tcblisting}{step=first}
+%     \documentclass{article}
+%     \usepackage{string-diagrams}
+%     \begin{document}
+%     \begin{tikzpicture}
+%       \node[draw] (f) at (0,0) {$f$};
+%       \node[draw] (g) at (1.2,0) {$g$};
+%       \node[draw] (h) at (0.6,1.3) {$h$};
+%       \wires{ f.north = h.south, g.north = h.south }
+%     \end{tikzpicture}
+%     \end{document}
+% \end{tcblisting}
+% \end{step}
+%
+% \begin{step}{Ports}{\tikzset{every boundary/.style={inner sep=1pt}}\stepplain\stepcode{ports}}
+% The wires meet at \texttt{h}, but they are two arguments, so give each its own \emph{port}, a numbered place on the side.
+% Ports are evenly spaced, from left to right or from top to bottom.
+% \begin{tcblisting}{step=ports}
+%     \wires{
+%       f.north = h.south!.1!,
+%       g.north = h.south!.2!,
+%     }
+% \end{tcblisting}
+% \end{step}
+%
+% \begin{step}{Boxes and dots}{\stepcode{dots}}
+% Both $f$ and $g$ need $x$, so copy it with a dot, where wires split or merge.
+% The package has a style for each kind of node: \texttt{dot}, and \texttt{box}, which puts its label in math mode.
+% \begin{tcblisting}{step=dots}
+%     \node[!box!] (f) at (0,0) {!f!};
+%     \node[!box!] (g) at (1.2,0) {!g!};
+%     \node[!box!] (h) at (0.6,1.3) {!h!};
+%     !\node[dot] (d) at (0.6,-0.9) {};!
+%     \wires{
+%       !d.north west = f.south,!
+%       !d.north east = g.south,!
+%       f.north = h.south.1,
+%       g.north = h.south.2,
+%     }
+% \end{tcblisting}
+% \end{step}
+%
+% \begin{step}{Boundary}{\stepnodes\stepcode{boundary}}
+% The input and the output are wires to the \emph{boundary}, a node around the whole diagram.
+% Its name is \texttt{@}, and wires reach it from inside.
+% It is invisible, unless you draw it, as here.
+% \begin{tcblisting}{step=boundary}
+%     \wires![boundary={draw, dashed}]!{
+%       !@.south = d.south,!
+%       d.north west = f.south,
+%       d.north east = g.south,
+%       f.north = h.south.1,
+%       g.north = h.south.2,
+%       !h.north = @.north,!
+%     }
+% \end{tcblisting}
+% \end{step}
+%
+% \begin{step}{Labels}{\stepnodes\stepcode{labels}}
+% Label the wires with their types, in square brackets before the second end of a wire.
+% The keys \texttt{beyond start} and \texttt{beyond end} put a label past the end of the wire.
+% The brackets can also hold keys of \TikZ, such as \texttt{dashed}.
+% \begin{tcblisting}{step=labels}
+%     \wires{
+%       @.south = !["$A$" beyond start]! d.south,
+%       d.north west = f.south,
+%       d.north east = g.south,
+%       f.north = !["$B$"]! h.south.1,
+%       g.north = !["$C$"']! h.south.2,
+%       h.north = !["$D$" beyond end]! @.north,
+%     }
+% \end{tcblisting}
+% \end{step}
+%
+% \begin{step}{Anchors left out}{\stepnodes\stepcode{flow}}
+% All the wires go up.
+% Say so with \texttt{wire flow}, and leave out the anchors that follow from it.
+% The picture stays the same.
+% \begin{tcblisting}{step=flow}
+%     \wires![wire flow=north]!{
+%       !@! = ["$A$" beyond start] !d!,
+%       d.north west = !f!,
+%       d.north east = !g!,
+%       !f! = ["$B$"] h.south.1,
+%       !g! = ["$C$"'] h.south.2,
+%       !h! = ["$D$" beyond end] !@!,
+%     }
+% \end{tcblisting}
+% \end{step}
+%
+% \begin{step}{Groups}{\stepnodes\stepcode{groups}}
+% Two wires start at \texttt{d}, so they can share its name.
+% \begin{tcblisting}{step=groups}
+%     \wires[wire flow=north]{
+%       @ = ["$A$" beyond start] d,
+%       !d = { north west = f, north east = g },!
+%       f = ["$B$"] h.south.1,
+%       g = ["$C$"'] h.south.2,
+%       h = ["$D$" beyond end] @,
+%     }
+% \end{tcblisting}
+% \end{step}
+%
+% \clearpage
+% \section{Reference}
 %
 % \subsection{Boxes}
 %

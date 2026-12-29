@@ -71,6 +71,8 @@ This guide follows the same rules.
 
 Every example in the manual has a name, as in `\begin{tcblisting}{example=box}`. `l3build doc` fails if an example does not compile.
 
+The tutorial at the start of the manual draws one picture in steps. A step has its name in `step=`, as in `\begin{tcblisting}{step=ports}`, since it shows only a part of the code. `llms.txt` gets the examples, but not the steps.
+
 Record each change in the commit that makes it:
 
 - In `CHANGELOG.md`, under `[Unreleased]`, if users can see the change.

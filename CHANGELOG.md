@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Print the implementation as a PDF of its own, `string-diagrams-code.pdf`. The manual, `string-diagrams.pdf`, goes from 123 pages to 22.
+- Open the manual with a tutorial, in place of its first example: two pages that draw one diagram, the map that takes x to h(f(x), g(x)), one step at a time. The rest of the manual follows as the reference, and the manual has a table of contents.
+- Print the implementation as a PDF of its own, `string-diagrams-code.pdf`. The manual, `string-diagrams.pdf`, goes from 123 pages to 24.
 - **Breaking:** give a box the shape `rectangle`, and remove the shape `string diagrams box`, which was a copy of it: write `shape=rectangle` in place of `shape=string diagrams box`. The `box` key works as before, but `every rectangle node` now reaches boxes too, as it reaches any other rectangle (#42).
 
 ### Fixed
