@@ -46,8 +46,8 @@
 \usetikzlibrary{calc}
 \usetikzlibrary{shapes.geometric}
 \usetikzlibrary{decorations.markings}
-^^A l3doc makes " a short verbatim character, which breaks the quotes of TikZ in the examples.
-\AtBeginDocument{\DeleteShortVerb\"}
+^^A l3doc makes " and | short verbatim characters, which breaks the quotes and the paths of TikZ in the examples.
+\AtBeginDocument{\DeleteShortVerb\"\DeleteShortVerb\|}
 
 \usepackage{tcolorbox}
 \tcbuselibrary{listings, skins}
