@@ -107,6 +107,8 @@
     \leavevmode\llap{\smash{\parbox[t]{32mm}{\raggedleft\small\bfseries #1}}\hspace{5mm}}\ignorespaces
   }
   {\end{minipage}\par\vspace{7pt plus 6pt}}
+^^A \topic{<label in the margin>} goes before a paragraph of the reference that is about no key.
+\newcommand\topic[1]{\par\leavevmode\llap{\small\bfseries #1\hspace{5mm}}\ignorespaces}
 ^^A \begin{step}{<label in the margin>}{<content of the picture>} goes around the text and the code of a step.
 \newenvironment{step}[2]
   {%
@@ -938,9 +940,8 @@
 % To give a side more ports, set its count with \texttt{ports}.
 % Outside \cmd\wires, a port needs a count already, from \texttt{ports} or from an earlier call: in a label of a port, in a \texttt{to[wire]}, or for a node placed by one of its ports.
 %
-% Each call of \cmd\wires\ has a boundary, a node around its diagram, called \texttt{@} inside the call.
-% Wires to its sides are the loose ends of the diagram.
-% They go straight out to their side, or bend towards it.
+% A wire can also go to \texttt{@}, the boundary of the call, as in \texttt{f.north = @.north}.
+% Such a wire is a loose end of the diagram (see section~\ref{sec:boundaries}).
 %
 % Wires that start with the same text can share that text.
 % Write the shared text once, then \texttt{=}, then a group in braces that holds the rest of each wire.
@@ -970,45 +971,6 @@
 %         B.east = @.east,
 %         C.east = B.west.1,
 %         D.east = B.west.2,
-%       }
-%     \end{tikzpicture}
-% \end{tcblisting}
-%
-% Each call of \cmd\wires\ makes a boundary around the nodes it mentions and their labels, with a margin, and doesn't draw it.
-% So calls on separate nodes get separate boundaries, as the two sides of an equation need.
-% A call that mentions no node gets a boundary around the picture so far.
-% Calls can also share a boundary, and a boundary can be drawn and have ports: see the section on boundaries.
-%
-% \begin{tcblisting}{example=equation}
-%     \begin{tikzpicture}
-%       \node[box] (f) at (0,0) {f};
-%       \node[box] (g) at (0,1.4) {g};
-%       \wires{ f = { south.1 = @.south, north.1 = g.south.1 },
-%               g.north.1 = @.north }
-%       \node at (1,.7) {$=$};
-%       \node[box] (h) at (2,.7) {h};
-%       \wires{ h = { south.1 = @.south, north.1 = @.north } }
-%     \end{tikzpicture}
-% \end{tcblisting}
-%
-% A wire across the boundary runs through its middle.
-% To place it elsewhere, for example beside a box:
-% \begin{enumerate}
-%   \item Place a coordinate there: the boundary of the call goes around it, as around its nodes.
-%   \item Wire the coordinate to both sides of the boundary.
-% \end{enumerate}
-% A boundary around the picture so far, as one made by hand, can miss a \cs{coordinate}, which doesn't count towards the size of the picture.
-% For such a boundary, place the coordinate with a path, as in \texttt{\textbackslash path (0.8,0) coordinate (i);}.
-%
-% \begin{tcblisting}{example=identity}
-%     \begin{tikzpicture}
-%       \node[box] (f) at (0,0) {f};
-%       \coordinate (i) at (0.8,0);
-%       \wires{
-%         f = { north.1 = @.north
-%             , south.1 = @.south },
-%         i = { north = @.north
-%             , south = @.south },
 %       }
 %     \end{tikzpicture}
 % \end{tcblisting}
@@ -1114,97 +1076,91 @@
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
-% \subsection{Boundaries}
+% \subsection{Boundaries}\label{sec:boundaries}
 %
-% \begin{function}[added=2026-11-12,updated=2026-12-22]{/tikz/boundary}
-%   \begin{syntax}
-%     \cs{node}[boundary, \meta{\TikZ\ keys}] (\meta{name}) \{\};
-%   \end{syntax}
+% Each call of \cmd\wires\ has a boundary, a node around its diagram.
+% Inside the call, the name of the boundary is \texttt{@}.
+% A wire between \texttt{@} and a node is a \emph{loose end}, an input or an output of the diagram.
+% For a loose end, \texttt{@.north} is the whole side, not its middle.
+% The wire ends straight across from its node, or to one side if it leaves the node in another direction.
 %
-%   To make a boundary by hand, use this key on a node.
-%   The node goes around the picture so far, unless \texttt{fit} says otherwise.
-%   The key sets how the node looks, as \texttt{box} does: a rectangle without stroke, fill or shading.
-%   So styles for all the nodes of a picture, such as \texttt{every node}, don't draw, fill, shade or resize a boundary.
-%   Keys after \texttt{boundary} style it as any node: draw it, fill it, or label it.
-%   It needs a name, so that wires can reach it.
-%   The key takes no value, and works on a node only: on a picture, a scope or a path, it does nothing, and is an error.
-%   For no boundary in a call of \cmd\wires, write \texttt{boundary=none} on the call (see below).
+% A call makes its boundary around the nodes that it names, with their labels and pins, and leaves a margin.
+% It doesn't draw the boundary.
+% So calls on separate nodes have separate boundaries, as the two sides of an equation need:
 %
-%   \begin{tcblisting}{example=boundary}
-%     \begin{tikzpicture}
-%       \node[box, ports={north=1, south=1}]
-%         (f) at (0,0) {f};
-%       \node[boundary, draw, dashed] (B) {};
-%       \draw (f.north.1) to[wire] (B.north);
-%       \draw (f.south.1) to[wire] (B.south);
-%     \end{tikzpicture}
-%   \end{tcblisting}
-%
-% \end{function}
-%
-% The margins of a boundary are its \texttt{inner xsep} and \texttt{inner ysep}: 2.3333em and 1.3333em, unless you set them.
-% They are paddings, as in \TikZ, so they don't scale with the picture, unless \texttt{transform shape} scales its nodes: then they scale too, as the inner sep of every node does.
-%
-% Under \texttt{transform shape}, a boundary rotates, mirrors and scales with the picture, as its nodes do, so that its sides keep their names along the picture.
-% The \texttt{fit} key of \TikZ\ makes a node upright on the page, so on a boundary the package fits it in the frame of the picture.
-% A boundary around the picture so far goes around the four corners of the picture so far, which is upright on the page.
-%
-% \begin{function}[added=2026-11-25]{/tikz/every boundary,/tikz/string diagrams/every boundary}
-%
-%   The \texttt{boundary} key applies this style after its own keys.
-%   It is empty at first: set it to style all the boundaries of a picture, a scope or the document, those of the calls of \cmd\wires\ included.
-%   For example, draw them, or set their margins.
-%
-%   \begin{tcblisting}{example=every-boundary}
-%     \begin{tikzpicture}[every boundary/.style={draw, dashed}]
+% \begin{tcblisting}{example=equation}
+%     \begin{tikzpicture}[wire flow=north]
 %       \node[box] (f) at (0,0) {f};
-%       \wires{ f = { south.1 = @.south, north.1 = @.north } }
-%       \node at (1.4,0) {$=$};
-%       \node[box] (g) at (2.8,0) {g};
-%       \wires{ g = { south.1 = @.south, north.1 = @.north } }
+%       \node[box] (g) at (0,1) {g};
+%       \wires{ @ = f, f = g, g = @ }
+%       \node at (0.8,0.5) {$=$};
+%       \node[box] (h) at (1.6,0.5) {h};
+%       \wires{ @ = h, h = @ }
 %     \end{tikzpicture}
-%   \end{tcblisting}
+% \end{tcblisting}
 %
-% \end{function}
+% A call that names no node gets a boundary around the picture so far.
 %
-% A boundary takes ports as any node: from the \texttt{ports} key, or from the calls of \cmd\wires\ that use them.
-% On a boundary, \texttt{box} does nothing.
-% Loose ends reach the ports of a boundary as wires reach the ports of a box: name the port, or leave the anchor out on a side with one port.
-% A side without ports takes loose ends straight, as on any boundary.
+% A key of the call can choose another boundary.
+% A call takes one of these keys at most:
+% \begin{center}
+%   \begin{tabular}{@{}lll@{}}
+%     \toprule
+%     Key & Boundary of the call & Use \\
+%     \midrule
+%     no key & a new one & one diagram \\
+%     \texttt{boundary=\{\meta{keys}\}} & a new one, with these keys & draw it, name it, open ports \\
+%     \texttt{same boundary} & that of the call before & wires in several styles \\
+%     \texttt{use boundary=\meta{name}} & one made before & share one made by hand \\
+%     \texttt{boundary=none} & none & leave out the margin \\
+%     \bottomrule
+%   \end{tabular}
+% \end{center}
 %
-% \begin{function}[added=2026-11-12,updated=2026-12-23]{boundary,use boundary}
+% \begin{function}[added=2026-11-12,updated=2026-12-23]{boundary}
 %   \begin{syntax}
 %     \cs{wires}[boundary=\{\meta{\TikZ\ keys}\}]\marg{wires}
-%     \cs{wires}[use boundary=\meta{name}]\marg{wires}
 %     \cs{wires}[boundary=none]\marg{wires}
 %   \end{syntax}
 %
-%   These keys choose the boundary of a call of \cmd\wires, which is \texttt{@} inside the call:
-%   \begin{itemize}
-%     \item \texttt{boundary=\{\meta{keys}\}} makes a boundary around the nodes of the call and their labels, with these keys. Name it with \texttt{name} to reach it elsewhere. Without a name, only its call and the calls with \texttt{same boundary} after it use it.
-%     \item \texttt{use boundary=\meta{name}} uses a boundary made before, by hand or by another call.
-%     \item \texttt{boundary=none} uses no boundary: the picture gets no margins, and a loose end is an error.
-%   \end{itemize}
-%   A call without these keys makes a boundary as \texttt{boundary=\{\}} does.
-%   A call takes one of these keys, or \texttt{same boundary}, below.
+%   Gives keys to the new boundary of the call.
+%   They work as on any node: draw the boundary, label it, or open ports on it.
+%   Name it with \texttt{name}, and the rest of the picture can use it.
+%   Without a name, only its call can, and the calls with \texttt{same boundary} right after.
+%   For the wires outside it, a boundary with ports is a box, so diagrams compose as boxes do:
 %
 %   \begin{tcblisting}{example=boundary-call}
 %     \begin{tikzpicture}
 %       \node[box] (a) at (0,0) {a};
-%       \node[box] (b) at (.3,1) {b};
-%       \wires[boundary={name=F,
-%                        ports={north=1, south=1},
-%                        draw, dashed}]{
-%         a = { south.1 = @, north.1 = b.south.1 },
-%         b.north.1 = @ }
+%       \node[box] (b) at (0.3,1) {b};
+%       \wires[boundary={name=F, draw, dashed}]{
+%         @.south.1 = a,
+%         a = b,
+%         b = @.north.1,
+%       }
 %       \node[box] (h) at (0,-1.5) {h};
 %       \node[box] (g) at (0,2.5) {g};
-%       \wires{ h.north.1 = F.south.1,
-%               F.north.1 = g.south.1 }
+%       \wires{ h = F, F = g }
 %     \end{tikzpicture}
 %   \end{tcblisting}
 %
 % \end{function}
+%
+% A boundary takes up room in the picture, even if no wire goes to it.
+% With \texttt{boundary=none}, the call has no boundary, so the picture gets no margin, and a loose end is an error:
+%
+% \begin{tcblisting}{example=no-boundary}
+%     \fbox{\begin{tikzpicture}
+%       \node[box] (f) at (0,0) {f};
+%       \node[box] (g) at (0,1) {g};
+%       \wires{ f.north = g.south }
+%     \end{tikzpicture}}
+%     \fbox{\begin{tikzpicture}
+%       \node[box] (f) at (0,0) {f};
+%       \node[box] (g) at (0,1) {g};
+%       \wires[boundary=none]{ f.north = g.south }
+%     \end{tikzpicture}}
+% \end{tcblisting}
 %
 % \begin{function}[added=2026-11-25,updated=2026-12-19]{same boundary}
 %   \begin{syntax}
@@ -1212,38 +1168,146 @@
 %     \cs{wires}[same boundary=\meta{boolean}]\marg{wires}
 %   \end{syntax}
 %
-%   This key gives a call the boundary of the call before it in the picture, whatever that was.
-%   It takes \texttt{true} or \texttt{false}, and is \texttt{true} without a value: \texttt{false} leaves the call its own boundary.
-%   Use it to style the wires of one diagram in several calls, so that their loose ends line up.
-%   The boundary doesn't grow: it holds the nodes of the first call, so it must hold the nodes of the later calls too.
-%   Counts of ports don't grow either: the first call that uses a side gives it its count, so give the nodes \texttt{ports} for the ports of the later calls.
+%   Gives the call the boundary of the call before it in the picture, or none if that one has none.
+%   Use it to style the wires of one diagram in several calls: their loose ends line up.
+%   With \texttt{false}, the call gets a boundary of its own, as without the key.
 %   On the first call of a picture, the key is an error.
 %
 %   \begin{tcblisting}{example=same-boundary}
-%     \begin{tikzpicture}
+%     \begin{tikzpicture}[wire flow=north]
 %       \node[box] (f) at (0,0) {f};
-%       \node[box] (g) at (1,0) {g};
-%       \wires{ f = { south.1 = @.south, north.1 = @.north },
-%               g.south.1 = @.south }
-%       \wires[same boundary, dashed]{ g.north.1 = @.north }
+%       \node[box] (g) at (1,0.6) {g};
+%       \wires{ @ = { f, g }, g = @ }
+%       \wires[same boundary, dashed]{ f = @ }
 %     \end{tikzpicture}
 %   \end{tcblisting}
 %
 % \end{function}
 %
-% A boundary with ports is a box for the wires outside it, so diagrams compose as boxes do.
-% The boundary of a call goes around the labels and pins of its nodes too, so that its loose ends clear them.
-% A \texttt{fit} in its keys replaces the nodes of the call: the boundary goes around the nodes that \texttt{fit} names, without their labels.
-% Calls can share a named boundary: give it room for all their nodes with \texttt{fit}, and number its ports.
-% For several calls on one diagram, a shared boundary makes their loose ends line up.
-% Give the later calls \texttt{same boundary}, if the boundary of the first call holds all their nodes.
-% Otherwise draw all the nodes, make a boundary by hand, and give each call \texttt{use boundary}.
-% Boundaries fit their own nodes, so two of them side by side can differ in height: set a \texttt{minimum height} in their keys.
-% A \texttt{fill} in the keys of a boundary would cover its nodes, which come first: fill it behind them, with the \texttt{backgrounds} library of \TikZ.
+% \begin{function}[added=2026-11-12,updated=2026-12-23]{use boundary}
+%   \begin{syntax}
+%     \cs{wires}[use boundary=\meta{name}]\marg{wires}
+%   \end{syntax}
 %
-% A node wired to \texttt{@} in a call whose boundary doesn't hold it gets a warning: those wires face out, as the next section says.
+%   Gives the call a boundary made before, by hand or by another call.
+%   Use it when no call names all the nodes of the diagram.
+%   Then draw the nodes, make a boundary by hand, and give its name to each call.
 %
-% \subsection{Nodes inside nodes}
+%   \begin{tcblisting}{example=use-boundary}
+%     \begin{tikzpicture}[wire flow=north]
+%       \node[box] (f) at (0,0) {f};
+%       \node[box] (g) at (1,0.6) {g};
+%       \node[boundary] (B) {};
+%       \wires[use boundary=B]{ @ = f, f = @ }
+%       \wires[use boundary=B, dashed]{
+%         @ = g, g = @
+%       }
+%     \end{tikzpicture}
+%   \end{tcblisting}
+%
+% \end{function}
+%
+% \begin{function}[added=2026-11-12,updated=2026-12-22]{/tikz/boundary}
+%   \begin{syntax}
+%     \cs{node}[boundary, \meta{\TikZ\ keys}] (\meta{name}) \{\};
+%   \end{syntax}
+%
+%   Makes a node a boundary, by hand.
+%   It goes around the picture so far, unless you set \texttt{fit}, so write it after the nodes.
+%   It needs a name, so that wires can reach it.
+%
+%   \begin{tcblisting}{example=boundary}
+%     \begin{tikzpicture}
+%       \node[dot] (d) at (0,0) {};
+%       \node[boundary, draw, dashed] (B) {};
+%       \draw (B.south) to[wire] (d.south);
+%       \draw (d.north west) to[wire] (B.north);
+%       \draw (d.north east) to[wire] (B.north);
+%     \end{tikzpicture}
+%   \end{tcblisting}
+%
+% \end{function}
+%
+% The key makes the node a rectangle without stroke, fill or shading, whatever the keys before it say.
+% So styles for all the nodes of a picture, such as \texttt{every node}, don't draw, fill, shade or resize a boundary.
+% Keys after it style the boundary as any node.
+% The key takes no value, and works on a node only.
+% On a picture, a scope or a path, it does nothing, and is an error.
+%
+% \begin{function}[added=2026-11-25]{/tikz/every boundary,/tikz/string diagrams/every boundary}
+%
+%   The \texttt{boundary} key applies this style after its own keys.
+%   It is empty at first.
+%   Set it to style all the boundaries of a picture, a scope or the document, also those that \cmd\wires\ makes.
+%   Here it draws the boundaries of the equation above, and gives them the same height:
+%
+%   \begin{tcblisting}{example=every-boundary,lefthand ratio=0.58}
+%     \begin{tikzpicture}[wire flow=north,
+%         every boundary/.style={draw, dashed,
+%           minimum height=3cm}]
+%       \node[box] (f) at (0,0) {f};
+%       \node[box] (g) at (0,1) {g};
+%       \wires{ @ = f, f = g, g = @ }
+%       \node at (1.4,0.5) {$=$};
+%       \node[box] (h) at (2.8,0.5) {h};
+%       \wires{ @ = h, h = @ }
+%     \end{tikzpicture}
+%   \end{tcblisting}
+%
+% \end{function}
+%
+% \topic{Size}
+% The margins of a boundary are its \texttt{inner xsep} and \texttt{inner ysep}: 2.3333em and 1.3333em, unless you set them.
+% A \texttt{fit} in the keys of a boundary replaces the nodes of its call.
+% Then the boundary goes around what \texttt{fit} names, without the labels.
+% Boundaries side by side can differ in height, as their nodes do: set a \texttt{minimum height}.
+%
+% \topic{Sharing}
+% A boundary doesn't grow.
+% So if several calls share one, it must hold the nodes of them all.
+% Make it by hand after the nodes, or name the nodes in a \texttt{fit}.
+% If a call wires \texttt{@} to a node outside the boundary, the package gives a warning.
+% Those wires face out (see section~\ref{sec:inside}).
+%
+% Counts of ports don't grow either: the first call that uses a side counts its ports.
+% If a later call needs more, on a box or on the boundary, set the count with \texttt{ports}.
+%
+% \topic{Ports}
+% A boundary takes ports as any node does, from the \texttt{ports} key or from the calls that use them.
+% A loose end reaches a port of the boundary as a wire reaches a port of a box.
+% Name the port, or leave the anchor out if the side has only one.
+% A side without ports takes loose ends anywhere along it.
+% The key \texttt{box} does nothing on a boundary.
+%
+% \topic{Fill}
+% A boundary comes after its nodes, so a \texttt{fill} covers them.
+% To color a diagram, fill the boundary behind it, with the library \texttt{backgrounds} of \TikZ.
+%
+% \topic{Rotation}
+% The \texttt{scale} of a picture doesn't change the margins, as it doesn't change the \texttt{inner sep} of a node.
+% Under \texttt{transform shape}, a boundary rotates, mirrors and scales with the picture, as its nodes do, and so do its margins.
+% So its sides keep their names along the picture.
+% A \texttt{fit} on a boundary follows the picture too, while \TikZ\ keeps other nodes with \texttt{fit} upright on the page.
+% A boundary around the picture so far goes around the four corners of its bounding box.
+% That box is upright on the page.
+%
+% \topic{Wires across}
+% A wire from one side of the boundary to the other runs through the middle.
+% To place it elsewhere, wire a coordinate to both sides:
+%
+% \begin{tcblisting}{example=identity}
+%     \begin{tikzpicture}[wire flow=north]
+%       \node[box] (f) at (0,0) {f};
+%       \coordinate (i) at (0.8,0);
+%       \wires{ @ = { f, i }, f = @, i = @ }
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
+% The boundary of a call goes around its coordinates, as around its nodes.
+% A \cs{coordinate} adds nothing to the size of the picture, so a boundary around the picture can miss it.
+% For such a boundary, write \texttt{\textbackslash path (0.8,0) coordinate (i);}.
+%
+% \subsection{Nodes inside nodes}\label{sec:inside}
 %
 % An end faces inwards when its node holds the other node: the box of the other lies inside its border, borders that touch counting as inside.
 % Then the wire leaves or enters that end the other way, and a side without ports is reached straight across: on a node that isn't a rectangle, as a disk, straight across to its border.

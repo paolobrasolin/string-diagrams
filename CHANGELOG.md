@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Open the manual with a tutorial, in place of its first example: two pages that draw one diagram, the map that takes x to h(f(x), g(x)), one step at a time. The rest of the manual follows as the reference, and the manual has a table of contents.
 - Add a gallery to the manual, between the tutorial and the reference: fifteen diagrams with their code, from the zigzag equation to the wiring of the fast Fourier transform. Each one shows something that the tutorial leaves out, such as coordinates, other shapes, a boundary as a box, two kinds of wires on one boundary, feedback, or wires in a loop.
+- Rewrite the section of the manual on boundaries, which now holds all that the manual says of them. A table shows the ways to choose the boundary of a `\wires`, each key has a short entry with an example, `use boundary` and `boundary=none` included, and the example of `same boundary` shows what the key does: it drew the same picture without it.
 - Print the implementation as a PDF of its own, `string-diagrams-code.pdf`. The manual, `string-diagrams.pdf`, goes from 123 pages to 32.
 - **Breaking:** give a box the shape `rectangle`, and remove the shape `string diagrams box`, which was a copy of it: write `shape=rectangle` in place of `shape=string diagrams box`. The `box` key works as before, but `every rectangle node` now reaches boxes too, as it reaches any other rectangle (#42).
 
