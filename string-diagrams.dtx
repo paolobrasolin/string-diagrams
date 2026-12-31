@@ -1031,83 +1031,111 @@
 %
 % \subsection{Anchors left out}\label{sec:left-out}
 %
+% You can leave out the anchor of one end of a wire, or of both.
+% The package then takes the anchor from the other end, or from the flow:
+% \begin{center}
+%   \begin{tabular}{@{}lll@{}}
+%     \toprule
+%     Wire & Without a flow & With \texttt{wire flow=north} \\
+%     \midrule
+%     \texttt{f.north = g} & \texttt{g.south}, the opposite side & the same \\
+%     \texttt{f.north east = g} & \texttt{g.south west}, the opposite corner & \texttt{g.south} \\
+%     \texttt{f.60 = g} & \texttt{g.240}, the opposite angle & \texttt{g.south} \\
+%     \texttt{f = g} & the sides that face each other & \texttt{f.north} and \texttt{g.south} \\
+%     \bottomrule
+%   \end{tabular}
+% \end{center}
+% So a side decides first, then the flow, then a corner or an angle.
+% A port counts as its side.
+% So does an angle at which the wire leaves along an axis, as \texttt{f.90}.
+%
+% These wires start at ports of a north side, so they reach south sides:
+%
+% \begin{tcblisting}{example=bare}
+%     \begin{tikzpicture}
+%       \node[box] (f) at (0,0) {f};
+%       \node[box] (g) at (-0.5,1.5) {g};
+%       \node[dot] (d) at (0.8,1.5) {};
+%       \wires{ f = { north.1 = g, north.2 = d } }
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
+% These start at a corner and at two angles, without a flow:
+%
+% \begin{tcblisting}{example=opposite}
+%     \begin{tikzpicture}
+%       \node[box] (f) at (0,0) {f};
+%       \node[dot] (d) at (1,1) {};
+%       \node[box] (g) at (0.2,2.1) {g};
+%       \node[box] (h) at (1.9,2.1) {h};
+%       \wires{
+%         f.north east = d,
+%         d = { 120 = g, 60 = h },
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
 % \begin{function}[added=2026-11-11,updated=2026-12-19]{/tikz/wire flow}
 %   \begin{syntax}
 %     /tikz/wire flow=\meta{direction}
 %   \end{syntax}
 %
-%   Sets the direction of wires between ends without anchors: \texttt{north}, \texttt{east}, \texttt{south} or \texttt{west}.
-%   The synonyms \texttt{up}, \texttt{right}, \texttt{down} and \texttt{left} work as for the \texttt{grow} key of \TikZ.
-%   \texttt{none} removes the flow.
+%   Sets the direction of the wires, for the anchors that you leave out.
+%   It is \texttt{north}, \texttt{east}, \texttt{south} or \texttt{west}, and \texttt{none} removes it.
 %   Set it on a picture, a scope, a call, a group, a wire or a path, as any key.
 %
 %   \begin{tcblisting}{example=flow}
 %     \begin{tikzpicture}[wire flow=north]
 %       \node[box] (f) at (0,0) {f};
-%       \node[box] (g) at (.4,1.4) {g};
+%       \node[box] (g) at (0.4,1.4) {g};
 %       \wires{ @ = f, f = g, g = @ }
 %     \end{tikzpicture}
 %   \end{tcblisting}
 %
 % \end{function}
 %
-% You can leave out the anchor of either end of a wire, or of both, as in \texttt{f = g}.
-% An end without anchor takes the first of these that applies:
-% \begin{enumerate}
-%   \item if the wire leaves the other end along an axis, square to a side, the opposite side: \texttt{f.north.1 = g} reaches the south side of \texttt{g}, and so does \texttt{f.90 = g} on a box.
-%     When one node holds the other, the wire runs inwards, so it reaches the same side: \texttt{@.north = f} reaches the north side of \texttt{f}.
-%   \item if a flow is set, the side that the wire crosses along the flow.
-%     A wire that leaves at a slant, as from a corner, from an angle on a dot, or from the \texttt{apex} of a triangle, turns to the axis of the flow.
-%   \item if the wire leaves at a slant from a corner named \texttt{north east}, \texttt{north west}, \texttt{south east} or \texttt{south west}, from a port on a side so named, as on a diamond, or from an angle, the opposite corner or angle: \texttt{f.north east = g} reaches \texttt{g.south west}, and \texttt{s.60 = g} reaches \texttt{g.240}.
-%   \item else, the side that the wire crosses along the axis that separates its ends more: the centers of the two nodes, if both ends are bare.
-%     On an exact diagonal, the axis is vertical.
-% \end{enumerate}
-% The package reads the other end by its name, as \TikZ\ does, and \texttt{rotate} on a node rotates the names of its anchors with it.
-% So on a rotated or mirrored node, \texttt{f.north.1 = g} still reaches the south side of \texttt{g}, and \texttt{f.north east = g} still reaches \texttt{g.south west}.
-% Only step 4 reads the positions of the nodes, in the frame of the picture.
-% A wire that leaves along an axis keeps it, a flow sets one, and a corner or an angle only names a point.
-% Between a node and one that holds it, as a loose end and its boundary, the positions give no direction, and a corner of the boundary would join the loose ends that reach it.
-% So without a flow, a wire there is an error when both its ends are bare, as \texttt{@ = f}, or when it leaves at a slant, as \texttt{f.north east = @}; so is a wire from a node to itself with both ends bare.
-% If the side has one port, the wire ends at the port.
-% If it has more, the package can't choose: it reports an error, so name the port.
-%
-% \begin{tcblisting}{example=bare}
-%     \begin{tikzpicture}
-%       \node[box] (f) at (0,0) {f};
-%       \node[box] (g) at (-.5,1.5) {g};
-%       \node[dot] (d) at (.8,1.5) {};
-%       \wires{ f = { north.1 = g, north.2 = d } }
-%     \end{tikzpicture}
-% \end{tcblisting}
-%
-% Without a flow, a corner and an angle aim at their opposites:
-%
-% \begin{tcblisting}{example=opposite}
-%     \begin{tikzpicture}
-%       \node[box] (f) at (0,0) {f};
-%       \node[dot] (d) at (1,1) {};
-%       \node[box] (g) at (.2,2.1) {g};
-%       \node[box] (h) at (1.9,2.1) {h};
-%       \wires{ f.north east = d, d = { 120 = g, 60 = h } }
-%     \end{tikzpicture}
-% \end{tcblisting}
-%
-% The flow decides even when the target lies behind: then the wire leaves its start along the flow, and enters its target along the flow too.
-% \TikZ\ draws such a wire as a line back through both nodes (see the known limitations).
-% A wire goes from its first end to its second: to turn the wire round, write its ends in the other order.
-% Without a flow, the axis changes when two nodes are near a diagonal: a small move of a node can change the sides that their wire uses.
-% To keep the sides the same, set a flow.
-%
-% With a flow, loose ends need no anchors either: \texttt{@ = f} leaves the boundary behind \texttt{f}, and \texttt{f = @} reaches it ahead of \texttt{f}.
+% The names \texttt{up}, \texttt{right}, \texttt{down} and \texttt{left} work too, as for the key \texttt{grow} of \TikZ:
 %
 % \begin{tcblisting}{example=flow-east}
-%     \begin{tikzpicture}[wire flow=east]
+%     \begin{tikzpicture}[wire flow=right]
 %       \node[box] (a) at (0,0) {a};
-%       \node[box] (b) at (1.2,.3) {b};
+%       \node[box] (b) at (1.2,0.3) {b};
 %       \node[box] (c) at (2.4,0) {c};
 %       \wires{ @ = a, a = b, b = c, c = @ }
 %     \end{tikzpicture}
 % \end{tcblisting}
+%
+% \topic{Order of the ends}
+% The flow goes from the first end of a wire to the second, wherever the nodes are.
+% If \texttt{g} lies behind \texttt{f}, \TikZ\ draws \texttt{f = g} as a line back through both nodes (see section~\ref{sec:limitations}).
+% Then write \texttt{g = f}.
+%
+% \topic{Loose ends}
+% With a flow, \texttt{@ = f} comes from behind \texttt{f}, and \texttt{f = @} goes ahead of it.
+% Without a flow, both are errors, since a node inside another gives no direction.
+% So are \texttt{f.north east = @}, and a wire from a node to itself with no anchors.
+%
+% A loose end runs inside the boundary, so \texttt{@.north = f} reaches the north side of \texttt{f}, not the south side.
+% The same is true for any node inside another (see section~\ref{sec:inside}).
+%
+% \topic{Ports}
+% If the side has one port, the wire ends at the port.
+% If it has more, the package can't choose, so name the port: without a name, the wire is an error.
+%
+% \topic{Positions}
+% The positions of the nodes matter for \texttt{f = g} without a flow.
+% The wire then runs along the axis on which the centers are farther apart.
+% If they are on a diagonal, it runs up or down.
+% Near a diagonal, a small move of a node can change the sides: set a flow to keep them.
+%
+% \topic{Rotated nodes}
+% The package reads anchors by their names, and \texttt{rotate} on a node rotates the names with it.
+% So \texttt{f.north = g} reaches the south side of \texttt{g}, also on rotated and mirrored nodes.
+%
+% \topic{Other anchors}
+% Other shapes have anchors of their own, as the \texttt{apex} of a triangle.
+% Such an anchor counts as a side if a wire leaves it along an axis.
+% If the wire leaves at a slant, the package takes the flow, or else the positions of the ends.
 %
 % \subsection{Boundaries}\label{sec:boundaries}
 %
@@ -1682,7 +1710,7 @@
 %     The markings of the \texttt{decorations.markings} library fail on wires of no length, with \enquote{Dimension too large}.
 % \end{itemize}
 %
-% \subsection{Known limitations}
+% \subsection{Known limitations}\label{sec:limitations}
 %
 % The package doesn't handle these cases well.
 % \begin{itemize}
