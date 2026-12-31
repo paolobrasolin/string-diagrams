@@ -726,14 +726,13 @@
 % \clearpage
 % \section{Reference}
 %
-% \subsection{Boxes}
+% \subsection{Boxes}\label{sec:boxes}
 %
 % \begin{function}[added=2023-05-31,updated=2026-12-23]{/tikz/box}
 %
-%   To draw a box, use this style on a node.
-%   Its label is in math mode already, so write it without dollars: \texttt{\{f\}}, since \texttt{\{\$f\$\}} breaks the node.
-%   For a label in text, set \texttt{box math=false}.
-%   The style takes no value: a box gets its ports from the calls of \cmd\wires\ that use them, or from the \texttt{ports} key, below.
+%   Makes a node a box.
+%   Its label is in math mode, so write it without dollars: \texttt{\{\$f\$\}} breaks the node.
+%   The style takes no value.
 %
 %   \begin{tcblisting}{example=box}
 %     \begin{tikzpicture}
@@ -743,14 +742,25 @@
 %
 % \end{function}
 %
+% Place boxes as any node of \TikZ, and name them, so that wires can reach them.
+% Here the last box uses the library \texttt{calc} of \TikZ:
+%
+% \begin{tcblisting}{example=boxes}
+%     \begin{tikzpicture}
+%       \node[box] (A) at (0,0) {A};
+%       \node[box, right of=A] (B) {B};
+%       \node[box] (C) at ($(B)+(2cm,1em)$) {C};
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
 % \begin{function}[added=2026-11-13,updated=2026-12-19]{/tikz/box math}
 %   \begin{syntax}
 %     /tikz/box math=\meta{boolean}
 %   \end{syntax}
 %
-%   Sets whether the labels of boxes are in math mode: \texttt{true}, the initial value, or \texttt{false}.
-%   Set it to \texttt{false} for labels in text, on a box, a scope or a picture.
-%   Without a value, the key means \texttt{true}.
+%   Sets whether the labels of boxes are in math mode.
+%   It is \texttt{true} at first, and without a value.
+%   For labels in text, set it to \texttt{false} on a box, a scope or a picture.
 %
 %   \begin{tcblisting}{example=box-math}
 %     \begin{tikzpicture}[box math=false]
@@ -764,8 +774,9 @@
 % \begin{function}[added=2026-11-13]{/tikz/every box}
 %
 %   The \texttt{box} key applies this style after its own keys.
-%   It is empty at first: set it to style all the boxes of a picture, a scope or the document.
-%   It doesn't apply to a boundary.
+%   It is empty at first.
+%   Set it to style all the boxes of a picture, a scope or the document.
+%   It doesn't reach boundaries, which have \texttt{every boundary}.
 %
 %   \begin{tcblisting}{example=every-box}
 %     \begin{tikzpicture}[every box/.style={
@@ -777,16 +788,13 @@
 %
 % \end{function}
 %
-% Place boxes with any positioning technique of \TikZ, and name them, so that wires can refer to them.
-% The last box below is placed with the \texttt{calc} library of \TikZ: load it with \cs{usetikzlibrary}\texttt{\{calc\}}.
+% \subsection{Ports}\label{sec:ports}
 %
-% \begin{tcblisting}{example=boxes}
-%     \begin{tikzpicture}
-%       \node[box] (A) at (0,0) {A};
-%       \node[box, right of=A] (B) {B};
-%       \node[box] (C) at ($(B)+(2cm,1em)$) {C};
-%     \end{tikzpicture}
-% \end{tcblisting}
+% A port is a numbered place on a side of a node, as \texttt{A.north.2}.
+% The ports of a side are evenly spaced.
+% A call of \cmd\wires\ opens the ports that it uses (see section~\ref{sec:wires}).
+% To open them yourself, use the key \texttt{ports}.
+% A port that the node doesn't have is an error.
 %
 % \begin{function}[added=2026-11-30,updated=2026-12-19]{
 %   /tikz/ports,
@@ -796,62 +804,28 @@
 %     /tikz/ports=\{\meta{side}=\meta{integer}, \ldots\}
 %   \end{syntax}
 %
-%   This key opens ports on the sides of a node: a box, a rectangle, or a node of another shape that the package knows (see the section on other shapes).
-%   Refer to a port by its side and its number, as in \texttt{A.north.2}.
-%   A side has no ports until it gets a count: from this key, or from the first call of \cmd\wires\ that uses one of its ports (see the section on wires).
-%   A port that a node doesn't have is an error.
-%   Ports run in reading order along each side: on a box, from left to right on the north and south sides, and from top to bottom on the east and west sides.
-%   The \texttt{port order} key, below, says how the sides of other shapes run, and can run them counterclockwise instead.
-%   Set the key on a node: on a picture or a scope, it does nothing, and is an error.
-%   For all the boxes of a picture, set it in \texttt{every box}.
-%   Given twice, as in \texttt{every box} and on the box, its values add up, as those of \texttt{label} do: a side named again takes the later count, and a count of 0 closes a side.
+%   Opens ports on the sides of a node, with a count for each side.
 %
-%   \begin{tcblisting}{example=box-ports,lefthand ratio=0.8}
-%     \begin{tikzpicture}[
-%       marker/.style={circle, fill, inner sep=1pt, text=white},
-%     ]
-%
-%     \node[
-%       box,
-%       ports={north=3, east=3, south=3, west=3},
-%       minimum width=6em,
-%       minimum height=6em,
-%     ] (A) {A};
-%
-%     \foreach \side in {north,east,south,west}
-%       \foreach \index in {1,...,3}
-%         \node[marker] at (A.\side.\index) {\index};
-%
+%   \begin{tcblisting}{example=box-ports}
+%     \begin{tikzpicture}[marker/.style={circle,
+%         fill, inner sep=1pt, text=white}]
+%       \node[box, minimum size=6em, ports={
+%         north=3, east=3, south=3, west=3},
+%       ] (A) {A};
+%       \foreach \s in {north, east, south, west}
+%         \foreach \i in {1, 2, 3}
+%           \node[marker] at (A.\s.\i) {\i};
 %     \end{tikzpicture}
 %   \end{tcblisting}
 %
 % \end{function}
 %
-% Name a side by an anchor of the shape that lies on it, as \texttt{north} on a box, or \texttt{side 1} on a regular polygon.
-% The directions \texttt{up}, \texttt{right}, \texttt{down} and \texttt{left}, which \texttt{wire flow} takes, are no anchors, so they name no side.
-% An anchor at a corner, or at the height of the text, as \texttt{mid east}, names no side.
-% Each anchor of a side gives the same ports: below, \texttt{H.side 4.1} is \texttt{H.south.1}.
+% Set the key on a node.
+% On a picture or a scope, it does nothing, and is an error.
+% For all the boxes of a picture, set it in \texttt{every box}.
 %
-% \begin{tcblisting}{example=ports,lefthand ratio=0.8}
-%     \begin{tikzpicture}[
-%       marker/.style={circle, fill, inner sep=1pt, text=white},
-%     ]
-%
-%     \node[
-%       draw,
-%       regular polygon,
-%       regular polygon sides=6,
-%       minimum size=11em,
-%       ports={north=3, side 4=2},
-%     ] (H) {H};
-%
-%     \foreach \index in {1,...,3}
-%       \node[marker] at (H.north.\index) {\index};
-%     \foreach \index in {1,2}
-%       \node[marker] at (H.south.\index) {\index};
-%
-%     \end{tikzpicture}
-% \end{tcblisting}
+% If a node gets the key twice, as from \texttt{every box} and from its own keys, the counts add up.
+% A side named again takes the later count, and a count of 0 closes the side.
 %
 % \begin{function}[added=2026-12-18,updated=2026-12-19]{
 %   /tikz/port order,
@@ -861,42 +835,89 @@
 %     /tikz/port order=\meta{order}
 %   \end{syntax}
 %
-%   This key sets the order of the ports along each side of a node, \texttt{reading} or \texttt{counterclockwise}:
-%   \begin{itemize}
-%     \item \texttt{reading}, the default, runs them from left to right on a side that faces more north or south than east or west, and from top to bottom on a side that faces more east or west.
-%       A curved side takes the line between its two corners.
-%       Opposite sides then run the same way, so the inputs and the outputs of a box read alike, in every flow.
-%     \item \texttt{counterclockwise} runs the ports of each side counterclockwise: on a box, from right to left on the north side, and from bottom to top on the east side.
-%   \end{itemize}
-%   The order follows the frame of the node: \texttt{rotate} turns the numbers with the node, as it turns the names of the sides, and a mirror, as \texttt{xscale=-1}, reverses them on the page.
-%   A side that rises to the right at 45 degrees, as the north west and south east sides of a diamond, has no reading order: left to right runs up it, and top to bottom runs down it.
-%   In reading order, two ports or more on such a side are an error, and run counterclockwise.
-%   One port needs no order.
-%   A side that falls to the right at 45 degrees reads the same both ways, from top left to bottom right.
-%   As other \TikZ\ keys, you can set the key on a picture or a scope, for all the nodes in it.
-%   A node keeps the order in force when it is made.
+%   Sets how the numbers of the ports run along each side: in \texttt{reading} order, as at first, or \texttt{counterclockwise}.
+%   \begin{center}
+%     \begin{tabular}{@{}lll@{}}
+%       \toprule
+%       Side of a box & \texttt{reading} & \texttt{counterclockwise} \\
+%       \midrule
+%       \texttt{north} & left to right & right to left \\
+%       \texttt{south} & left to right & left to right \\
+%       \texttt{west} & top to bottom & top to bottom \\
+%       \texttt{east} & top to bottom & bottom to top \\
+%       \bottomrule
+%     \end{tabular}
+%   \end{center}
 %
-%   \begin{tcblisting}{example=port-order,lefthand ratio=0.8}
-%     \begin{tikzpicture}[
-%       marker/.style={circle, fill, inner sep=1pt, text=white},
-%     ]
-%
-%     \node[
-%       box,
-%       port order=counterclockwise,
-%       ports={north=3, east=3, south=3, west=3},
-%       minimum width=6em,
-%       minimum height=6em,
-%     ] (A) {A};
-%
-%     \foreach \side in {north,east,south,west}
-%       \foreach \index in {1,...,3}
-%         \node[marker] at (A.\side.\index) {\index};
-%
+%   \begin{tcblisting}{example=port-order}
+%     \begin{tikzpicture}[marker/.style={circle,
+%         fill, inner sep=1pt, text=white}]
+%       \node[box, minimum size=6em,
+%         port order=counterclockwise, ports={
+%         north=3, east=3, south=3, west=3},
+%       ] (A) {A};
+%       \foreach \s in {north, east, south, west}
+%         \foreach \i in {1, 2, 3}
+%           \node[marker] at (A.\s.\i) {\i};
 %     \end{tikzpicture}
 %   \end{tcblisting}
 %
 % \end{function}
+%
+% In reading order, opposite sides run the same way, so the inputs and the outputs of a box read alike.
+% Set the order on a node, a scope or a picture.
+% A later change of the order doesn't reach nodes that exist already.
+%
+% \topic{Shapes}
+% These shapes can have ports, since the package knows their sides:
+% \begin{itemize}
+%   \item \texttt{rectangle}, the shape of a box;
+%   \item from the library \texttt{shapes.geometric} of \TikZ: \texttt{diamond}, \texttt{trapezium}, \texttt{star}, \texttt{kite}, \texttt{dart}, \texttt{cylinder}, \texttt{semicircle}, \texttt{regular polygon}, \texttt{isosceles triangle}, and \texttt{circular sector} up to 180 degrees;
+%   \item from the library \texttt{shapes.misc}: \texttt{chamfered rectangle}.
+% \end{itemize}
+% A side runs from one corner to the next.
+% It can be curved, as the arc of a semicircle: then its ports spread along the curve.
+%
+% A \texttt{circle}, an \texttt{ellipse} and a \texttt{rounded rectangle} have no corners, so they have no sides.
+% On them, and on the other shapes, use angles in place of ports.
+%
+% \topic{Names of sides}
+% The name of a side is any anchor that lies on it, and all its names give the same ports.
+% In the hexagon below, \texttt{H.side 4.1} is \texttt{H.south.1}.
+% Load the library \texttt{shapes.geometric} for its shape.
+%
+% \begin{tcblisting}{example=ports}
+%     \begin{tikzpicture}[marker/.style={circle,
+%         fill, inner sep=1pt, text=white}]
+%       \node[draw, regular polygon,
+%         regular polygon sides=6,
+%         minimum size=8em,
+%         ports={north=3, side 4=2}] (H) {H};
+%       \foreach \i in {1, 2, 3}
+%         \node[marker] at (H.north.\i) {\i};
+%       \foreach \i in {1, 2}
+%         \node[marker] at (H.south.\i) {\i};
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
+% An anchor at a corner is on no side.
+% Nor is an anchor at the height of the text, as \texttt{mid east}.
+% The words \texttt{up}, \texttt{right}, \texttt{down} and \texttt{left} are directions for \texttt{wire flow}, not anchors.
+%
+% \topic{Slanted sides}
+% In reading order, ports run from left to right on a side that faces mostly north or south.
+% On a side that faces mostly east or west, they run from top to bottom.
+% For a curved side, the line between its corners counts.
+%
+% A side at 45 degrees faces both ways alike.
+% If it falls to the right, both ways give the same order.
+% If it rises to the right, as the \texttt{north west} side of a diamond, they disagree.
+% Then the side has no reading order, and two ports or more on it are an error.
+% The package draws them counterclockwise.
+%
+% \topic{Rotated nodes}
+% The order goes with the node: \texttt{rotate} rotates the numbers too, as it rotates the names of the sides.
+% A mirror, as \texttt{xscale=-1}, reverses the numbers on the page.
 %
 % \subsection{Wires}\label{sec:wires}
 %
@@ -1598,9 +1619,7 @@
 % Wires attach to nodes of any shape of \TikZ, at any anchor on their border: an angle, as in \texttt{s.120}, or an anchor of the shape, as the \texttt{apex} of an \texttt{isosceles triangle}.
 % They leave the border square, and leave a corner along the line halfway between its two sides.
 %
-% The \texttt{ports} key opens ports on the sides of the shapes whose corners the package knows: \texttt{rectangle} (the shape of a box), \texttt{diamond}, \texttt{regular polygon}, \texttt{star}, \texttt{isosceles triangle}, \texttt{trapezium}, \texttt{kite}, \texttt{semicircle}, \texttt{circular sector} up to 180 degrees, \texttt{chamfered rectangle}, \texttt{cylinder} and \texttt{dart}.
-% A side runs from one corner to the next, and can be curved, as the arc of a semicircle: its ports spread along its length.
-% A \texttt{circle}, an \texttt{ellipse} and a \texttt{rounded rectangle} have no corners, so no sides, and the package doesn't know the sides of other shapes: on them, use angles.
+% Some of these shapes can have ports too (see section~\ref{sec:ports}).
 % The triangle below is in the \texttt{shapes.geometric} library of \TikZ: load it with \cs{usetikzlibrary}\texttt{\{shapes.geometric\}}.
 %
 % \begin{tcblisting}{example=shapes}
