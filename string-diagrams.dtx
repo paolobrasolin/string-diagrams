@@ -898,105 +898,138 @@
 %
 % \end{function}
 %
-% \subsection{Wires}
+% \subsection{Wires}\label{sec:wires}
 %
 % \begin{function}[added=2023-05-31,updated=2026-12-23]{\wires}
 %   \begin{syntax}
 %     \cs{wires}\oarg{\TikZ\ keys}\marg{wires}
 %   \end{syntax}
 %
-%   To connect nodes, use \cmd\wires.
-%   Its optional argument holds \TikZ\ keys for all its wires.
-%   Its mandatory argument lists the wires, separated by commas.
-%   A wire goes from an anchor of a node to an anchor of a node: \meta{node}\texttt{.}\meta{anchor} \texttt{=} \meta{node}\texttt{.}\meta{anchor}.
+%   Draws the wires of a list, with commas between them.
+%   Each wire goes from an anchor of a node to an anchor of a node.
+%   The keys are for all the wires.
 %
 %   \begin{tcblisting}{example=wire}
 %     \begin{tikzpicture}
 %       \node[box] (f) at (0,0) {f};
 %       \node[box] (g) at (1,1.5) {g};
-%       \wires{ f.north.1 = g.south.1 }
+%       \wires{ f.north = g.south }
 %     \end{tikzpicture}
 %   \end{tcblisting}
 %
 % \end{function}
 %
-% Wires start and end at anchors on the border of a node:
+% An item of the list can also have keys, or stand for several wires:
+% \begin{center}
+%   \begin{tabular}{@{}ll@{}}
+%     \toprule
+%     Item & What it draws \\
+%     \midrule
+%     \texttt{f.north = g.south} & a wire \\
+%     \texttt{f.north = [dashed] g.south} & a wire with keys \\
+%     \texttt{f.north = @.north} & a loose end (section~\ref{sec:boundaries}) \\
+%     \texttt{f = g} & a wire, its anchors left out (section~\ref{sec:left-out}) \\
+%     \texttt{f = \{ north = g.south, east = h.west \}} & wires from anchors of one node \\
+%     \texttt{f.north = \{ g.south, h.south \}} & wires from one anchor \\
+%     \texttt{f.north = \{ g = \{ south.1, south.2 \} \}} & wires to anchors of one node \\
+%     \bottomrule
+%   \end{tabular}
+% \end{center}
+%
+% \topic{Anchors}
+% A wire starts and ends on the border of a node, at one of these anchors:
 % \begin{itemize}
-%   \item the sides of a node: \texttt{north}, \texttt{east}, \texttt{south} and \texttt{west};
-%   \item its corners: \texttt{north east} and so on;
-%   \item its ports, such as \texttt{east.1};
-%   \item any other point of the border: an angle, as in \texttt{f.30}, or an anchor of another shape (see the section on other shapes).
+%   \item a side: \texttt{north}, \texttt{east}, \texttt{south} or \texttt{west};
+%   \item a corner, as \texttt{north east};
+%   \item a port, as \texttt{east.1};
+%   \item an angle, as \texttt{30}, or another anchor of the shape (see section~\ref{sec:shapes}).
 % \end{itemize}
-% Wires leave the border square: sides and ports straight out, corners diagonally.
-% Anchors inside a node, such as \texttt{center}, aren't on its border, so wires can't start or end there.
+% The wire leaves the border at a right angle, and a corner halfway between its two sides.
+% An anchor inside the node, as \texttt{center}, is an error.
 %
-% As in \TikZ, a macro can hold the node of a wire end, its anchor, or both.
-% For example, the variable of a \cs{foreach} can hold \texttt{f.north east}.
-% A macro can't hold keys in brackets, or a list of ends.
-%
-% Each call of \cmd\wires\ gives counts to the sides whose ports it uses.
-% A side without a count gets the highest number of a port of it in the call, so boxes need no \texttt{ports} key for \cmd\wires.
-% A count never changes: a port beyond it, in a later call, is an error that says where the count came from: \texttt{ports}, or the call that gave it, by the line where the call ends.
-% To give a side more ports, set its count with \texttt{ports}.
-% Outside \cmd\wires, a port needs a count already, from \texttt{ports} or from an earlier call: in a label of a port, in a \texttt{to[wire]}, or for a node placed by one of its ports.
-%
-% A wire can also go to \texttt{@}, the boundary of the call, as in \texttt{f.north = @.north}.
-% Such a wire is a loose end of the diagram (see section~\ref{sec:boundaries}).
-%
-% Wires that start with the same text can share that text.
-% Write the shared text once, then \texttt{=}, then a group in braces that holds the rest of each wire.
-% The shared text is the name of a node, or a full wire end with the \texttt{=} after it.
-% So a group can hold:
-% \begin{itemize}
-%   \item the anchors of the node the wires start from, as in \texttt{A = \{ east.1 = C.west, west = @.west \}};
-%   \item the targets of an anchor, as in \texttt{f.north.1 = \{ g.south.1, h.south.1 \}};
-%   \item the anchors of the node of a target, as in \texttt{f.north.1 = \{ g = \{ south.1, south.2 \} \}}.
-% \end{itemize}
-% Groups can nest, and every grouping of the same wires draws the same wires.
-% Only the start of the text can be shared: wires with the same target can't share the target.
-% In a group after the node that the wires start from, an item without \texttt{=} is a target, as in \texttt{f = \{ g, h.south \}}.
-% So a name there is always a node: if a node is called \texttt{north}, \texttt{f = \{ north \}} is a wire to that node.
-% A node can appear in more than one entry, and an anchor can carry several wires, in and out.
+% \topic{Groups}
+% Wires that start alike can share their start, which is a node or an anchor.
+% Write the start once, then \texttt{=}, and the rest of each wire in braces:
 %
 % \begin{tcblisting}{example=wires}
 %     \begin{tikzpicture}[scale=0.6]
-%       \node[box] (A) at (-2, 0) {A};
-%       \node[box] (B) at (+2, 0) {B};
-%       \node[box] (C) at ( 0,+1) {C};
-%       \node[box] (D) at ( 0,-1) {D};
+%       \node[box] (A) at (-2,0) {A};
+%       \node[box] (B) at (2,0) {B};
+%       \node[box] (C) at (0,1) {C};
+%       \node[box] (D) at (0,-1) {D};
 %       \wires{
-%         A = { east.1 = C.west
-%             , east.2 = D.west
-%             , west = @.west },
-%         B.east = @.east,
+%         @.west = A.west,
+%         A = { east.1 = C.west, east.2 = D.west },
 %         C.east = B.west.1,
 %         D.east = B.west.2,
+%         B.east = @.east,
 %       }
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
-% The keys of a call apply to all its wires.
-% Keys in brackets can also begin any entry, group or target, as in \texttt{f.north.1 = [dashed] g.south.1}.
-% They apply to every wire they reach, and add up from the call down to each wire, so the keys closest to a wire win.
-% As in \TikZ, keys in brackets end at the first \texttt{]} outside braces: so a key with brackets goes in braces, as in \texttt{[-\{Stealth[length=6pt]\}]}.
+% Groups can nest, and every grouping of the same wires draws the same wires.
+% Wires can't share their target.
+% A node can be in several items, and an anchor can have several wires, in and out.
+%
+% In a group after a node, an item without \texttt{=} is a target, as in \texttt{f = \{ g, h.south \}}.
+% So a name there is always a node.
+% If a node has the name \texttt{north}, \texttt{f = \{ north \}} is a wire to that node.
+%
+% \topic{Keys}
+% Keys in brackets go before an item, a group or a target, and are for all its wires.
+% Keys add up, and those closest to a wire win.
+% Each wire is an edge of \TikZ, so they also style its stroke:
 %
 % \begin{tcblisting}{example=styling}
+%     \begin{tikzpicture}
+%       \node[dot] (d) at (0,0) {};
+%       \node[box] (f) at (-0.6,1) {f};
+%       \node[box] (g) at (0.6,1) {g};
+%       \wires[thick]{
+%         @.south = d.south,
+%         d = [teal] {
+%           north west = f.south,
+%           north east = [dashed] g.south,
+%         },
+%       }
+%     \end{tikzpicture}
+% \end{tcblisting}
+%
+% As in \TikZ, the keys end at the first \texttt{]} outside braces.
+% So put a key with brackets in braces, as in \texttt{[-\{Stealth[length=6pt]\}]}.
+%
+% \topic{Angles}
+% The keys come after the angles that \cmd\wires\ computes, so they can replace these angles.
+% Use \texttt{out} and \texttt{in}, or \texttt{bend left} and \texttt{bend right}, as in \TikZ:
+%
+% \begin{tcblisting}{example=angles}
 %     \begin{tikzpicture}
 %       \node[box] (f) at (0,0) {f};
 %       \node[box] (g) at (0,1.5) {g};
 %       \wires{
-%         f.south.1 = @.south,
-%         f.north.1 = [dashed] g.south.1,
-%         g.north.1 = @.north,
+%         f.north.1 = [bend left] g.south.1,
+%         f.north.2 = [out=30, in=-30] g.south.2,
 %       }
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
-% All keys come after the angles that \cmd\wires\ computes, so \texttt{out} and \texttt{in} override those angles.
-% \texttt{bend left} and \texttt{bend right} bend a wire between its ends.
-% Each wire is a \TikZ\ edge, so its keys style its stroke too.
+% \topic{Ports}
+% A call counts the ports that it uses, so boxes need no \texttt{ports} key for \cmd\wires.
+% A side without a count gets the highest number that the call uses there.
 %
-% \subsection{Anchors left out}
+% A count never changes, so a port beyond it in a later call is an error.
+% The error says where the count comes from: the \texttt{ports} key, or the line where a call ends.
+% To give the side more ports, set its count with \texttt{ports}.
+%
+% Outside \cmd\wires, a port needs a count already, from \texttt{ports} or from an earlier call.
+% This applies to a \texttt{to[wire]}, the label of a port, and a node placed by one of its ports.
+%
+% \topic{Macros}
+% As in \TikZ, a macro can hold a node, an anchor, or both.
+% For example, the variable of a \cs{foreach} can hold \texttt{f.north east}.
+% A macro can't hold keys in brackets, or a list of ends.
+%
+% \subsection{Anchors left out}\label{sec:left-out}
 %
 % \begin{function}[added=2026-11-11,updated=2026-12-19]{/tikz/wire flow}
 %   \begin{syntax}
@@ -1532,7 +1565,7 @@
 %     \end{tikzpicture}
 % \end{tcblisting}
 %
-% \subsection{Other shapes}
+% \subsection{Other shapes}\label{sec:shapes}
 %
 % Wires attach to nodes of any shape of \TikZ, at any anchor on their border: an angle, as in \texttt{s.120}, or an anchor of the shape, as the \texttt{apex} of an \texttt{isosceles triangle}.
 % They leave the border square, and leave a corner along the line halfway between its two sides.
